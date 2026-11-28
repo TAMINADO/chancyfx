@@ -3391,7 +3391,7 @@ async function openMyPay(){
   return '<tr><td>'+esc2((p.created_at||'').slice(0,10))+'</td><td>'+esc2(nm)+'</td><td>'+esc2((p.currency||'')+' '+(p.amount==null?'':Number(p.amount).toLocaleString()))+'</td><td>'+esc2(p.reference)+'</td><td><span class="badge">'+esc2(lab[p.status]||p.status)+'</span></td></tr>'}).join('')+'</table>'}
 
 /* ---------- admin ---------- */
-var AT={payments:'Payments',members:'Members',lessons:'Lessons',books:'Books',courses:'Courses',testimonials:'Testimonials',messages:'Messages',waitlist:'Waitlist',posts:'Blog posts',live:'Live sessions',referrals:'Referrals',push:'Notify'};
+var AT={payments:'Payments',p2p:'P2P Orders',members:'Members',lessons:'Lessons',books:'Books',courses:'Courses',testimonials:'Testimonials',messages:'Messages',waitlist:'Waitlist',posts:'Blog posts',live:'Live sessions',referrals:'Referrals',push:'Notify'};
 var CR={
  lessons:{tb:'lessons',f:['position','tag','title','summary','min_plan','body','quiz']},
  books:{tb:'books',f:['position','title','description','price_text','buy_url','min_plan','file_path','cover_path','published']},
@@ -3427,9 +3427,24 @@ function openAdmin(){if(!cur||cur.role!=='admin')return;
  $('atabs').innerHTML=Object.keys(AT).map(function(k){return '<button data-t="'+k+'">'+AT[k]+'</button>'}).join('');
  $('atabs').querySelectorAll('button').forEach(function(b){b.onclick=function(){admTab(b.dataset.t)}});
  openM('adminm');admTab('payments')}
+async function admP2P(){
+ var box=$('abody');
+ var r=await sb.from('tfx_p2p_orders').select('*').order('created_at',{ascending:false}).limit(200);
+ if(r.error){box.innerHTML='<p>Could not load P2P orders. Run <b>p2p-setup.sql</b> in Supabase, then reopen this tab.</p>';return}
+ var rows=r.data||[];
+ var need=rows.filter(function(x){return x.status==='paid'}).length;
+ var h='<p class="note" style="margin:0 0 10px">Buy/sell crypto orders from the TAMINADO P2P desk. <b>Paid</b> means the customer says they have paid or sent crypto: verify it, then open the order and press Complete.'+(need?' <b style="color:#d4af37">'+need+' order'+(need>1?'s':'')+' need your action.</b>':'')+'</p>';
+ if(!rows.length){box.innerHTML=h+'No P2P orders yet.';return}
+ h+='<table><tr><th>Created</th><th>Email</th><th>ID</th><th>Side</th><th>Asset</th><th>Qty</th><th>Amount</th><th>Method</th><th>Status</th><th></th></tr>'+rows.map(function(x){
+  var o=x.data||{};var d=o.asset&&ASSET_DEC[o.asset]!=null?ASSET_DEC[o.asset]:4;
+  return '<tr'+(x.status==='paid'?' style="background:rgba(212,175,55,.12)"':'')+'><td>'+esc2(new Date(x.created_at).toLocaleString())+'</td><td>'+esc2(x.email||'')+'</td><td>'+esc2(x.id)+'</td><td>'+esc2(o.side||'')+'</td><td>'+esc2(o.asset||'')+'</td><td>'+esc2(o.qty!=null?Number(o.qty).toFixed(d):'')+'</td><td>MWK '+esc2(Math.round(o.mwk||0).toLocaleString('en-US'))+'</td><td>'+esc2(o.pm||'')+'</td><td><b>'+esc2(x.status)+'</b></td><td><button class="btn p" data-p2p="'+esc2(x.id)+'">'+(x.status==='paid'?'Review &amp; complete':'View')+'</button></td></tr>'}).join('')+'</table>';
+ box.innerHTML=h;
+ box.querySelectorAll('button[data-p2p]').forEach(function(b){b.onclick=function(){var id=b.dataset.p2p;closeM('adminm');if(window.openP2POrder)window.openP2POrder(id)}})
+}
+var ASSET_DEC={USDT:2,USDC:2,BTC:6,ETH:5,BNB:4};
 async function admTab(t){
  $('atabs').querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});
- var box=$('abody');box.textContent='Loading…';if(!sb){box.textContent='Connect Supabase to use the admin panel.';return}if(t==='push')return admPush();if(CR[t])return admCrud(t);
+ var box=$('abody');box.textContent='Loading…';if(!sb){box.textContent='Connect Supabase to use the admin panel.';return}if(t==='push')return admPush();if(t==='p2p')return admP2P();if(CR[t])return admCrud(t);
  var tb={payments:'payments',members:'profiles',messages:'contact_messages',waitlist:'waitlist',referrals:'referrals'}[t];
  var r=await sb.from(tb).select('*').order(t==='members'?'id':'created_at',{ascending:false}).limit(200);
  if(r.error){box.textContent='Could not load. Please try again.';return}
@@ -4224,10 +4239,10 @@ async function loadOrders(){
   ORD=(L().orders||[]).filter(function(o){return isAdmin()||o.uid===uid()});return MODE==='local'}
 async function putOrder(o,isNew){var d=L();d.orders=d.orders||[];var i=d.orders.findIndex(function(x){return x.id===o.id});if(i>-1)d.orders[i]=o;else d.orders.unshift(o);
   if(MODE==='cloud'){var body={status:o.status,data:o,updated_at:new Date().toISOString()},r;
-    if(isNew)r=await tmo(sb.from('tfx_p2p_orders').insert(Object.assign({id:o.id,user_id:o.uid,email:o.email||''},body)),8000);else r=await tmo(sb.from('tfx_p2p_orders').update(body).eq('id',o.id),8000);
-    if(r.error)throw r.error}
+    if(isNew)r=await tmo(sb.from('tfx_p2p_orders').insert(Object.assign({id:o.id,user_id:o.uid,email:o.email||''},body)),8000);else r=await tmo(sb.from('tfx_p2p_orders').update(body).eq('id',o.id).select('id'),8000);
+    if(r.error)throw r.error;if(!isNew&&(!r.data||!r.data.length))throw new Error('Not allowed by the database (run p2p-setup.sql)')}
   Ls(d);var j=ORD.findIndex(function(x){return x.id===o.id});if(j>-1)ORD[j]=o;else ORD.unshift(o)}
-async function mutate(id,fn){if(busy)return;busy=true;try{await loadOrders();var o=ORD.filter(function(x){return x.id===id})[0];if(!o)return;if(fn(o)===false)return;await putOrder(o,false);SIG=sig();refreshOrder()}catch(e){toast('Could not save. Check your connection and try again.')}finally{busy=false}}
+async function mutate(id,fn){if(busy)return;busy=true;try{await loadOrders();var o=ORD.filter(function(x){return x.id===id})[0];if(!o)return;if(fn(o)===false)return;await putOrder(o,false);SIG=sig();refreshOrder()}catch(e){console.error('P2P save failed',e);var em=(e&&e.message)||'';toast(/not allowed|row-level|permission|denied|only admin|closed/i.test(em)?'Could not save: the database blocked this. Please message TAMINADO.':'Could not save. Check your connection and try again.')}finally{busy=false}}
 
 /* ----- prices ----- */
 function cfg(a){return ST.assets[a]}
@@ -4385,6 +4400,7 @@ window.openP2P=async function(){
   root.innerHTML='<div class="px-in"><div class="px-empty">Loading P2P desk...</div></div>';fetchRates();
   await loadSettings();await loadOrders();SIG=sig();render();clearInterval(tm1);clearInterval(tm2);tm1=setInterval(poll,5000);tm2=setInterval(second,1000)
 };
+window.openP2POrder=async function(id){await window.openP2P();V.order=id;V.tab='orders';render();root.scrollTop=0;var c=$('px-chat');if(c)c.scrollTop=c.scrollHeight};
 window.closeP2P=function(){
   if(!ov.classList.contains('show'))return;
   stopP2P();
