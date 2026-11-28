@@ -3029,7 +3029,7 @@ function coverUrl(p){if(!p)return '';if(/^https?:\/\//i.test(p))return p;if(!sb)
 function safeUrl(u){return /^https?:\/\//i.test(u||'')?u:''}
 function fmtPrice(v){
   if(v==='')return '';
-  if(/^\d+(\.\d+)?$/.test(v)){var n=parseFloat(v);return n===0?'Free':(BOOK_CURRENCY?BOOK_CURRENCY+' ':'')+n.toLocaleString()}
+  if(/^\d+(\.\d+)?$/.test(v)){var n=parseFloat(v);return n===0?'Free':(BOOK_CURRENCY?BOOK_CURRENCY+' ':'')+n.toLocaleString()+(BOOK_CURRENCY==='MWK'?' (≈ '+usdOf(n)+')':'')}
   return v}
 function bookPriceMWK(item){
   var raw=pickCol(item,COLS.price),n=parseFloat(String(raw).replace(/[^0-9.]/g,''));
@@ -3328,15 +3328,15 @@ renderAll=function(){
   }
 };
 function amtOf(k){
- if(currentBook){var mwk=bookPriceMWK(currentBook);return PAY.methods[k].cur==='USD'?'$'+(mwk/(rate('MWK')||1750)).toFixed(2):'MWK '+mwk.toLocaleString()}
+ if(currentBook){var mwk=bookPriceMWK(currentBook);return PAY.methods[k].cur==='USD'?'$'+(mwk/(rate('MWK')||1750)).toFixed(2):'MWK '+mwk.toLocaleString()+' (≈ '+usdOf(mwk)+')'}
  return PAY.methods[k].cur==='USD'?'$'+PAY.usd:'MWK '+PAY.mwk.toLocaleString()
 }
-$('mprice').textContent='MWK '+PAY.mwk.toLocaleString();
+$('mprice').textContent='MWK '+PAY.mwk.toLocaleString()+' · $'+PAY.usd;
 function openPay(book){
  if(!cur){openAuth('up');return}
  currentBook=book||null;pm=null;$('pmsg').textContent='';$('pinfo').textContent='Choose a payment method.';
  var head=$('pay').querySelector('h3');
- if(currentBook){$('pamt').textContent='Purchase: '+currentBook.title+' · MWK '+bookPriceMWK(currentBook).toLocaleString()+'. Access is unlocked only after an administrator verifies your payment.';if(head)head.textContent='Buy this book'}
+ if(currentBook){$('pamt').textContent='Purchase: '+currentBook.title+' · MWK '+bookPriceMWK(currentBook).toLocaleString()+' (≈ '+usdOf(bookPriceMWK(currentBook))+'). Access is unlocked only after an administrator verifies your payment.';if(head)head.textContent='Buy this book'}
  else{$('pamt').textContent='Mastery access: MWK '+PAY.mwk.toLocaleString()+' (or $'+PAY.usd+' via Binance). Pay, then enter your transaction ID below.';if(head)head.textContent='Upgrade to Mastery'}
  $('pms').innerHTML=Object.keys(PAY.methods).map(function(k){return '<button type="button" data-k="'+k+'">'+esc2(PAY.methods[k].name)+'</button>'}).join('');
  $('pms').querySelectorAll('button').forEach(function(b){b.onclick=function(){
@@ -3391,7 +3391,7 @@ async function openMyPay(){
   return '<tr><td>'+esc2((p.created_at||'').slice(0,10))+'</td><td>'+esc2(nm)+'</td><td>'+esc2((p.currency||'')+' '+(p.amount==null?'':Number(p.amount).toLocaleString()))+'</td><td>'+esc2(p.reference)+'</td><td><span class="badge">'+esc2(lab[p.status]||p.status)+'</span></td></tr>'}).join('')+'</table>'}
 
 /* ---------- admin ---------- */
-var AT={payments:'Payments',p2p:'P2P Orders',members:'Members',lessons:'Lessons',books:'Books',courses:'Courses',testimonials:'Testimonials',messages:'Messages',waitlist:'Waitlist',posts:'Blog posts',live:'Live sessions',referrals:'Referrals',push:'Notify'};
+var AT={dash:'Dashboard',payments:'Payments',p2p:'P2P Orders',check:'Setup check',members:'Members',lessons:'Lessons',books:'Books',courses:'Courses',testimonials:'Testimonials',messages:'Messages',waitlist:'Waitlist',posts:'Blog posts',live:'Live sessions',referrals:'Referrals',push:'Notify'};
 var CR={
  lessons:{tb:'lessons',f:['position','tag','title','summary','min_plan','body','quiz']},
  books:{tb:'books',f:['position','title','description','price_text','buy_url','min_plan','file_path','cover_path','published']},
@@ -3426,25 +3426,48 @@ async function admCrud(t){
 function openAdmin(){if(!cur||cur.role!=='admin')return;
  $('atabs').innerHTML=Object.keys(AT).map(function(k){return '<button data-t="'+k+'">'+AT[k]+'</button>'}).join('');
  $('atabs').querySelectorAll('button').forEach(function(b){b.onclick=function(){admTab(b.dataset.t)}});
- openM('adminm');admTab('payments')}
+ openM('adminm');admTab('dash')}
 async function admP2P(){
  var box=$('abody');
  var r=await sb.from('tfx_p2p_orders').select('*').order('created_at',{ascending:false}).limit(200);
  if(r.error){box.innerHTML='<p>Could not load P2P orders. Run <b>p2p-setup.sql</b> in Supabase, then reopen this tab.</p>';return}
- var rows=r.data||[];
- var need=rows.filter(function(x){return x.status==='paid'}).length;
- var h='<p class="note" style="margin:0 0 10px">Buy/sell crypto orders from the TAMINADO P2P desk. <b>Paid</b> means the customer says they have paid or sent crypto: verify it, then open the order and press Complete.'+(need?' <b style="color:#d4af37">'+need+' order'+(need>1?'s':'')+' need your action.</b>':'')+'</p>';
- if(!rows.length){box.innerHTML=h+'No P2P orders yet.';return}
+ var all=r.data||[],F=window.P2PF||'all';
+ var rows=F==='all'?all:all.filter(function(x){return x.status===F});
+ var need=all.filter(function(x){return x.status==='paid'}).length;
+ var bar='<div class="adm-actions" style="margin:0 0 10px;flex-wrap:wrap">'+['all','pending','paid','completed','cancelled'].map(function(k){var n=k==='all'?all.length:all.filter(function(x){return x.status===k}).length;return '<button class="btn '+(F===k?'p':'g')+'" data-f="'+k+'">'+k.charAt(0).toUpperCase()+k.slice(1)+' ('+n+')</button>'}).join('')+'<button class="btn g" data-set="1">P2P settings &amp; accounts</button></div>';
+ var h=bar+'<p class="note" style="margin:0 0 10px">Buy/sell crypto orders from the TAMINADO P2P desk. <b>Paid</b> means the customer says they have paid or sent crypto: verify it, then open the order and press Complete.'+(need?' <b style="color:#d4af37">'+need+' order'+(need>1?'s':'')+' need your action.</b>':'')+'</p>';
+ if(!rows.length){box.innerHTML=h+'No orders in this view.';bindP2P(box);return}
  h+='<table><tr><th>Created</th><th>Email</th><th>ID</th><th>Side</th><th>Asset</th><th>Qty</th><th>Amount</th><th>Method</th><th>Status</th><th></th></tr>'+rows.map(function(x){
   var o=x.data||{};var d=o.asset&&ASSET_DEC[o.asset]!=null?ASSET_DEC[o.asset]:4;
-  return '<tr'+(x.status==='paid'?' style="background:rgba(212,175,55,.12)"':'')+'><td>'+esc2(new Date(x.created_at).toLocaleString())+'</td><td>'+esc2(x.email||'')+'</td><td>'+esc2(x.id)+'</td><td>'+esc2(o.side||'')+'</td><td>'+esc2(o.asset||'')+'</td><td>'+esc2(o.qty!=null?Number(o.qty).toFixed(d):'')+'</td><td>MWK '+esc2(Math.round(o.mwk||0).toLocaleString('en-US'))+'</td><td>'+esc2(o.pm||'')+'</td><td><b>'+esc2(x.status)+'</b></td><td><button class="btn p" data-p2p="'+esc2(x.id)+'">'+(x.status==='paid'?'Review &amp; complete':'View')+'</button></td></tr>'}).join('')+'</table>';
- box.innerHTML=h;
- box.querySelectorAll('button[data-p2p]').forEach(function(b){b.onclick=function(){var id=b.dataset.p2p;closeM('adminm');if(window.openP2POrder)window.openP2POrder(id)}})
+  return '<tr'+(x.status==='paid'?' style="background:rgba(212,175,55,.12)"':'')+'><td>'+esc2(new Date(x.created_at).toLocaleString())+'</td><td>'+esc2(x.email||'')+'</td><td>'+esc2(x.id)+'</td><td>'+esc2(o.side||'')+'</td><td>'+esc2(o.asset||'')+'</td><td>'+esc2(o.qty!=null?Number(o.qty).toFixed(d):'')+'</td><td>MWK '+esc2(Math.round(o.mwk||0).toLocaleString('en-US'))+'<br><small>≈ '+esc2(usdOf(o.mwk||0))+'</small></td><td>'+esc2(o.pm||'')+'</td><td><b>'+esc2(x.status)+'</b></td><td><button class="btn p" data-p2p="'+esc2(x.id)+'">'+(x.status==='paid'?'Review &amp; complete':'View')+'</button></td></tr>'}).join('')+'</table>';
+ box.innerHTML=h;bindP2P(box)
+}
+function bindP2P(box){
+ box.querySelectorAll('button[data-p2p]').forEach(function(b){b.onclick=function(){var id=b.dataset.p2p;closeM('adminm');if(window.openP2POrder)window.openP2POrder(id)}});
+ box.querySelectorAll('button[data-f]').forEach(function(b){b.onclick=function(){window.P2PF=b.dataset.f;admP2P()}});
+ box.querySelectorAll('button[data-set]').forEach(function(b){b.onclick=function(){closeM('adminm');if(window.openP2PSettings)window.openP2PSettings()}})
+}
+async function cnt(tb,col,val){try{var q=sb.from(tb).select('*',{count:'exact',head:true});if(col)q=q.eq(col,val);var r=await q;return r.error?null:(r.count||0)}catch(e){return null}}
+async function admDash(){
+ var box=$('abody');
+ var v=await Promise.all([cnt('profiles'),cnt('payments','status','pending'),cnt('tfx_p2p_orders','status','paid'),cnt('tfx_p2p_orders','status','pending'),cnt('tfx_p2p_orders','status','completed'),cnt('contact_messages'),cnt('waitlist')]);
+ var d=function(x){return x==null?'–':x};
+ var card=function(n,l,tab,hot){return '<div class="card" style="padding:14px;cursor:pointer;'+(hot?'border-color:#d4af37;':'')+'" data-go="'+tab+'"><div style="font-size:28px;font-weight:800;color:'+(hot?'#d4af37':'inherit')+'">'+d(n)+'</div><div class="note" style="margin:0">'+l+'</div></div>'};
+ box.innerHTML='<p class="note" style="margin:0 0 12px">Overview. Tap a card to open that section. Gold cards need your attention.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">'+
+ card(v[2],'P2P orders to verify &amp; complete','p2p',v[2]>0)+card(v[1],'Payments waiting approval','payments',v[1]>0)+card(v[3],'P2P orders awaiting customer','p2p',false)+card(v[4],'P2P orders completed','p2p',false)+card(v[0],'Members','members',false)+card(v[5],'Contact messages','messages',false)+card(v[6],'Waitlist sign-ups','waitlist',false)+'</div>';
+ box.querySelectorAll('[data-go]').forEach(function(c){c.onclick=function(){admTab(c.dataset.go)}})
+}
+async function admCheck(){
+ var box=$('abody'),host='';try{host=new URL(SUPABASE_URL).host.split('.')[0]}catch(e){}
+ var T=[['profiles','Members / roles'],['payments','Payments'],['tfx_p2p_settings','P2P settings (p2p-setup.sql)'],['tfx_p2p_orders','P2P orders (p2p-setup.sql)'],['academy_prices','Course prices (supabase-course-prices.sql)']];
+ var res=await Promise.all(T.map(async function(t){try{var r=await sb.from(t[0]).select('*',{count:'exact',head:true});return r.error?r.error.message:null}catch(e){return String(e.message||e)}}));
+ var bad=res.filter(Boolean).length;
+ box.innerHTML='<p class="note" style="margin:0 0 10px">This site is connected to Supabase project <b>'+esc2(host)+'</b>. Run every SQL file in <b>that</b> project (SQL Editor).</p><table><tr><th>Feature</th><th>Table</th><th>Status</th></tr>'+T.map(function(t,i){return '<tr><td>'+t[1]+'</td><td>'+t[0]+'</td><td>'+(res[i]?'<b style="color:#e05a5a">Problem</b><br><small>'+esc2(res[i])+'</small>':'<b style="color:#3fb97a">OK</b>')+'</td></tr>'}).join('')+'</table><p class="note" style="margin-top:10px">'+(bad?bad+' item(s) need attention: run the matching SQL file, then reopen this tab.':'All checked tables are reachable. If a customer still cannot save an order, ask for the exact error shown on their screen.')+'</p>'
 }
 var ASSET_DEC={USDT:2,USDC:2,BTC:6,ETH:5,BNB:4};
 async function admTab(t){
  $('atabs').querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});
- var box=$('abody');box.textContent='Loading…';if(!sb){box.textContent='Connect Supabase to use the admin panel.';return}if(t==='push')return admPush();if(t==='p2p')return admP2P();if(CR[t])return admCrud(t);
+ var box=$('abody');box.textContent='Loading…';if(!sb){box.textContent='Connect Supabase to use the admin panel.';return}if(t==='push')return admPush();if(t==='p2p')return admP2P();if(t==='dash')return admDash();if(t==='check')return admCheck();if(CR[t])return admCrud(t);
  var tb={payments:'payments',members:'profiles',messages:'contact_messages',waitlist:'waitlist',referrals:'referrals'}[t];
  var r=await sb.from(tb).select('*').order(t==='members'?'id':'created_at',{ascending:false}).limit(200);
  if(r.error){box.textContent='Could not load. Please try again.';return}
@@ -3493,6 +3516,8 @@ $('tb').addEventListener('click',function(){setTimeout(mountAll,60)});
 /* ---------- exchange rates, calculator, converter ---------- */
 var RATES=null,RATES_T='';
 var FALLBACK={USD:1,EUR:.92,GBP:.79,JPY:150,AUD:1.52,NZD:1.65,CAD:1.38,CHF:.88,XAU:.0005,MWK:1750,ZAR:18.5,KES:129,NGN:1500,GHS:12};
+var TFX_R=1750;(function(){try{var c=JSON.parse(localStorage.getItem('tfx_mwk_usd')||'null');if(c&&c.r>100)TFX_R=c.r;if(!c||Date.now()-c.t>216e5){fetch('https://open.er-api.com/v6/latest/USD').then(function(r){return r.json()}).then(function(j){if(j&&j.rates&&j.rates.MWK>100){TFX_R=j.rates.MWK;try{localStorage.setItem('tfx_mwk_usd',JSON.stringify({t:Date.now(),r:TFX_R}))}catch(e){}}}).catch(function(){})}}catch(e){}})();
+function usdOf(m){var r=(window.RATES&&window.RATES.MWK>100)?window.RATES.MWK:TFX_R,v=Number(m)/r;return '$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function rate(k){return (RATES&&RATES[k])||FALLBACK[k]||1}
 function usdPer(c){return c==='USD'?1:1/rate(c)}
 async function loadRates(){
@@ -4216,7 +4241,7 @@ var ST=defSt(),ORD=[],MODE='local',SIG='',V={tab:'market',side:'buy',asset:'USDT
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function $(i){return document.getElementById(i)}
-function mwk(n){return 'MWK '+Math.round(n).toLocaleString('en-US')}
+function mwk(n){return 'MWK '+Math.round(n).toLocaleString('en-US')+' (≈ $'+(n/FX.mwk).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+')'}
 function qty(n,a){return (+n).toFixed(ASSETS[a].d)}
 function mkt(a){return ASSETS[a].p*FX.mwk}
 function hm(ts){return new Date(ts).toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit'})}
@@ -4239,10 +4264,10 @@ async function loadOrders(){
   ORD=(L().orders||[]).filter(function(o){return isAdmin()||o.uid===uid()});return MODE==='local'}
 async function putOrder(o,isNew){var d=L();d.orders=d.orders||[];var i=d.orders.findIndex(function(x){return x.id===o.id});if(i>-1)d.orders[i]=o;else d.orders.unshift(o);
   if(MODE==='cloud'){var body={status:o.status,data:o,updated_at:new Date().toISOString()},r;
-    if(isNew)r=await tmo(sb.from('tfx_p2p_orders').insert(Object.assign({id:o.id,user_id:o.uid,email:o.email||''},body)),8000);else r=await tmo(sb.from('tfx_p2p_orders').update(body).eq('id',o.id).select('id'),8000);
+    if(isNew)r=await tmo(sb.from('tfx_p2p_orders').insert(Object.assign({id:o.id,user_id:o.uid,email:o.email||''},body)),8000);else r=await tmo(sb.from('tfx_p2p_orders').update(body).eq('id',o.id).select('id'),20000);
     if(r.error)throw r.error;if(!isNew&&(!r.data||!r.data.length))throw new Error('Not allowed by the database (run p2p-setup.sql)')}
   Ls(d);var j=ORD.findIndex(function(x){return x.id===o.id});if(j>-1)ORD[j]=o;else ORD.unshift(o)}
-async function mutate(id,fn){if(busy)return;busy=true;try{await loadOrders();var o=ORD.filter(function(x){return x.id===id})[0];if(!o)return;if(fn(o)===false)return;await putOrder(o,false);SIG=sig();refreshOrder()}catch(e){console.error('P2P save failed',e);var em=(e&&e.message)||'';toast(/not allowed|row-level|permission|denied|only admin|closed/i.test(em)?'Could not save: the database blocked this. Please message TAMINADO.':'Could not save. Check your connection and try again.')}finally{busy=false}}
+async function mutate(id,fn){if(busy)return;busy=true;try{await loadOrders();var o=ORD.filter(function(x){return x.id===id})[0];if(!o)return;if(fn(o)===false)return;await putOrder(o,false);SIG=sig();refreshOrder()}catch(e){console.error('P2P save failed',e);var em=String((e&&e.message)||'unknown error');toast('Could not save. ('+em.slice(0,90)+')')}finally{busy=false}}
 
 /* ----- prices ----- */
 function cfg(a){return ST.assets[a]}
@@ -4401,6 +4426,7 @@ window.openP2P=async function(){
   await loadSettings();await loadOrders();SIG=sig();render();clearInterval(tm1);clearInterval(tm2);tm1=setInterval(poll,5000);tm2=setInterval(second,1000)
 };
 window.openP2POrder=async function(id){await window.openP2P();V.order=id;V.tab='orders';render();root.scrollTop=0;var c=$('px-chat');if(c)c.scrollTop=c.scrollHeight};
+window.openP2PSettings=async function(){await window.openP2P();V.order=null;V.tab='settings';render()};
 window.closeP2P=function(){
   if(!ov.classList.contains('show'))return;
   stopP2P();
@@ -4485,8 +4511,8 @@ function setName(){S.name=$('nm').value;save();go('s-prof')}
 function reset(){if(confirm('Reset your academy demo data?')){S=JSON.parse(JSON.stringify(D0));save();go('home')}}
 function esc(x){return String(x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function $(i){return document.getElementById('ac'+i)}
-function money(n){return CUR+Number(n).toLocaleString()}
-function ptxt(c){return c.price?money(c.price)+(c.period?' <small style="font-size:.5em;font-weight:600;opacity:.85">/ '+esc(c.period)+'</small>':''):'Free'}
+function money(n){n=Number(n);return CUR+n.toLocaleString()+(n>0?' (≈ '+usdOf(n)+')':'')}
+function ptxt(c){return c.price?CUR+Number(c.price).toLocaleString()+' <small style="font-size:.5em;font-weight:600;opacity:.85">≈ '+usdOf(c.price)+(c.period?' / '+esc(c.period):'')+'</small>':'Free'}
 function course(id){return S.courses.filter(function(c){return c.id==id})[0]}
 function has(id){return S.member||S.owned.indexOf(id)>-1}
 var SM=[['s-dash','Student Dashboard'],['s-path','School Learning Path'],['s-courses','My Courses'],['s-lessons','Video Lessons'],['s-prog','Learning Progress'],['s-cert','Certificates'],['s-buy','Purchase History'],['s-prof','Profile & Settings']];
