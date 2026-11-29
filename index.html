@@ -7,7 +7,7 @@
 <meta name="description" content="TAMINADO FX — professional market education, research, live learning events and practical tools.">
 <meta name="theme-color" content="#0B1630">
 <!-- Security (in-page layer; the server headers in .htaccess / nginx.conf add the rest) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://s3.tradingview.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://open.er-api.com https://api.coingecko.com; frame-src 'self' https://www.youtube-nocookie.com https://www.tradingview-widget.com https://s.tradingview.com https://widget.myfxbook.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://s3.tradingview.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' https: blob: mediastream:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://open.er-api.com https://api.coingecko.com; frame-src 'self' https://www.youtube-nocookie.com https://www.tradingview-widget.com https://s.tradingview.com https://widget.myfxbook.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <style id="antiframe">html{display:none!important}
 
@@ -1661,6 +1661,68 @@ nav a.l{font-weight:600;font-size:13px}
 }
 </style>
 
+<style id="tfx-loan-verify-pro">
+/* loans: tidy checkboxes, tiles, camera, rates; admin button rows */
+input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;padding:0;flex:0 0 20px;accent-color:#d4af37;cursor:pointer}
+.ln-chk{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin:0 0 8px;font-size:13px;line-height:1.5;cursor:pointer}
+.ln-chk input{margin-top:2px}
+.ln-chk span{flex:1;min-width:0}
+.lncam{position:fixed;inset:0;z-index:9999;background:#05080f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:14px}
+.lncam .lc-t{color:#fff;text-align:center;font-weight:700;margin:0;max-width:480px}
+.lc-box{position:relative;width:100%;max-width:480px;overflow:hidden;border-radius:16px}
+.lc-box video{width:100%;min-height:300px;max-height:70vh;object-fit:cover;display:block;background:#000;position:relative;z-index:0}
+.lc-g{position:absolute;pointer-events:none;border:3px dashed #d4af37;left:50%;top:50%;transform:translate(-50%,-50%)}
+.lc-g.card{width:88%;aspect-ratio:1.586;border-radius:12px}
+.lc-g.face{width:56%;aspect-ratio:.78;border-radius:50%}
+.lc-scan{position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,#3fe0b0,transparent);box-shadow:0 0 12px #3fe0b0;animation:lcscan 1.8s linear infinite}
+.lc-scan[hidden]{display:none}
+@keyframes lcscan{0%{top:5%}50%{top:95%}100%{top:5%}}
+.lncam #lc-app{margin-top:2px;font-size:13px}
+.lc-b{display:flex;gap:10px}
+.lr{width:100%;border-collapse:collapse}
+.lr th,.lr td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+.lr th{opacity:.7;font-size:12px;text-transform:uppercase}
+#adminm .adm-actions>.btn,#adminm .adm-actions>button{flex:1 1 140px;white-space:normal;text-align:center;padding:10px 12px;font-size:13px;line-height:1.25;min-height:44px}
+#adminm .adm-actions>#ln-tog{flex:1 1 100%}
+#adminm .lrrow input{padding:10px 12px}
+
+#loanb>b,#loanb b.ln-h{display:block;margin:18px 0 8px;color:var(--gold,#d4af37)}
+.kyc{border:1px solid var(--line);border-radius:18px;padding:16px;margin:18px 0 12px;background:linear-gradient(180deg,rgba(212,175,55,.07),transparent 60%),var(--surface,transparent)}
+.kyc-h{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.kyc-sh{flex:0 0 40px;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(212,175,55,.14);color:var(--gold,#d4af37);border:1px solid rgba(212,175,55,.35)}
+.kyc-sh svg{width:22px;height:22px}
+.kyc-h h4{margin:0;font-size:16px;color:var(--text);font-family:var(--serif,inherit);letter-spacing:.2px}
+.kyc-h small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.kyc-pg{margin:12px 0 14px}
+.kyc-pgt{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px}
+.kyc-pgt b{all:unset;color:var(--gold,#d4af37);font-weight:700}
+.kyc-bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.kyc-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--gold,#d4af37),var(--gold2,#f1d27a));transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.kyc-tips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:0;list-style:none}
+.kyc-tips li{font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:5px 10px;display:flex;align-items:center;gap:5px}
+.kyc-tips li:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold,#d4af37)}
+.ln-tile{position:relative;display:block;border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px;background:var(--surface2,rgba(255,255,255,.03));transition:border-color .25s,box-shadow .25s}
+.ln-tile.done{border-color:rgba(46,204,113,.55);box-shadow:0 0 0 3px rgba(46,204,113,.08)}
+.lt-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.lt-ic{flex:0 0 38px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--onGold,#111);background:linear-gradient(135deg,var(--gold,#d4af37),var(--gold2,#f1d27a))}
+.ln-tile.done .lt-ic{background:var(--ok,#2ecc71);color:#fff}
+.lt-tt{flex:1;min-width:0}
+.lt-tt strong{display:block;font-size:14.5px;color:var(--text);line-height:1.25}
+.lt-tt em{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:2px}
+.lt-st{flex:0 0 auto;font-size:11px;font-weight:700;letter-spacing:.3px;padding:5px 10px;border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.ln-tile.done .lt-st{color:var(--ok,#2ecc71);border-color:rgba(46,204,113,.5);background:rgba(46,204,113,.1)}
+.lt-pv{position:relative;display:grid;place-items:center;aspect-ratio:1.586;max-height:190px;width:100%;border:2px dashed rgba(212,175,55,.45);border-radius:14px;overflow:hidden;color:var(--muted);background:repeating-linear-gradient(45deg,transparent 0 10px,rgba(212,175,55,.04) 10px 20px)}
+.lt-pv.face{aspect-ratio:auto;height:190px}
+.lt-pv.face:before{content:"";position:absolute;width:104px;height:136px;border:2px dashed rgba(212,175,55,.55);border-radius:50%}
+.lt-pv svg{width:44px;height:44px;opacity:.55;position:relative}
+.lt-pv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:0}
+.ln-tile.done .lt-pv{border-style:solid;border-color:rgba(46,204,113,.5)}
+.ln-tile.done .lt-pv:before,.ln-tile.done .lt-pv svg{display:none}
+.lt-ac{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.lt-ac .btn{width:100%;margin:0;padding:11px 10px;font-size:13px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:7px;text-align:center;cursor:pointer;box-sizing:border-box;white-space:nowrap}
+.lt-ac .btn svg{width:16px;height:16px;flex:0 0 16px}
+@media(max-width:340px){.lt-ac{grid-template-columns:1fr}.lt-top{flex-wrap:wrap}}
+</style>
 <style id="tfx-mobile-menu-safe-scroll">
 /* Keep the expanded navigation fully reachable when the coupon announcement is visible. */
 @media (max-width:1700px) {
@@ -2798,7 +2860,7 @@ html.tfx-pager .tfx-hub-cat:nth-child(1){animation-delay:.04s}html.tfx-pager .tf
  window.tfxCur=function(f){return f.node?f.node.nodeValue:f.el.textContent};
  window.tfxSet=function(f,v){if(f.node)f.node.nodeValue=v;else f.el.textContent=v};
  window.tfxApplyContent=function(m){
-  F.forEach(function(f){if(m[f.key]!=null)window.tfxSet(f,m[f.key])});window.LOAN_OPEN=(m['loans.open']==='1');window.LOAN_MSG=m['loans.closed_msg']||'';if(window.tfxLoanStatus){try{window.tfxLoanStatus()}catch(e){}}try{window.LOAN_CFG=m['loans.config']?JSON.parse(m['loans.config']):null}catch(e){window.LOAN_CFG=null}if(window.tfxLoanRates){try{window.tfxLoanRates()}catch(e){}}
+  F.forEach(function(f){if(m[f.key]!=null)window.tfxSet(f,m[f.key])});window.LOAN_OPEN=(m['loans.open']==='1');window.LOAN_MSG=m['loans.closed_msg']||'';if(m['site.social']!=null){try{window.SITE_SOCIAL=JSON.parse(m['site.social'])}catch(e){window.SITE_SOCIAL=null}if(window.tfxRenderSocial){try{window.tfxRenderSocial()}catch(e){}}}if(window.tfxLoanStatus){try{window.tfxLoanStatus()}catch(e){}}try{window.LOAN_CFG=m['loans.config']?JSON.parse(m['loans.config']):null}catch(e){window.LOAN_CFG=null}if(window.tfxLoanRates){try{window.tfxLoanRates()}catch(e){}}
   if(window.PAY&&(m['pay.mwk']||m['pay.usd'])){var a=+m['pay.mwk'],b=+m['pay.usd'];if(a>0)PAY.mwk=a;if(b>0)PAY.usd=b;var mp=document.getElementById('mprice');if(mp)mp.textContent='MWK '+PAY.mwk.toLocaleString()+' · $'+PAY.usd}
  };
  try{var c=JSON.parse(localStorage.getItem('tfx_sc')||'null');if(c)window.tfxApplyContent(c)}catch(e){}
@@ -3573,7 +3635,7 @@ async function openMyPay(){
   return '<tr><td>'+esc2((p.created_at||'').slice(0,10))+'</td><td>'+esc2(nm)+'</td><td>'+esc2((p.currency||'')+' '+(p.amount==null?'':Number(p.amount).toLocaleString()))+'</td><td>'+esc2(p.reference)+'</td><td><span class="badge">'+esc2(lab[p.status]||p.status)+'</span></td></tr>'}).join('')+'</table>'}
 
 /* ---------- admin ---------- */
-var AT={dash:'Dashboard',payments:'Payments',p2p:'P2P Orders',content:'Site content',loans:'Loan applications',loanset:'Loan rates',links:'Channel links',check:'Setup check',members:'Members',lessons:'Lessons',books:'Books',courses:'Courses',testimonials:'Testimonials',messages:'Messages',waitlist:'Waitlist',posts:'Blog posts',live:'Live sessions',referrals:'Referrals',push:'Notify'};
+var AT={dash:'Dashboard',payments:'Payments',p2p:'P2P Orders',content:'Site content',loans:'Loan applications',loanset:'Loan rates',links:'Social links',check:'Setup check',members:'Members',lessons:'Lessons',books:'Books',courses:'Courses',testimonials:'Testimonials',messages:'Messages',waitlist:'Waitlist',posts:'Blog posts',live:'Live sessions',referrals:'Referrals',push:'Notify'};
 var CR={
  lessons:{tb:'lessons',f:['position','tag','title','summary','min_plan','body','quiz']},
  books:{tb:'books',f:['position','title','description','price_text','buy_url','min_plan','file_path','cover_path','published']},
@@ -3658,7 +3720,11 @@ async function openLoan2(){
  var inp=function(l,id,t,x){return '<label style="display:block;margin:0 0 10px">'+l+'<input id="'+id+'" type="'+(t||'text')+'" '+(x||'')+' style="width:100%"></label>'};
  var sel=function(l,id,o){return '<label style="display:block;margin:0 0 10px">'+l+'<select id="'+id+'" style="width:100%">'+o.map(function(x){return '<option>'+esc2(x)+'</option>'}).join('')+'</select></label>'};
  var chk=function(id,t){return '<label class="ln-chk"><input type="checkbox" id="'+id+'"><span>'+t+'</span></label>'};
- var tile=function(k,t,btn){return '<div class="ln-tile"><div><b style="margin:0;color:inherit">'+t+'</b><small id="lts-'+k+'">Not taken yet</small></div><img id="lti-'+k+'" alt="" style="display:none"><div style="flex:0 0 auto;gap:6px"><button type="button" class="btn g" data-cap="'+k+'">'+btn+'</button><label class="btn g" style="text-align:center;cursor:pointer;margin:0">Upload photo<input type="file" accept="image/*" data-up="'+k+'" style="display:none"></label></div></div>'};
+ var KI={"front": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2.5\" y=\"5\" width=\"19\" height=\"14\" rx=\"2.5\"/><circle cx=\"8.5\" cy=\"11\" r=\"2.3\"/><path d=\"M5 16c.8-1.8 2.2-2.6 3.5-2.6S11.2 14.2 12 16M14 9.5h5M14 12.5h5\"/></svg>", "back": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2.5\" y=\"5\" width=\"19\" height=\"14\" rx=\"2.5\"/><path d=\"M2.5 9.5h19M6 15h5M15 15h3\"/></svg>", "face": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2\"/><circle cx=\"12\" cy=\"10.5\" r=\"3\"/><path d=\"M6.8 18c.9-2.4 2.9-3.5 5.2-3.5s4.3 1.1 5.2 3.5\"/></svg>"};
+ var KS={front:['1','Front side of your National ID','Photo, name and ID number must be readable'],back:['2','Back side of your National ID','Barcode and address side'],face:['3','Live face scan','Look straight at the camera, no hat or glasses']};
+ var CAMI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',UPI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>';
+ var tile=function(k,t,btn){var m=KS[k];return '<div class="ln-tile" id="ltl-'+k+'"><div class="lt-top"><span class="lt-ic">'+m[0]+'</span><div class="lt-tt"><strong>'+t+'</strong><em>'+m[2]+'</em></div><span class="lt-st" id="lts-'+k+'">Not taken yet</span></div><div class="lt-pv'+(k==='face'?' face':'')+'">'+KI[k]+'<img id="lti-'+k+'" alt="" style="display:none"></div><div class="lt-ac"><button type="button" class="btn p" data-cap="'+k+'">'+CAMI+'<span>'+btn+'</span></button><label class="btn g">'+UPI+'<span>Upload</span><input type="file" accept="image/*" data-up="'+k+'" style="display:none"></label></div></div>'};
+ var SHI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>';
  var lim=(+C.min?'min "'+(+C.min)+'" ':'')+(+C.max?'max="'+(+C.max)+'"':'');
  b.innerHTML='<div id="ln-links"></div><p class="note" style="margin:0 0 12px">For people in Malawi only. Fill in everything honestly: we verify your documents before any decision.</p>'+
  '<b>About you</b>'+inp('Full name (as on your National ID)','ln-name','text','maxlength="80"')+inp('National ID number','ln-nid','text','maxlength="20"')+inp('Date of birth','ln-dob','date')+inp('Phone number (e.g. 0999 123 456)','ln-phone','tel','maxlength="20"')+sel('District where you live or work','ln-dist',MW_DIST)+inp('Area / village / residential address','ln-addr','text','maxlength="120"')+
@@ -3669,7 +3735,7 @@ async function openLoan2(){
  '<div class="card" id="ln-sum" style="padding:14px;margin:0 0 10px"></div>'+
  '<b>Payout account</b>'+sel('Receive money through','ln-pm',['Airtel Money','TNM Mpamba','National Bank of Malawi','Standard Bank','FDH Bank','NBS Bank','First Capital Bank','Centenary Bank','Other bank'])+inp('Account / phone number (in your own name)','ln-acct','text','maxlength="30"')+
  '<b>Guarantor</b>'+inp('Guarantor full name','ln-gn','text','maxlength="80"')+inp('Guarantor phone number','ln-gp','tel','maxlength="20"')+inp('Relationship to you','ln-gr','text','maxlength="40"')+
- '<b>Identity photos (taken live)</b><p class="note" style="margin:0 0 10px">Use good light. Put your ID flat, with all four corners inside the frame. Your photos are stored privately and only used to verify you.</p>'+tile('front','National ID: FRONT','Take photo')+tile('back','National ID: BACK','Take photo')+tile('face','Live face scan','Start scan')+
+ '<div class="kyc"><div class="kyc-h"><span class="kyc-sh">'+SHI+'</span><div><h4>Identity verification</h4><small>Encrypted, stored privately, used only to verify you</small></div></div><div class="kyc-pg"><div class="kyc-pgt"><span>Verification progress</span><b id="kyc-n">0 of 3 captured</b></div><div class="kyc-bar"><i id="kyc-b"></i></div></div><ul class="kyc-tips"><li>Good lighting</li><li>ID flat on a plain surface</li><li>All 4 corners in frame</li><li>No glare or blur</li></ul>'+tile('front','National ID: FRONT','Take photo')+tile('back','National ID: BACK','Take photo')+tile('face','Live face scan','Start scan')+'</div>'+
  '<b>Confirm</b>'+chk('ln-c1','I am a Malawian citizen or permanent resident and my National ID is valid.')+chk('ln-c2','All the information I gave is true. I understand false information will cancel my application.')+chk('ln-c3','I allow TAMINADO to verify my documents and check my credit record with licensed credit reference services.')+chk('ln-c4','I allow TAMINADO to store and use my personal data, ID photos and face scan to process this application.')+chk('ln-c5','I will not use this loan for forex, crypto or other trading.')+chk('ln-c6','I have read the interest, repayment period and late charges shown above and I accept them.')+
  '<p class="note" id="ln-err" style="color:#e05a5a;min-height:18px"></p><button class="btn p" id="ln-go" style="width:100%">Submit application</button>';
  var upd=function(){var a=+$('ln-amt').value,p=P[+$('ln-plan').value];$('ln-sum').innerHTML=a>0?window.loanSummary(a,p):'<p class="note" style="margin:0">Enter the amount to see what you will repay.</p>'};
@@ -3685,28 +3751,37 @@ async function openLoan2(){
 function lnShot(v){var w=v.videoWidth,h=v.videoHeight,k=Math.min(1,1100/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);var x=c.getContext('2d');x.drawImage(v,0,0,c.width,c.height);x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,c.height-22,c.width,22);x.fillStyle='#fff';x.font='13px sans-serif';x.fillText('TAMINADO '+new Date().toLocaleString(),8,c.height-7);return new Promise(function(r){c.toBlob(r,'image/jpeg',.72)})}
 function lnCam(mode){
  return new Promise(async function(done){
-  var face=mode==='selfie',ov=document.createElement('div');ov.className='lncam';
-  ov.innerHTML='<p class="lc-t" id="lc-t">'+(face?'Position your face inside the oval':'Fit the ID card inside the frame')+'</p><div class="lc-box"><video id="lc-v" playsinline muted autoplay'+(face?' style="transform:scaleX(-1)"':'')+'></video><div class="lc-g '+(face?'face':'card')+'"></div><div class="lc-scan" id="lc-s" hidden></div></div><div class="lc-b"><button type="button" class="btn p" id="lc-ok">'+(face?'Start face scan':'Capture')+'</button><button type="button" class="btn g" id="lc-x">Cancel</button></div>';
+  var face=mode==='selfie',ov=document.createElement('div'),stream=null,gone=false;ov.className='lncam';
+  ov.innerHTML='<p class="lc-t" id="lc-t">Starting camera... tap Allow if your browser asks.</p><div class="lc-box"><video id="lc-v" playsinline muted autoplay'+(face?' style="transform:scaleX(-1)"':'')+'></video><div class="lc-g '+(face?'face':'card')+'"></div><div class="lc-scan" id="lc-s" hidden></div></div><div class="lc-b"><button type="button" class="btn p" id="lc-ok" disabled>'+(face?'Start face scan':'Capture')+'</button><button type="button" class="btn g" id="lc-x">Cancel</button></div><button type="button" class="btn g" id="lc-app">Camera not showing? Use phone camera app</button>';
   document.body.appendChild(ov);
-  var stream=null,fin=function(r){try{stream&&stream.getTracks().forEach(function(t){t.stop()})}catch(e){}ov.remove();done(r)};
-  var gum=function(c){return Promise.race([navigator.mediaDevices.getUserMedia(c),new Promise(function(_,rej){setTimeout(function(){rej({name:'Timeout'})},12000)})])};
-  try{
-   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw {name:'NoApi'};
-   try{stream=await gum({video:{facingMode:face?'user':{ideal:'environment'},width:{ideal:1280},height:{ideal:960}},audio:false})}
-   catch(e1){if(e1&&(e1.name==='NotAllowedError'||e1.name==='SecurityError'||e1.name==='Timeout'))throw e1;stream=await gum({video:true,audio:false})}
-  }catch(e){ov.remove();done({err:(e&&e.name)||'Error'});return}
-  var v=ov.querySelector('#lc-v'),tt=ov.querySelector('#lc-t');v.muted=true;v.defaultMuted=true;v.autoplay=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.setAttribute('muted','');v.srcObject=stream;
-  await new Promise(function(r){if(v.readyState>=2)return r();var d=0,f=function(){if(d)return;d=1;r()};v.onloadedmetadata=f;v.onloadeddata=f;setTimeout(f,4000)});
-  for(var tr=0;tr<4;tr++){try{await v.play()}catch(e){}if(v.videoWidth&&!v.paused)break;await new Promise(function(r){setTimeout(r,500)})}
-  if(!v.videoWidth){tt.textContent='The camera opened but no picture came through. Cancel and tap Upload photo instead.'}
+  var fin=function(r){gone=true;try{stream&&stream.getTracks().forEach(function(t){t.stop()})}catch(e){}ov.remove();done(r)};
+  var tt=ov.querySelector('#lc-t'),v=ov.querySelector('#lc-v'),ok=ov.querySelector('#lc-ok');
   ov.querySelector('#lc-x').onclick=function(){fin(null)};
-  ov.querySelector('#lc-ok').onclick=async function(){
-   var ok=this,t=ov.querySelector('#lc-t');ok.disabled=true;
+  ov.querySelector('#lc-app').onclick=async function(){var r=await lnFile(face?'face':'id');if(r)fin(r)};
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ov.remove();done({err:'NoApi'});return}
+  /* No timeout here: the browser permission popup can stay open as long as the person needs. */
+  var tries=[{video:{facingMode:face?'user':{ideal:'environment'}},audio:false},{video:true,audio:false}],err=null;
+  for(var i=0;i<tries.length&&!stream;i++){
+   try{var s0=await navigator.mediaDevices.getUserMedia(tries[i]);if(gone){s0.getTracks().forEach(function(t){t.stop()});return}stream=s0}
+   catch(e){if(gone)return;err=e;if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError'||e.name==='NotFoundError'))break}
+  }
+  if(gone)return;
+  if(!stream){ov.remove();gone=true;done({err:(err&&err.name)||'Error'});return}
+  v.muted=true;v.defaultMuted=true;v.autoplay=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.setAttribute('muted','');v.srcObject=stream;
+  tt.textContent=face?'Position your face inside the oval':'Fit the ID card inside the frame';
+  var ready=function(){if(v.videoWidth&&!gone)ok.disabled=false};
+  v.onloadedmetadata=function(){try{v.play()}catch(e){}ready()};v.onplaying=ready;v.onresize=ready;
+  v.onclick=function(){try{v.play()}catch(e){}ready()};
+  try{await v.play()}catch(e){}
+  ready();
+  setTimeout(function(){if(!gone&&!v.videoWidth)tt.textContent='The picture is not showing yet. Tap the black box once, or use the phone camera app button below.'},5000);
+  ok.onclick=async function(){
+   var t=tt;ok.disabled=true;
    if(!v.videoWidth){t.textContent='Camera is not ready yet. Try again.';ok.disabled=false;return}
    if(!face){fin({blobs:[await lnShot(v)]});return}
    var cs=['Turn your head slowly to the LEFT','Turn your head slowly to the RIGHT','SMILE at the camera','Look UP, then back at the camera','Blink twice slowly'],ch=cs[Math.floor(Math.random()*cs.length)],sc=ov.querySelector('#lc-s');
    sc.hidden=false;
-   var seq=async function(m,n){for(var i=n;i>0;i--){t.textContent=m+' ('+i+')';await new Promise(function(r){setTimeout(r,1000)})}};
+   var seq=async function(m,n){for(var k=n;k>0;k--){t.textContent=m+' ('+k+')';await new Promise(function(r){setTimeout(r,1000)})}};
    await seq('Look straight at the camera. Scanning...',3);var b1=await lnShot(v);
    await seq(ch+'. Keep scanning...',3);var b2=await lnShot(v);
    sc.hidden=true;fin({blobs:[b1,b2],challenge:ch})
@@ -3726,8 +3801,11 @@ function lnUse(kind,f){
 function lnSet(kind,r){
  window.LNIMG[kind]=r;
  var im=$('lti-'+kind);im.src=URL.createObjectURL(r.blobs[0]);im.style.display='block';
- $('lts-'+kind).textContent=kind==='face'?(r.fallback?'Photo added ✓':'Face scan done ✓ (tap to redo)'):(r.fallback?'Photo added ✓':'Photo taken ✓ (tap to retake)');
- var bt=$('loanb').querySelector('[data-cap="'+kind+'"]');if(bt)bt.textContent='Redo'
+ $('lts-'+kind).textContent=r.fallback?'Uploaded ✓':'Captured ✓';
+ var tl=$('ltl-'+kind);if(tl)tl.classList.add('done');
+ var bt=$('loanb').querySelector('[data-cap="'+kind+'"]');if(bt){var sp=bt.querySelector('span');(sp||bt).textContent='Retake'}
+ var n=['front','back','face'].filter(function(k){return window.LNIMG[k]}).length;
+ var nn=$('kyc-n'),bb=$('kyc-b');if(nn)nn.textContent=n+' of 3 captured';if(bb)bb.style.width=(n/3*100)+'%'
 }
 async function lnTake(kind){
  var r=await lnCam(kind==='face'?'selfie':'id');
@@ -3832,9 +3910,13 @@ var LN_STEPS=[['pending','Received'],['review','Under review'],['approved','Appr
 function lnOk(u){return /^https?:\/\//i.test(String(u||'').trim())}
 function lnFmt(n){return 'MWK '+Math.round(+n||0).toLocaleString('en-US')}
 async function lnLinks(){
- if(window.LOAN_LINKS)return window.LOAN_LINKS;
- var L=[];try{var r=await sb.from('site_content').select('value').eq('key','loans.links').maybeSingle();if(r.data&&r.data.value)L=JSON.parse(r.data.value)}catch(e){}
- L=(Array.isArray(L)?L:[]).filter(function(x){return x&&x.label&&lnOk(x.url)});window.LOAN_LINKS=L;return L}
+ var SS=window.SITE_SOCIAL;
+ if(SS===undefined){try{var r=await sb.from('site_content').select('value').eq('key','site.social').maybeSingle();SS=(r.data&&r.data.value)?JSON.parse(r.data.value):null}catch(e){SS=null}window.SITE_SOCIAL=SS}
+ var base=(typeof COMPANY!=='undefined'&&COMPANY.social)||{},S={},L=[],lab={youtube:'YouTube',tiktok:'TikTok',instagram:'Instagram',x:'X',facebook:'Facebook',linkedin:'LinkedIn',telegram:'Telegram',whatsapp:'WhatsApp'};
+ Object.keys(base).forEach(function(k){S[k]=base[k]});if(SS)Object.keys(SS).forEach(function(k){if(k!=='custom')S[k]=SS[k]});
+ Object.keys(S).forEach(function(k){if(lnOk(S[k]))L.push({label:lab[k]||k,url:S[k]})});
+ if(SS&&Array.isArray(SS.custom))SS.custom.forEach(function(x){if(x&&x.label&&lnOk(x.url))L.push({label:x.label,url:x.url})});
+ return L}
 async function lnFillLinks(id){
  var box=$(id);if(!box)return;var L=await lnLinks();
  box.innerHTML=L.length?'<div style="margin:0 0 14px"><p class="note" style="margin:0 0 6px">Follow our channels</p><div style="display:flex;flex-wrap:wrap;gap:8px">'+L.map(function(x){return '<a class="btn g" target="_blank" rel="noopener noreferrer" href="'+esc2(x.url)+'">'+esc2(x.label)+'</a>'}).join('')+'</div></div>':''}
@@ -3909,23 +3991,26 @@ async function admLoanExtra(a){
   var note='';if($('ln-upush').checked&&a.user_id)note='\n'+await lnPush(a.user_id,'Loan update',m);
   alert('Update posted.'+note);admLoanExtra(a)}}
 async function admLinks(){
- var box=$('abody'),L=[];
- try{var r=await sb.from('site_content').select('value').eq('key','loans.links').maybeSingle();if(r.data&&r.data.value)L=JSON.parse(r.data.value)}catch(e){}
- L=Array.isArray(L)?L:[];
- var h='<p class="note" style="margin:0 0 10px">Add your channels (YouTube, WhatsApp, Telegram, TikTok, Facebook and so on). They show as buttons in the loan application form and on each borrower My Loan page. Clear a row to remove it. Links must start with https://</p>';
- for(var i=0;i<8;i++){var x=L[i]||{};h+='<div style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px"><input data-lk="l'+i+'" placeholder="Name, e.g. YouTube" maxlength="30" value="'+esc2(x.label||'')+'" style="flex:1 1 120px"><input data-lk="u'+i+'" placeholder="https://..." maxlength="300" value="'+esc2(x.url||'')+'" style="flex:3 1 220px"></div>'}
+ var box=$('abody'),base=(typeof COMPANY!=='undefined'&&COMPANY.social)||{},SS=window.SITE_SOCIAL;
+ if(SS===undefined){try{var r=await sb.from('site_content').select('value').eq('key','site.social').maybeSingle();SS=(r.data&&r.data.value)?JSON.parse(r.data.value):null}catch(e){SS=null}}
+ var vals={};Object.keys(base).forEach(function(k){vals[k]=base[k]});if(SS)Object.keys(SS).forEach(function(k){if(k!=='custom')vals[k]=SS[k]});
+ var P=[['youtube','YouTube'],['tiktok','TikTok'],['instagram','Instagram'],['facebook','Facebook'],['x','X (Twitter)'],['linkedin','LinkedIn'],['telegram','Telegram'],['whatsapp','WhatsApp channel or group']],cust=(SS&&Array.isArray(SS.custom))?SS.custom:[];
+ var h='<p class="note" style="margin:0 0 10px">These links appear in the <b>Follow TAMINADO FX</b> section on your homepage, in the loan application form and on each borrower My Loan page. Paste the full link (starting with https://). Clear a box to remove that channel.</p>';
+ P.forEach(function(p){h+='<label style="display:block;margin:0 0 8px">'+p[1]+'<input data-sk="'+p[0]+'" placeholder="https://..." maxlength="300" value="'+esc2(vals[p[0]]||'')+'" style="width:100%"></label>'});
+ h+='<p style="margin:14px 0 6px"><b style="margin:0">Other channels (any name)</b></p>';
+ for(var i=0;i<4;i++){var x=cust[i]||{};h+='<div style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px"><input data-cl="'+i+'" placeholder="Name, e.g. Website" maxlength="30" value="'+esc2(x.label||'')+'" style="flex:1 1 120px"><input data-cu="'+i+'" placeholder="https://..." maxlength="300" value="'+esc2(x.url||'')+'" style="flex:3 1 220px"></div>'}
  h+='<p><button class="btn p" id="lk-sv">Save links</button> <span class="msg" id="lk-m"></span></p>';
  box.innerHTML=h;
  $('lk-sv').onclick=async function(){
-  var out=[],m=$('lk-m');
-  for(var i=0;i<8;i++){var lb=box.querySelector('[data-lk="l'+i+'"]').value.trim(),u=box.querySelector('[data-lk="u'+i+'"]').value.trim();
-   if(!lb&&!u)continue;
-   if(!lb||!lnOk(u)){setMsg(m,'Row '+(i+1)+': add a name and a link that starts with https://',false);return}
-   out.push({label:lb,url:u})}
-  var q=await sb.from('site_content').upsert({key:'loans.links',value:JSON.stringify(out),updated_at:new Date().toISOString()},{onConflict:'key'});
+  var m=$('lk-m'),out={custom:[]};
+  for(var j=0;j<P.length;j++){var v=box.querySelector('[data-sk="'+P[j][0]+'"]').value.trim();
+   if(v&&!lnOk(v)){setMsg(m,P[j][1]+': the link must start with https://',false);return}out[P[j][0]]=v}
+  for(var k=0;k<4;k++){var lb=box.querySelector('[data-cl="'+k+'"]').value.trim(),u=box.querySelector('[data-cu="'+k+'"]').value.trim();
+   if(!lb&&!u)continue;if(!lb||!lnOk(u)){setMsg(m,'Other channel '+(k+1)+': add a name and a link starting with https://',false);return}out.custom.push({label:lb,url:u})}
+  var val=JSON.stringify(out),q=await sb.from('site_content').upsert({key:'site.social',value:val,updated_at:new Date().toISOString()},{onConflict:'key'});
   if(q.error){setMsg(m,'Could not save: '+q.error.message,false);return}
-  window.LOAN_LINKS=null;setMsg(m,'Saved.',true)}}
-
+  window.SITE_SOCIAL=out;try{var c=JSON.parse(localStorage.getItem('tfx_sc')||'{}');c['site.social']=val;localStorage.setItem('tfx_sc',JSON.stringify(c))}catch(e){}
+  if(window.tfxRenderSocial)window.tfxRenderSocial();setMsg(m,'Saved. Your homepage is updated.',true)}}
 function lnSavePayload(st,d){
  var g=function(i){var e=$(i);return e?e.value:null},today=new Date().toISOString().slice(0,10),u={status:st,admin_message:$('ln-um').value.trim(),updated_at:new Date().toISOString()};
  var po=g('ln-po'),dd=g('ln-dd'),td=g('ln-td');
@@ -4267,34 +4352,6 @@ function openCert(){
  table.stk td .btn{margin:3px 0 3px 6px}
 }
 
-/* loans: tidy checkboxes, tiles, camera, rates; admin button rows */
-input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;padding:0;flex:0 0 20px;accent-color:#d4af37;cursor:pointer}
-.ln-chk{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin:0 0 8px;font-size:13px;line-height:1.5;cursor:pointer}
-.ln-chk input{margin-top:2px}
-.ln-chk span{flex:1;min-width:0}
-.ln-tile{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px}
-.ln-tile>div{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
-.ln-tile small{opacity:.75}
-.ln-tile img{width:54px;height:54px;object-fit:cover;border-radius:8px;flex:0 0 54px}
-.ln-tile .btn{flex:0 0 auto;white-space:nowrap}
-#loanb b{display:block;margin:16px 0 8px;color:#d4af37}
-.lncam{position:fixed;inset:0;z-index:9999;background:#05080f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:14px}
-.lncam .lc-t{color:#fff;text-align:center;font-weight:700;margin:0;max-width:480px}
-.lc-box{position:relative;width:100%;max-width:480px;overflow:hidden;border-radius:16px}
-.lc-box video{width:100%;min-height:300px;max-height:70vh;object-fit:cover;display:block;background:#000;position:relative;z-index:0}
-.lc-g{position:absolute;pointer-events:none;border:3px dashed #d4af37;left:50%;top:50%;transform:translate(-50%,-50%)}
-.lc-g.card{width:88%;aspect-ratio:1.586;border-radius:12px}
-.lc-g.face{width:56%;aspect-ratio:.78;border-radius:50%}
-.lc-scan{position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,#3fe0b0,transparent);box-shadow:0 0 12px #3fe0b0;animation:lcscan 1.8s linear infinite}
-.lc-scan[hidden]{display:none}
-@keyframes lcscan{0%{top:5%}50%{top:95%}100%{top:5%}}
-.lc-b{display:flex;gap:10px}
-.lr{width:100%;border-collapse:collapse}
-.lr th,.lr td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
-.lr th{opacity:.7;font-size:12px;text-transform:uppercase}
-#adminm .adm-actions>.btn,#adminm .adm-actions>button{flex:1 1 140px;white-space:normal;text-align:center;padding:10px 12px;font-size:13px;line-height:1.25;min-height:44px}
-#adminm .adm-actions>#ln-tog{flex:1 1 100%}
-#adminm .lrrow input{padding:10px 12px}
 </style></head><body><div class="b"><p>TAMINADO FX</p>
   <h1>Certificate of Completion</h1><p>This certifies that</p><h2>${esc2(cur.name)}</h2>
   <p>has completed the TAMINADO FX educational curriculum covering currency markets, chart literacy, macroeconomics, risk awareness and financial information safety. This is a learning record, not an accredited professional qualification or financial advice.</p>
@@ -4739,24 +4796,29 @@ loadLive();loadPosts();renderJournal();
     var k=document.createElement('span');k.className='k';k.textContent='OPEN';var h=document.createElement('h3');h.textContent=r.t;var p=document.createElement('p');p.textContent=r.d;
     var a=document.createElement('a');a.className='btn g sm';a.href='#contact';a.textContent='Apply';a.style.marginTop='14px';a.onclick=function(){pick('Careers')};
     d.appendChild(k);d.appendChild(h);d.appendChild(p);d.appendChild(a);rg.appendChild(d)});
-  var so=$('cosoc'),socialPanel=$('social-follow'),lab={youtube:'YouTube',tiktok:'TikTok',instagram:'Instagram',x:'X',facebook:'Facebook',linkedin:'LinkedIn',telegram:'Telegram'};
+  var so=$('cosoc'),socialPanel=$('social-follow'),lab={youtube:'YouTube',tiktok:'TikTok',instagram:'Instagram',x:'X',facebook:'Facebook',linkedin:'LinkedIn',telegram:'Telegram',whatsapp:'WhatsApp'};
   var marks={youtube:'▶',tiktok:'♪',instagram:'◎',x:'𝕏',facebook:'f',linkedin:'in',telegram:'➤'};
-  var socialCount=0;
-  if(so&&C.social)Object.keys(C.social).forEach(function(k){var u=safeUrl(C.social[k]);if(!u)return;var a=document.createElement('a'),mark=document.createElement('span'),label=document.createElement('span');
-    a.href=u;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label','Visit TAMINADO FX on '+(lab[k]||k));
-    mark.className='social-mark';mark.setAttribute('aria-hidden','true');mark.textContent=marks[k]||'↗';label.textContent=lab[k]||k;
-    a.appendChild(mark);a.appendChild(label);so.appendChild(a);socialCount++;
-  });
-  /* TikTok is shown as a clearly marked placeholder until the official profile URL is added to COMPANY.social.tiktok. */
-  if(so&&C.social&&!safeUrl(C.social.tiktok)){
-    var pending=document.createElement('div'),pendingMark=document.createElement('span'),pendingText=document.createElement('span'),pendingNote=document.createElement('small');
-    pending.className='social-coming-soon';pending.setAttribute('aria-label','TikTok channel link coming soon');
-    pendingMark.className='social-mark';pendingMark.setAttribute('aria-hidden','true');pendingMark.textContent='♪';
-    pendingText.textContent='TikTok';pendingNote.textContent='Link coming soon';
-    pending.appendChild(pendingMark);pending.appendChild(pendingText);pending.appendChild(pendingNote);so.appendChild(pending);
-    socialCount++;
-  }
-  if(socialPanel&&socialCount)socialPanel.hidden=false;
+  window.tfxRenderSocial=function(){
+    if(!so)return;so.innerHTML='';
+    var socialCount=0,SS=window.SITE_SOCIAL,S={};
+    Object.keys(C.social||{}).forEach(function(k){S[k]=C.social[k]});
+    if(SS)Object.keys(SS).forEach(function(k){if(k!=='custom')S[k]=SS[k]});
+    var items=Object.keys(S).map(function(k){return {k:k,label:lab[k]||k,mark:marks[k]||'\u25CF',url:safeUrl(S[k])}});
+    if(SS&&Array.isArray(SS.custom))SS.custom.forEach(function(x){if(x&&x.label)items.push({k:'custom',label:x.label,mark:'\u25CF',url:safeUrl(x.url)})});
+    items.forEach(function(it){if(!it.url)return;
+      var a=document.createElement('a'),mark=document.createElement('span'),label=document.createElement('span');
+      a.href=it.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label','Visit TAMINADO FX on '+it.label);
+      mark.className='social-mark';mark.setAttribute('aria-hidden','true');mark.textContent=it.mark;label.textContent=it.label;
+      a.appendChild(mark);a.appendChild(label);so.appendChild(a);socialCount++});
+    /* TikTok placeholder only until the admin saves social links */
+    if(!SS&&!safeUrl(S.tiktok)){
+      var pending=document.createElement('div'),pendingMark=document.createElement('span'),pendingText=document.createElement('span'),pendingNote=document.createElement('small');
+      pending.className='social-coming-soon';pending.setAttribute('aria-label','TikTok channel link coming soon');
+      pendingMark.className='social-mark';pendingMark.setAttribute('aria-hidden','true');pendingMark.textContent=marks.tiktok||'\u25CF';
+      pendingText.textContent='TikTok';pendingNote.textContent='Link coming soon';
+      pending.appendChild(pendingMark);pending.appendChild(pendingText);pending.appendChild(pendingNote);so.appendChild(pending);socialCount++}
+    if(socialPanel)socialPanel.hidden=!socialCount};
+  window.tfxRenderSocial();
 })();
 if(cur){afterProfile().then(renderAll)}
 
