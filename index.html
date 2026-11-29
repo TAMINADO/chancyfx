@@ -2386,11 +2386,14 @@ header.tfx-hide{transform:none!important}
 <div class="rv editorial-heading"><span class="tag">Loans</span><h2>Loans for Malawians.</h2><p class="sub">Responsible personal and business loans, open only to people in Malawi. Amounts, interest and fees are shown in your written loan offer before you accept anything.</p></div>
 <div class="grid">
 <div class="card rv"><span class="k">WHO CAN APPLY</span><h3>Eligibility</h3><ul class="chk" style="text-align:left"><li>Malawian citizen, or permanent resident of Malawi, with a valid Malawi National ID</li><li>Aged 18 to 64</li><li>Living or working in Malawi, with a Malawi phone number (+265)</li><li>Regular income you can prove: salary, business or farming</li><li>Monthly repayments that fit your budget (about 30% of net income at most)</li><li>A mobile money or bank account in your own name for payout and repayment</li><li>No unpaid loan in default with another lender</li><li>A guarantor, and an employer letter of undertaking if you are employed</li></ul></div>
-<div class="card rv"><span class="k">WHAT TO PREPARE</span><h3>Documents</h3><ul class="chk" style="text-align:left"><li>Valid Malawi National ID (if it has expired, the National Registration Bureau receipt plus another ID)</li><li>Employed: your 3 latest payslips and a letter of undertaking from your employer</li><li>Self-employed or farming: proof of business or land, and 3 to 6 months of sales or bank statements</li><li>Proof of residence: a recent utility bill, or a letter or sketch map of where you live</li><li>3 months of mobile money or bank statements</li><li>One passport-size photo</li><li>Your guarantor name, phone number and National ID</li></ul></div>
+<div class="card rv"><span class="k">WHAT TO PREPARE</span><h3>Documents</h3><ul class="chk" style="text-align:left"><li>Valid Malawi National ID (if it has expired, the National Registration Bureau receipt plus another ID)</li><li>Photos of the front and back of your National ID, taken live with your phone camera during the application</li><li>A live face scan, so we can match your face to your ID</li><li>Employed: your 3 latest payslips and a letter of undertaking from your employer</li><li>Self-employed or farming: proof of business or land, and 3 to 6 months of sales or bank statements</li><li>Proof of residence: a recent utility bill, or a letter or sketch map of where you live</li><li>3 months of mobile money or bank statements</li><li>One passport-size photo</li><li>Your guarantor name, phone number and National ID</li></ul></div>
 <div class="card rv"><span class="k">STEP BY STEP</span><h3>How it works</h3><ul class="chk" style="text-align:left"><li>Create a free account and sign in</li><li>Fill in the online loan application</li><li>We verify your documents and check your repayment ability</li><li>You receive a written offer showing the amount, interest, fees and repayment dates</li><li>You accept, sign the agreement, and the money is paid to your account</li><li>You repay on the agreed dates</li></ul></div>
 <div class="card rv"><span class="k">STAY SAFE</span><h3>Important</h3><ul class="chk" style="text-align:left"><li>Never pay anyone a fee to get a loan approved before you have a signed agreement</li><li>TAMINADO staff will never ask for your PIN or password</li><li>Read the whole offer before you accept it</li><li>Loans cannot be used to fund forex, crypto or any other trading</li><li>Late or missed payments can add charges and affect your credit record</li></ul></div>
 </div>
-<p style="margin-top:22px"><a class="btn p" href="#" onclick="openLoan();return false">Apply for a loan</a> <a class="btn g" href="#contact">Ask a question</a></p>
+<div class="card rv" style="margin-top:18px"><span class="k">REPAYMENT RULES</span><h3>Interest and late payment</h3><ul class="chk" style="text-align:left"><li>The interest rate depends on the repayment period you choose. The rate you see when you apply is the rate in your agreement and does not change.</li><li>Interest is a fixed percentage of the amount you borrow for the whole period. It is not charged day by day.</li><li>Your repayment period starts on the day the money is paid to you.</li><li>Repay on or before the due date, only to the official TAMINADO payment details written in your agreement. Never pay a staff member's personal number.</li><li>If you pay after the due date and any grace days, a late charge is added for each week (or day) you are late, up to the maximum shown in the calculator below.</li><li>If you think you will be late, contact us before the due date so we can talk to you.</li><li>If a loan stays unpaid, we may contact your guarantor and report the loan to licensed credit reference services.</li><li>Your ID photos and face scan are used only to verify who you are and are stored securely.</li></ul></div>
+<div class="card rv" id="loan-rates" data-noedit style="margin-top:18px"></div>
+<p class="note" id="loan-status" data-noedit style="margin-top:16px"></p>
+<p style="margin-top:12px"><a class="btn p" href="#" onclick="openLoan();return false">Apply for a loan</a> <a class="btn g" href="#contact">Ask a question</a></p>
 <p class="note" style="margin-top:16px">Registration or licence number with the Reserve Bank of Malawi: not yet added.</p>
 <p class="risk" style="margin-top:20px">Borrow only what you can repay. Meeting the requirements above does not guarantee approval: every application is checked and TAMINADO makes the final decision.</p>
 </div></section>
@@ -2696,7 +2699,7 @@ header.tfx-hide{transform:none!important}
  window.tfxCur=function(f){return f.node?f.node.nodeValue:f.el.textContent};
  window.tfxSet=function(f,v){if(f.node)f.node.nodeValue=v;else f.el.textContent=v};
  window.tfxApplyContent=function(m){
-  F.forEach(function(f){if(m[f.key]!=null)window.tfxSet(f,m[f.key])});window.LOAN_OPEN=(m['loans.open']==='1');
+  F.forEach(function(f){if(m[f.key]!=null)window.tfxSet(f,m[f.key])});window.LOAN_OPEN=(m['loans.open']==='1');window.LOAN_MSG=m['loans.closed_msg']||'';if(window.tfxLoanStatus){try{window.tfxLoanStatus()}catch(e){}}try{window.LOAN_CFG=m['loans.config']?JSON.parse(m['loans.config']):null}catch(e){window.LOAN_CFG=null}if(window.tfxLoanRates){try{window.tfxLoanRates()}catch(e){}}
   if(window.PAY&&(m['pay.mwk']||m['pay.usd'])){var a=+m['pay.mwk'],b=+m['pay.usd'];if(a>0)PAY.mwk=a;if(b>0)PAY.usd=b;var mp=document.getElementById('mprice');if(mp)mp.textContent='MWK '+PAY.mwk.toLocaleString()+' · $'+PAY.usd}
  };
  try{var c=JSON.parse(localStorage.getItem('tfx_sc')||'null');if(c)window.tfxApplyContent(c)}catch(e){}
@@ -2709,6 +2712,37 @@ header.tfx-hide{transform:none!important}
  });
  /* admin tables become stacked cards on phones */
  window.tfxStack=function(root){if(!root)return;root.querySelectorAll('table:not(.stk)').forEach(function(t){var ths=[].map.call(t.querySelectorAll('tr:first-child th'),function(x){return x.textContent});if(!ths.length)return;t.classList.add('stk');t.querySelectorAll('tr').forEach(function(tr,ri){if(!ri)return;[].forEach.call(tr.children,function(td,i){td.setAttribute('data-label',ths[i]||'')})})})};
+})();
+</script>
+<script>
+/* Loan interest helpers and the public rates / calculator block */
+(function(){
+ var E=function(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+ var MK=function(n){return 'MWK '+Math.round(n).toLocaleString('en-US')+(window.usdOf?' (≈ '+window.usdOf(n)+')':'')};
+ window.loanMK=MK;
+ window.loanPlans=function(){var c=window.LOAN_CFG;return (c&&c.plans?c.plans:[]).filter(function(p){return +p.days>0&&p.pct!==''&&p.pct!=null&&!isNaN(+p.pct)})};
+ window.loanCalc=function(a,p){var c=window.LOAN_CFG||{},i=Math.round(a*(+p.pct)/100),f=Math.round(a*(+c.fee_pct||0)/100);return{interest:i,fee:f,total:a+i+f}};
+ window.loanLate=function(base,principal,daysLate){var c=window.LOAN_CFG||{},d=Math.max(0,daysLate-(+c.grace_days||0));if(!d||!(+c.late_pct>0))return 0;var u=c.late_unit==='day'?d:Math.ceil(d/7),x=Math.round(base*(+c.late_pct)/100*u);if(+c.late_cap_pct>0)x=Math.min(x,Math.round(principal*(+c.late_cap_pct)/100));return x};
+ window.loanSummary=function(a,p){
+  var c=window.LOAN_CFG||{},r=window.loanCalc(a,p),due=new Date(Date.now()+p.days*864e5).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+  var h='<div class="lr-sum"><div>Borrow: <b>'+MK(a)+'</b></div><div>Interest ('+(+p.pct)+'% for '+E(p.label)+'): <b>'+MK(r.interest)+'</b></div>'+(r.fee?'<div>Processing fee ('+(+c.fee_pct)+'%): <b>'+MK(r.fee)+'</b></div>':'')+'<div style="margin-top:6px;font-size:16px">You repay in total: <b style="color:#d4af37">'+MK(r.total)+'</b></div><div class="note" style="margin-top:4px">Due '+E(p.label)+' after payout (for example '+E(due)+' if paid out today).</div></div>';
+  if(+c.late_pct>0){var u=c.late_unit==='day'?'day':'week';
+   h+='<p class="note" style="margin:10px 0 4px">If you pay late'+(+c.grace_days?' (after '+(+c.grace_days)+' grace day'+(+c.grace_days>1?'s':'')+')':'')+': '+(+c.late_pct)+'% of the amount due is added for each '+u+' late'+(+c.late_cap_pct>0?', up to '+(+c.late_cap_pct)+'% of the amount borrowed':'')+'. For example: '+[7,14,30].map(function(d){return d+' days late: +'+MK(window.loanLate(r.total,a,d+(+c.grace_days||0)))}).join(' · ')+'.</p>'}
+  return h};
+ window.tfxLoanRates=function(){
+  var box=document.getElementById('loan-rates');if(!box)return;var P=window.loanPlans(),c=window.LOAN_CFG||{};
+  if(!P.length){box.innerHTML='<span class="k">INTEREST</span><h3>Interest rates</h3><p class="note">Our loan interest rates will be published here soon.</p>';return}
+  var ex=100000;
+  box.innerHTML='<span class="k">INTEREST</span><h3>What it costs to borrow</h3><p class="note">The longer you take, the higher the interest. Example for MWK 100,000:</p><div style="overflow-x:auto"><table class="lr"><tr><th>Period</th><th>Interest</th><th>You repay</th></tr>'+P.map(function(p){return '<tr><td>'+E(p.label)+'</td><td>'+(+p.pct)+'%</td><td>'+MK(window.loanCalc(ex,p).total)+'</td></tr>'}).join('')+'</table></div>'+
+   (+c.fee_pct?'<p class="note">A processing fee of '+(+c.fee_pct)+'% of the amount borrowed is included in "You repay".</p>':'')+
+   '<h3 style="margin-top:18px">Loan calculator</h3><label style="display:block;margin:0 0 10px">Amount (MWK)<input id="lr-amt" type="number" min="0" value="'+(+c.min||100000)+'"></label><label style="display:block;margin:0 0 10px">Repayment period<select id="lr-per">'+P.map(function(p,i){return '<option value="'+i+'">'+E(p.label)+' · '+(+p.pct)+'% interest</option>'}).join('')+'</select></label><div id="lr-out"></div>';
+  var up=function(){var a=+document.getElementById('lr-amt').value,p=P[+document.getElementById('lr-per').value],o=document.getElementById('lr-out');o.innerHTML=a>0?window.loanSummary(a,p):'<p class="note">Enter an amount.</p>'};
+  document.getElementById('lr-amt').oninput=up;document.getElementById('lr-per').onchange=up;up()};
+ window.LOAN_DEF='We are not taking new loan applications right now because funds are not available. Please check back soon.';
+ window.tfxLoanStatus=function(){var el=document.getElementById('loan-status');if(!el)return;
+  if(window.LOAN_OPEN){el.innerHTML='<b style="color:#3fb97a">● Loan applications are open.</b>'}
+  else{el.innerHTML='<b style="color:#e05a5a">● Loan applications are closed right now.</b> '+E(window.LOAN_MSG||window.LOAN_DEF)}};
+ window.addEventListener('load',function(){try{window.tfxLoanRates()}catch(e){}try{window.tfxLoanStatus()}catch(e){}});
 })();
 </script>
 <script>
@@ -3440,7 +3474,7 @@ async function openMyPay(){
   return '<tr><td>'+esc2((p.created_at||'').slice(0,10))+'</td><td>'+esc2(nm)+'</td><td>'+esc2((p.currency||'')+' '+(p.amount==null?'':Number(p.amount).toLocaleString()))+'</td><td>'+esc2(p.reference)+'</td><td><span class="badge">'+esc2(lab[p.status]||p.status)+'</span></td></tr>'}).join('')+'</table>'}
 
 /* ---------- admin ---------- */
-var AT={dash:'Dashboard',payments:'Payments',p2p:'P2P Orders',content:'Site content',loans:'Loan applications',check:'Setup check',members:'Members',lessons:'Lessons',books:'Books',courses:'Courses',testimonials:'Testimonials',messages:'Messages',waitlist:'Waitlist',posts:'Blog posts',live:'Live sessions',referrals:'Referrals',push:'Notify'};
+var AT={dash:'Dashboard',payments:'Payments',p2p:'P2P Orders',content:'Site content',loans:'Loan applications',loanset:'Loan rates',check:'Setup check',members:'Members',lessons:'Lessons',books:'Books',courses:'Courses',testimonials:'Testimonials',messages:'Messages',waitlist:'Waitlist',posts:'Blog posts',live:'Live sessions',referrals:'Referrals',push:'Notify'};
 var CR={
  lessons:{tb:'lessons',f:['position','tag','title','summary','min_plan','body','quiz']},
  books:{tb:'books',f:['position','title','description','price_text','buy_url','min_plan','file_path','cover_path','published']},
@@ -3509,31 +3543,88 @@ var MW_DIST=['Balaka','Blantyre','Chikwawa','Chiradzulu','Chitipa','Dedza','Dowa
 var LN_ST={pending:'Received',review:'Under review',approved:'Approved',rejected:'Not approved',disbursed:'Paid out',closed:'Closed'};
 function mwPhone(p){var d=String(p||'').replace(/\D/g,'');if(d.indexOf('265')===0)return d;if(d.charAt(0)==='0')return '265'+d.slice(1);return d}
 async function openLoan(){try{await openLoan2()}catch(e){console.error(e);var bb=$('loanb');if(bb)bb.innerHTML='<p>Sorry, the loan form could not load. Please refresh the page and try again.</p>'}}
+function lnStatusCard(ex){return '<p><b style="margin:0">Your application '+esc2(ex.id)+'</b></p><p>Status: <b style="display:inline;margin:0">'+esc2(LN_ST[ex.status]||ex.status)+'</b></p><p class="note">Amount requested: MWK '+esc2(Number((ex.data||{}).amount||0).toLocaleString('en-US'))+'. We will contact you on the phone number you gave us. You cannot submit another application while this one is active.</p>'}
 async function openLoan2(){
  if(!cur){openAuth('up');toast('Please create a free account or sign in to apply.');return}
- if(!window.LOAN_OPEN&&cur.role!=='admin'){toast('Loan applications are not open yet. Please check back soon.');return}
- var b=$('loanb');b.innerHTML='Loading…';openM('loanm');
+ if(!window.LOAN_OPEN&&cur.role!=='admin'){
+  openM('loanm');$('loanb').innerHTML='<p><b style="margin:0;color:#e05a5a">Applications are closed right now</b></p><p>'+esc2(window.LOAN_MSG||window.LOAN_DEF)+'</p><div id="ln-ex"></div>';
+  try{var q0=await tmo(sb.from('loan_applications').select('id,status,created_at,data').eq('user_id',cur.id).order('created_at',{ascending:false}).limit(1),6000);var e0=!q0.error&&q0.data&&q0.data[0];if(e0&&$('ln-ex'))$('ln-ex').innerHTML='<hr>'+lnStatusCard(e0)}catch(x){}
+  return}
+ var b=$('loanb'),P=window.loanPlans?window.loanPlans():[],C=window.LOAN_CFG||{};
+ openM('loanm');
+ if(!P.length){b.innerHTML='<p>Our loan terms are not published yet, so applications cannot be taken right now. Please check back soon.</p>';return}
+ window.LNIMG={};
  var inp=function(l,id,t,x){return '<label style="display:block;margin:0 0 10px">'+l+'<input id="'+id+'" type="'+(t||'text')+'" '+(x||'')+' style="width:100%"></label>'};
  var sel=function(l,id,o){return '<label style="display:block;margin:0 0 10px">'+l+'<select id="'+id+'" style="width:100%">'+o.map(function(x){return '<option>'+esc2(x)+'</option>'}).join('')+'</select></label>'};
- var chk=function(id,t){return '<label style="display:flex;gap:8px;align-items:flex-start;margin:0 0 8px;font-size:13px"><input type="checkbox" id="'+id+'" style="margin-top:3px"><span>'+t+'</span></label>'};
+ var chk=function(id,t){return '<label class="ln-chk"><input type="checkbox" id="'+id+'"><span>'+t+'</span></label>'};
+ var tile=function(k,t,btn){return '<div class="ln-tile"><div><b style="margin:0;color:inherit">'+t+'</b><small id="lts-'+k+'">Not taken yet</small></div><img id="lti-'+k+'" alt="" style="display:none"><button type="button" class="btn g" data-cap="'+k+'">'+btn+'</button></div>'};
+ var lim=(+C.min?'min "'+(+C.min)+'" ':'')+(+C.max?'max="'+(+C.max)+'"':'');
  b.innerHTML='<p class="note" style="margin:0 0 12px">For people in Malawi only. Fill in everything honestly: we verify your documents before any decision.</p>'+
  '<b>About you</b>'+inp('Full name (as on your National ID)','ln-name','text','maxlength="80"')+inp('National ID number','ln-nid','text','maxlength="20"')+inp('Date of birth','ln-dob','date')+inp('Phone number (e.g. 0999 123 456)','ln-phone','tel','maxlength="20"')+sel('District where you live or work','ln-dist',MW_DIST)+inp('Area / village / residential address','ln-addr','text','maxlength="120"')+
  '<b>Your income</b>'+sel('Work','ln-work',['Employed (salary)','Self-employed / business','Farmer','Other income'])+inp('Employer or business name','ln-emp','text','maxlength="80"')+inp('Monthly net income (MWK)','ln-inc','number','min="0"')+inp('Repayments you already make each month (MWK, 0 if none)','ln-debt','number','min="0"')+
- '<b>The loan</b>'+inp('Amount you want to borrow (MWK)','ln-amt','number','min="0"')+inp('Repayment period (months)','ln-mon','number','min="1" max="60"')+sel('What the loan is for','ln-purpose',['Business / working capital','Agriculture','School fees','Medical costs','Home or household','Other (not trading)'])+
+ '<b>The loan</b>'+inp('Amount you want to borrow (MWK)'+(+C.min||+C.max?' ('+(+C.min?'min '+Math.round(C.min).toLocaleString('en-US'):'')+(+C.min&&+C.max?', ':'')+(+C.max?'max '+Math.round(C.max).toLocaleString('en-US'):'')+')':''),'ln-amt','number','min="0"')+
+ '<label style="display:block;margin:0 0 10px">Repayment period<select id="ln-plan" style="width:100%">'+P.map(function(p,i){return '<option value="'+i+'">'+esc2(p.label)+' · '+(+p.pct)+'% interest</option>'}).join('')+'</select></label>'+
+ sel('What the loan is for','ln-purpose',['Business / working capital','Agriculture','School fees','Medical costs','Home or household','Other (not trading)'])+
+ '<div class="card" id="ln-sum" style="padding:14px;margin:0 0 10px"></div>'+
  '<b>Payout account</b>'+sel('Receive money through','ln-pm',['Airtel Money','TNM Mpamba','National Bank of Malawi','Standard Bank','FDH Bank','NBS Bank','First Capital Bank','Centenary Bank','Other bank'])+inp('Account / phone number (in your own name)','ln-acct','text','maxlength="30"')+
  '<b>Guarantor</b>'+inp('Guarantor full name','ln-gn','text','maxlength="80"')+inp('Guarantor phone number','ln-gp','tel','maxlength="20"')+inp('Relationship to you','ln-gr','text','maxlength="40"')+
- '<div style="margin-top:6px">'+chk('ln-c1','I am a Malawian citizen or permanent resident and my National ID is valid.')+chk('ln-c2','All the information I gave is true. I understand false information will cancel my application.')+chk('ln-c3','I allow TAMINADO to verify my documents and check my credit record with licensed credit reference services.')+chk('ln-c4','I allow TAMINADO to store and use my personal data to process this application.')+chk('ln-c5','I will not use this loan for forex, crypto or other trading.')+'</div>'+
- '<p class="note" id="ln-err" style="color:#e05a5a;min-height:18px"></p><button class="btn p" id="ln-go">Submit application</button>';
+ '<b>Identity photos (taken live)</b><p class="note" style="margin:0 0 10px">Use good light. Put your ID flat, with all four corners inside the frame. Your photos are stored privately and only used to verify you.</p>'+tile('front','National ID: FRONT','Take photo')+tile('back','National ID: BACK','Take photo')+tile('face','Live face scan','Start scan')+
+ '<b>Confirm</b>'+chk('ln-c1','I am a Malawian citizen or permanent resident and my National ID is valid.')+chk('ln-c2','All the information I gave is true. I understand false information will cancel my application.')+chk('ln-c3','I allow TAMINADO to verify my documents and check my credit record with licensed credit reference services.')+chk('ln-c4','I allow TAMINADO to store and use my personal data, ID photos and face scan to process this application.')+chk('ln-c5','I will not use this loan for forex, crypto or other trading.')+chk('ln-c6','I have read the interest, repayment period and late charges shown above and I accept them.')+
+ '<p class="note" id="ln-err" style="color:#e05a5a;min-height:18px"></p><button class="btn p" id="ln-go" style="width:100%">Submit application</button>';
+ var upd=function(){var a=+$('ln-amt').value,p=P[+$('ln-plan').value];$('ln-sum').innerHTML=a>0?window.loanSummary(a,p):'<p class="note" style="margin:0">Enter the amount to see what you will repay.</p>'};
+ $('ln-amt').oninput=upd;$('ln-plan').onchange=upd;upd();
+ b.querySelectorAll('[data-cap]').forEach(function(x){x.onclick=function(){lnTake(x.dataset.cap)}});
  $('ln-go').onclick=loanSubmit;
  try{var q=await tmo(sb.from('loan_applications').select('id,status,created_at,data').eq('user_id',cur.id).order('created_at',{ascending:false}).limit(1),6000);
   var ex=!q.error&&q.data&&q.data[0];
   if(ex&&['pending','review','approved','disbursed'].indexOf(ex.status)>-1&&$('ln-go')){
-   b.innerHTML='<p><b>Your application '+esc2(ex.id)+'</b></p><p>Status: <b>'+esc2(LN_ST[ex.status]||ex.status)+'</b></p><p class="note">Amount requested: MWK '+esc2(Number((ex.data||{}).amount||0).toLocaleString('en-US'))+'. We will contact you on the phone number you gave us. You cannot submit another application while this one is active.</p>'}
+   b.innerHTML=lnStatusCard(ex)}
  }catch(e){}
+}
+function lnShot(v){var w=v.videoWidth,h=v.videoHeight,k=Math.min(1,1100/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);var x=c.getContext('2d');x.drawImage(v,0,0,c.width,c.height);x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,c.height-22,c.width,22);x.fillStyle='#fff';x.font='13px sans-serif';x.fillText('TAMINADO '+new Date().toLocaleString(),8,c.height-7);return new Promise(function(r){c.toBlob(r,'image/jpeg',.72)})}
+function lnCam(mode){
+ return new Promise(async function(done){
+  var face=mode==='selfie',ov=document.createElement('div');ov.className='lncam';
+  ov.innerHTML='<p class="lc-t" id="lc-t">'+(face?'Position your face inside the oval':'Fit the ID card inside the frame')+'</p><div class="lc-box"><video id="lc-v" playsinline muted autoplay'+(face?' style="transform:scaleX(-1)"':'')+'></video><div class="lc-g '+(face?'face':'card')+'"></div><div class="lc-scan" id="lc-s" hidden></div></div><div class="lc-b"><button type="button" class="btn p" id="lc-ok">'+(face?'Start face scan':'Capture')+'</button><button type="button" class="btn g" id="lc-x">Cancel</button></div>';
+  document.body.appendChild(ov);
+  var stream=null,fin=function(r){try{stream&&stream.getTracks().forEach(function(t){t.stop()})}catch(e){}ov.remove();done(r)};
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:face?'user':{ideal:'environment'},width:{ideal:1280},height:{ideal:960}},audio:false})}catch(e){ov.remove();done('denied');return}
+  var v=ov.querySelector('#lc-v');v.srcObject=stream;try{await v.play()}catch(e){}
+  ov.querySelector('#lc-x').onclick=function(){fin(null)};
+  ov.querySelector('#lc-ok').onclick=async function(){
+   var ok=this,t=ov.querySelector('#lc-t');ok.disabled=true;
+   if(!v.videoWidth){t.textContent='Camera is not ready yet. Try again.';ok.disabled=false;return}
+   if(!face){fin({blobs:[await lnShot(v)]});return}
+   var cs=['Turn your head slowly to the LEFT','Turn your head slowly to the RIGHT','SMILE at the camera','Look UP, then back at the camera','Blink twice slowly'],ch=cs[Math.floor(Math.random()*cs.length)],sc=ov.querySelector('#lc-s');
+   sc.hidden=false;
+   var seq=async function(m,n){for(var i=n;i>0;i--){t.textContent=m+' ('+i+')';await new Promise(function(r){setTimeout(r,1000)})}};
+   await seq('Look straight at the camera. Scanning...',3);var b1=await lnShot(v);
+   await seq(ch+'. Keep scanning...',3);var b2=await lnShot(v);
+   sc.hidden=true;fin({blobs:[b1,b2],challenge:ch})
+  }
+ })
+}
+function lnFile(kind){
+ return new Promise(function(res){
+  var i=document.createElement('input');i.type='file';i.accept='image/*';i.setAttribute('capture',kind==='face'?'user':'environment');
+  i.onchange=function(){var f=i.files&&i.files[0];if(!f){res(null);return}
+   var im=new Image();im.onload=function(){var k=Math.min(1,1100/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(function(bl){res({blobs:[bl],fallback:true})},'image/jpeg',.72)};im.onerror=function(){res(null)};im.src=URL.createObjectURL(f)};
+  i.click()})
+}
+async function lnTake(kind){
+ var r=await lnCam(kind==='face'?'selfie':'id');
+ if(r==='denied'){toast('Camera blocked or not available. Opening your phone camera instead...');r=await lnFile(kind)}
+ if(!r||!r.blobs||!r.blobs[0])return;
+ window.LNIMG[kind]=r;
+ var im=$('lti-'+kind);im.src=URL.createObjectURL(r.blobs[0]);im.style.display='block';
+ $('lts-'+kind).textContent=kind==='face'?'Face scan done ✓ (tap to redo)':'Photo taken ✓ (tap to retake)';
+ var bt=$('loanb').querySelector('[data-cap="'+kind+'"]');if(bt)bt.textContent='Redo'
 }
 async function loanSubmit(){
  var e=$('ln-err'),v=function(i){return ($(i).value||'').trim()},bad=function(m){e.textContent=m;e.scrollIntoView({block:'center'})};
- var d={name:v('ln-name'),nid:v('ln-nid').toUpperCase(),dob:v('ln-dob'),phone:v('ln-phone'),district:v('ln-dist'),address:v('ln-addr'),work:v('ln-work'),employer:v('ln-emp'),income:+v('ln-inc'),debt:+v('ln-debt')||0,amount:+v('ln-amt'),months:+v('ln-mon'),purpose:$('ln-purpose').value,payout:v('ln-pm'),account:v('ln-acct'),gname:v('ln-gn'),gphone:v('ln-gp'),grel:v('ln-gr')};
+ var P=window.loanPlans(),C=window.LOAN_CFG||{},plan=P[+$('ln-plan').value];
+ if(!plan)return bad('Please choose a repayment period.');
+ var d={name:v('ln-name'),nid:v('ln-nid').toUpperCase(),dob:v('ln-dob'),phone:v('ln-phone'),district:v('ln-dist'),address:v('ln-addr'),work:v('ln-work'),employer:v('ln-emp'),income:+v('ln-inc'),debt:+v('ln-debt')||0,amount:+v('ln-amt'),plan:plan.label,days:+plan.days,pct:+plan.pct,purpose:v('ln-purpose'),payout:v('ln-pm'),account:v('ln-acct'),gname:v('ln-gn'),gphone:v('ln-gp'),grel:v('ln-gr')};
  if(d.name.length<5||d.name.indexOf(' ')<0)return bad('Enter your full name as on your National ID.');
  if(!/^[A-Z0-9]{6,12}$/.test(d.nid))return bad('Enter your National ID number (letters and numbers only).');
  if(!d.dob)return bad('Enter your date of birth.');
@@ -3545,35 +3636,77 @@ async function loanSubmit(){
  if(d.address.length<4)return bad('Enter where you live.');
  if(!(d.income>0))return bad('Enter your monthly net income.');
  if(!(d.amount>0))return bad('Enter the amount you want to borrow.');
- if(!(d.months>=1&&d.months<=60))return bad('Enter a repayment period between 1 and 60 months.');
+ if(+C.min>0&&d.amount<+C.min)return bad('The smallest loan is MWK '+Math.round(C.min).toLocaleString('en-US')+'.');
+ if(+C.max>0&&d.amount>+C.max)return bad('The largest loan is MWK '+Math.round(C.max).toLocaleString('en-US')+'.');
  if(d.account.length<5)return bad('Enter your payout account or phone number.');
  if(d.gname.length<4)return bad('Enter your guarantor name.');
- for(var i=1;i<=5;i++)if(!$('ln-c'+i).checked)return bad('Please tick every confirmation box.');
+ var L=window.LNIMG||{};
+ if(!L.front)return bad('Please take a photo of the FRONT of your National ID.');
+ if(!L.back)return bad('Please take a photo of the BACK of your National ID.');
+ if(!L.face)return bad('Please complete the live face scan.');
+ for(var i=1;i<=6;i++)if(!$('ln-c'+i).checked)return bad('Please tick every confirmation box.');
  d.phone=mwPhone(d.phone);d.gphone=mwPhone(d.gphone);
- var btn=$('ln-go');btn.disabled=true;e.textContent='';
- var id='LN'+Date.now().toString().slice(-9);
- try{var r=await sb.from('loan_applications').insert({id:id,user_id:cur.id,email:cur.email||'',status:'pending',data:d});
+ var calc=window.loanCalc(d.amount,plan);
+ d.terms={interest:calc.interest,fee:calc.fee,total:calc.total,fee_pct:+C.fee_pct||0,grace_days:+C.grace_days||0,late_pct:+C.late_pct||0,late_unit:C.late_unit||'week',late_cap_pct:+C.late_cap_pct||0};
+ var btn=$('ln-go');btn.disabled=true;e.textContent='Uploading your photos... please wait.';
+ var id='LN'+Date.now().toString().slice(-9),base=cur.id+'/'+id,paths={};
+ try{
+  var jobs=[['front',L.front.blobs[0]],['back',L.back.blobs[0]],['face1',L.face.blobs[0]]];if(L.face.blobs[1])jobs.push(['face2',L.face.blobs[1]]);
+  for(var j=0;j<jobs.length;j++){
+   var up=await tmo(sb.storage.from('loan-docs').upload(base+'-'+jobs[j][0]+'.jpg',jobs[j][1],{contentType:'image/jpeg'}),45000);
+   if(up.error)throw up.error;paths[jobs[j][0]]=base+'-'+jobs[j][0]+'.jpg'}
+ }catch(x){btn.disabled=false;return bad('Could not upload your photos ('+String((x&&x.message)||'error').slice(0,80)+'). Check your connection and try again.')}
+ paths.challenge=L.face.challenge||'';paths.fallback=!!(L.front.fallback||L.back.fallback||L.face.fallback);d.img=paths;
+ e.textContent='Sending your application...';
+ try{var r=await tmo(sb.from('loan_applications').insert({id:id,user_id:cur.id,email:cur.email||'',status:'pending',data:d}),20000);
   if(r.error){btn.disabled=false;bad(r.error.code==='23505'?'You already have an application under review.':'Could not send your application ('+r.error.message.slice(0,80)+'). Please try again.');return}
  }catch(x){btn.disabled=false;return bad('Could not send your application. Check your connection and try again.')}
- $('loanb').innerHTML='<p><b>Application received ✓</b></p><p>Your reference is <b>'+esc2(id)+'</b>. We will check your details and contact you on '+esc2('+'+d.phone)+'. Never pay anyone to speed up approval.</p>'
+ $('loanb').innerHTML='<p><b style="margin:0">Application received ✓</b></p><p>Your reference is <b style="display:inline;margin:0">'+esc2(id)+'</b>. We will check your details and photos and contact you on '+esc2('+'+d.phone)+'. You would repay '+esc2(window.loanMK(calc.total))+' in '+esc2(plan.label)+' if approved. Never pay anyone to speed up approval.</p>'
+}
+async function admLoanRates(){
+ var box=$('abody'),C=window.LOAN_CFG||{};
+ var base=[['1 week',7],['2 weeks',14],['3 weeks',21],['1 month',30],['2 months',60],['3 months',90],['4 months',120],['5 months',150],['6 months',180]];
+ var rows=(C.plans&&C.plans.length)?C.plans:base.map(function(x){return{label:x[0],days:x[1],pct:''}});
+ var rowH=function(r){return '<div class="lrrow" style="display:grid;grid-template-columns:1.3fr .8fr 1fr auto;gap:6px;margin:0 0 6px"><input data-k="label" value="'+esc2(r.label||'')+'" placeholder="e.g. 2 weeks"><input data-k="days" type="number" min="1" value="'+esc2(r.days||'')+'" placeholder="Days"><input data-k="pct" type="number" min="0" step="0.1" value="'+esc2(r.pct==null?'':r.pct)+'" placeholder="Interest %"><button class="btn g" data-del type="button">×</button></div>'};
+ var f=function(l,id,v,ph){return '<label style="display:block;margin:0 0 8px">'+l+'<input id="'+id+'" type="number" min="0" step="0.1" value="'+esc2(v==null?'':v)+'" placeholder="'+(ph||'')+'"></label>'};
+ box.innerHTML='<p class="note" style="margin:0 0 10px">Set the interest for each repayment period. Interest is a fixed percentage of the amount borrowed for the whole period. <b>Rows with an empty interest % are not offered to customers.</b> Customers see these rates on the Loans section, in the calculator, and in the application form.</p>'+
+ '<b>Interest by period</b><div id="lr-rows">'+rows.map(rowH).join('')+'</div><p><button class="btn g" id="lr-add" type="button">+ Add period</button></p>'+
+ '<b>Limits and fees</b>'+f('Smallest loan (MWK)','lc-min',C.min)+f('Largest loan (MWK)','lc-max',C.max)+f('Processing fee (% of amount, 0 for none)','lc-fee',C.fee_pct,'0')+
+ '<b>Late payment</b>'+f('Grace days after the due date (no charge)','lc-grace',C.grace_days,'0')+f('Late charge (% of the amount due)','lc-late',C.late_pct,'0')+'<label style="display:block;margin:0 0 8px">Late charge is added per<select id="lc-unit"><option value="week"'+(C.late_unit!=='day'?' selected':'')+'>week late</option><option value="day"'+(C.late_unit==='day'?' selected':'')+'>day late</option></select></label>'+f('Maximum total late charge (% of the amount borrowed, 0 for no limit)','lc-cap',C.late_cap_pct,'0')+
+ '<p><button class="btn p" id="lr-save" style="width:100%">Save loan rates</button></p><div id="lr-prev"></div>';
+ var bindDel=function(){box.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){b.parentNode.remove()}})};bindDel();
+ $('lr-add').onclick=function(){var d=document.createElement('div');d.innerHTML=rowH({});$('lr-rows').appendChild(d.firstChild);bindDel()};
+ var prev=function(){var p=window.loanPlans();$('lr-prev').innerHTML=p.length?'<b>What customers see (example MWK 100,000)</b><div style="overflow-x:auto"><table class="lr"><tr><th>Period</th><th>Interest</th><th>Repay</th><th>7 days late</th></tr>'+p.map(function(x){var r=window.loanCalc(100000,x);return '<tr><td>'+esc2(x.label)+'</td><td>'+(+x.pct)+'%</td><td>'+window.loanMK(r.total)+'</td><td>+'+window.loanMK(window.loanLate(r.total,100000,7+(+(window.LOAN_CFG||{}).grace_days||0)))+'</td></tr>'}).join('')+'</table></div>':''};prev();
+ $('lr-save').onclick=async function(){
+  var plans=[],bad='';box.querySelectorAll('.lrrow').forEach(function(r){var g=function(k){return r.querySelector('[data-k="'+k+'"]').value.trim()},l=g('label'),d=+g('days'),p=g('pct');if(!l&&!d&&p==='')return;if(!l||!(d>0))bad='Every period needs a name and a number of days.';else if(p!==''&&!(+p>=0&&+p<=300))bad='Interest % must be between 0 and 300.';plans.push({label:l,days:d,pct:p===''?'':+p})});
+  if(bad){alert(bad);return}
+  var n=function(i){return +$(i).value||0},cfg={plans:plans,min:n('lc-min'),max:n('lc-max'),fee_pct:n('lc-fee'),grace_days:n('lc-grace'),late_pct:n('lc-late'),late_unit:$('lc-unit').value,late_cap_pct:n('lc-cap')};
+  if(cfg.max&&cfg.min&&cfg.max<cfg.min){alert('The largest loan must be bigger than the smallest loan.');return}
+  var v=JSON.stringify(cfg),q=await sb.from('site_content').upsert({key:'loans.config',value:v,updated_at:new Date().toISOString()},{onConflict:'key'});
+  if(q.error){alert('Could not save: '+q.error.message+'\n\nRun taminado-full-setup.sql in Supabase first.');return}
+  window.LOAN_CFG=cfg;try{var c=JSON.parse(localStorage.getItem('tfx_sc')||'{}');c['loans.config']=v;localStorage.setItem('tfx_sc',JSON.stringify(c))}catch(x){}
+  try{window.tfxLoanRates()}catch(x){}prev();alert('Saved. Customers will see the new rates when they reload the page.')
+ }
 }
 async function admLoans(){
  var box=$('abody'),r=await sb.from('loan_applications').select('*').order('created_at',{ascending:false}).limit(200);
  if(r.error){box.innerHTML='<p>Could not load loan applications. Run <b>loans.sql</b> in Supabase, then reopen this tab.</p>';return}
  var all=r.data||[],F=window.LNF||'all',rows=F==='all'?all:all.filter(function(x){return x.status===F});
  var open=!!window.LOAN_OPEN;
- var h='<div class="adm-actions" style="margin:0 0 10px;flex-wrap:wrap"><button class="btn '+(open?'p':'g')+'" id="ln-tog">Applications: '+(open?'OPEN (tap to close)':'CLOSED (tap to open)')+'</button>'+['all','pending','review','approved','rejected','disbursed','closed'].map(function(k){var n=k==='all'?all.length:all.filter(function(x){return x.status===k}).length;return '<button class="btn '+(F===k?'p':'g')+'" data-f="'+k+'">'+(k==='all'?'All':LN_ST[k])+' ('+n+')</button>'}).join('')+'</div><p class="note" style="margin:0 0 10px">Keep applications closed until your lending registration or licence with the Reserve Bank of Malawi is in place.</p>';
- h+=rows.length?'<table><tr><th>Date</th><th>Ref</th><th>Name</th><th>Amount</th><th>Months</th><th>Status</th><th></th></tr>'+rows.map(function(x){var d=x.data||{};return '<tr><td>'+esc2(new Date(x.created_at).toLocaleDateString())+'</td><td>'+esc2(x.id)+'</td><td>'+esc2(d.name||'')+'</td><td>MWK '+esc2(Number(d.amount||0).toLocaleString('en-US'))+'<br><small>≈ '+esc2(usdOf(d.amount||0))+'</small></td><td>'+esc2(d.months||'')+'</td><td><b>'+esc2(LN_ST[x.status]||x.status)+'</b></td><td><button class="btn p" data-v="'+esc2(x.id)+'">View</button></td></tr>'}).join('')+'</table>':'No applications in this view.';
+ var h='<div class="card" style="padding:14px;margin:0 0 14px;border-color:'+(open?'#3fb97a':'#e05a5a')+'"><b style="margin:0;font-size:17px;color:'+(open?'#3fb97a':'#e05a5a')+'">Loan applications are '+(open?'OPEN':'CLOSED')+'</b><p class="note" style="margin:6px 0 10px">'+(open?'Customers can apply now. Close applications whenever you do not have money to lend.':'Customers cannot apply. They see the message below. Open applications again when you have money available.')+'</p><button class="btn p" id="ln-tog" style="width:100%">'+(open?'Stop taking applications':'Start taking applications')+'</button><label style="display:block;margin-top:12px">Message customers see when applications are closed<textarea id="ln-msg" rows="2" style="width:100%">'+esc2(window.LOAN_MSG||window.LOAN_DEF||'')+'</textarea></label><button class="btn g" id="ln-msgsave" style="margin-top:8px;width:100%">Save message</button></div><div class="adm-actions" style="margin:0 0 10px;flex-wrap:wrap">'+['all','pending','review','approved','rejected','disbursed','closed'].map(function(k){var n=k==='all'?all.length:all.filter(function(x){return x.status===k}).length;return '<button class="btn '+(F===k?'p':'g')+'" data-f="'+k+'">'+(k==='all'?'All':LN_ST[k])+' ('+n+')</button>'}).join('')+'</div><p class="note" style="margin:0 0 10px">Keep applications closed until your lending registration or licence with the Reserve Bank of Malawi is in place.</p>';
+ h+=rows.length?'<table><tr><th>Date</th><th>Ref</th><th>Name</th><th>Amount</th><th>Period</th><th>Status</th><th></th></tr>'+rows.map(function(x){var d=x.data||{};return '<tr><td>'+esc2(new Date(x.created_at).toLocaleDateString())+'</td><td>'+esc2(x.id)+'</td><td>'+esc2(d.name||'')+'</td><td>MWK '+esc2(Number(d.amount||0).toLocaleString('en-US'))+'<br><small>≈ '+esc2(usdOf(d.amount||0))+'</small></td><td>'+esc2(d.plan||d.months||'')+'</td><td><b>'+esc2(LN_ST[x.status]||x.status)+'</b></td><td><button class="btn p" data-v="'+esc2(x.id)+'">View</button></td></tr>'}).join('')+'</table>':'No applications in this view.';
  box.innerHTML=h;
- $('ln-tog').onclick=async function(){var nv=window.LOAN_OPEN?'0':'1';var q=await sb.from('site_content').upsert({key:'loans.open',value:nv,updated_at:new Date().toISOString()},{onConflict:'key'});if(q.error){alert('Could not change: '+q.error.message+'\nRun site-content.sql and loans.sql first.');return}window.LOAN_OPEN=nv==='1';try{var c=JSON.parse(localStorage.getItem('tfx_sc')||'{}');c['loans.open']=nv;localStorage.setItem('tfx_sc',JSON.stringify(c))}catch(x){}admLoans()};
+ $('ln-tog').onclick=async function(){var nv=window.LOAN_OPEN?'0':'1';var q=await sb.from('site_content').upsert({key:'loans.open',value:nv,updated_at:new Date().toISOString()},{onConflict:'key'});if(q.error){alert('Could not change: '+q.error.message+'\nRun site-content.sql and loans.sql first.');return}window.LOAN_OPEN=nv==='1';try{var c=JSON.parse(localStorage.getItem('tfx_sc')||'{}');c['loans.open']=nv;localStorage.setItem('tfx_sc',JSON.stringify(c))}catch(x){}try{window.tfxLoanStatus()}catch(x){}admLoans()};
+ $('ln-msgsave').onclick=async function(){var v=$('ln-msg').value.trim().slice(0,300),q=await sb.from('site_content').upsert({key:'loans.closed_msg',value:v,updated_at:new Date().toISOString()},{onConflict:'key'});if(q.error){alert('Could not save: '+q.error.message);return}window.LOAN_MSG=v;try{var c=JSON.parse(localStorage.getItem('tfx_sc')||'{}');c['loans.closed_msg']=v;localStorage.setItem('tfx_sc',JSON.stringify(c))}catch(x){}try{window.tfxLoanStatus()}catch(x){}alert('Message saved.')};
  box.querySelectorAll('[data-f]').forEach(function(b){b.onclick=function(){window.LNF=b.dataset.f;admLoans()}});
  box.querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){admLoanView(all.filter(function(x){return x.id===b.dataset.v})[0])}})
 }
 async function admLoanView(a){
- var box=$('abody'),d=a.data||{},nr=null;try{var q=await sb.from('loan_notes').select('note').eq('application_id',a.id).maybeSingle();nr=q.data&&q.data.note}catch(e){}
- var L=[['Reference',a.id],['Applied',new Date(a.created_at).toLocaleString()],['Account email',a.email],['Full name',d.name],['National ID no.',d.nid],['Date of birth',d.dob],['Phone','+'+d.phone],['District',d.district],['Address',d.address],['Work',d.work],['Employer / business',d.employer],['Monthly net income','MWK '+Number(d.income||0).toLocaleString('en-US')+' ('+usdOf(d.income||0)+')'],['Existing monthly repayments','MWK '+Number(d.debt||0).toLocaleString('en-US')],['Amount requested','MWK '+Number(d.amount||0).toLocaleString('en-US')+' ('+usdOf(d.amount||0)+')'],['Repayment period',d.months+' months'],['Purpose',d.purpose],['Payout',d.payout+' · '+d.account],['Guarantor',(d.gname||'')+' · +'+(d.gphone||'')+' · '+(d.grel||'')]];
+ var box=$('abody'),d=a.data||{},t=d.terms||{},im=d.img||{},urls={},nr=null;try{await Promise.all(['front','back','face1','face2'].filter(function(k){return im[k]}).map(async function(k){try{var g=await sb.storage.from('loan-docs').createSignedUrl(im[k],900);if(g.data)urls[k]=g.data.signedUrl}catch(x){}}))}catch(x){}try{var q=await sb.from('loan_notes').select('note').eq('application_id',a.id).maybeSingle();nr=q.data&&q.data.note}catch(e){}
+ var L=[['Reference',a.id],['Applied',new Date(a.created_at).toLocaleString()],['Account email',a.email],['Full name',d.name],['National ID no.',d.nid],['Date of birth',d.dob],['Phone','+'+d.phone],['District',d.district],['Address',d.address],['Work',d.work],['Employer / business',d.employer],['Monthly net income','MWK '+Number(d.income||0).toLocaleString('en-US')+' ('+usdOf(d.income||0)+')'],['Existing monthly repayments','MWK '+Number(d.debt||0).toLocaleString('en-US')],['Amount requested','MWK '+Number(d.amount||0).toLocaleString('en-US')+' ('+usdOf(d.amount||0)+')'],['Period and interest',(d.plan||(d.months+' months'))+(d.pct!=null?' · '+d.pct+'% interest':'')],['Interest amount',t.interest!=null?'MWK '+Number(t.interest).toLocaleString('en-US'):''],['Processing fee',t.fee?'MWK '+Number(t.fee).toLocaleString('en-US')+' ('+t.fee_pct+'%)':'None'],['Total to repay',t.total?'MWK '+Number(t.total).toLocaleString('en-US')+' ('+usdOf(t.total)+')':''],['Late charge rule',t.late_pct?t.late_pct+'% per '+t.late_unit+' after '+(t.grace_days||0)+' grace days'+(t.late_cap_pct?', capped at '+t.late_cap_pct+'% of loan':''):'None set'],['Purpose',d.purpose],['Payout',d.payout+' · '+d.account],['Guarantor',(d.gname||'')+' · +'+(d.gphone||'')+' · '+(d.grel||'')]];
  var rpt=d.income>0?Math.round(((d.debt||0)/d.income)*100):0;
- box.innerHTML='<p><button class="btn g" id="ln-back">← Back</button></p><table>'+L.map(function(x){return '<tr><th style="text-align:left">'+x[0]+'</th><td>'+esc2(x[1]==null?'':x[1])+'</td></tr>'}).join('')+'</table><p class="note">Existing repayments are '+rpt+'% of declared income before this loan. Check the new repayment fits within your affordability limit.</p><div class="adm-actions" style="flex-wrap:wrap;margin:10px 0"><a class="btn g" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+esc2(d.phone)+'">WhatsApp applicant</a><a class="btn g" href="tel:+'+esc2(d.phone)+'">Call</a></div><label>Status <select id="ln-st">'+Object.keys(LN_ST).map(function(k){return '<option value="'+k+'"'+(k===a.status?' selected':'')+'>'+LN_ST[k]+'</option>'}).join('')+'</select></label><label style="display:block;margin-top:10px">Private staff note (the applicant cannot see this)<textarea id="ln-note" rows="3" style="width:100%">'+esc2(nr||'')+'</textarea></label><p><button class="btn p" id="ln-sv">Save</button></p>';
+ var gal=['front','back','face1','face2'].filter(function(k){return urls[k]}).map(function(k){var lb={front:'ID front',back:'ID back',face1:'Face: looking straight',face2:'Face: '+(im.challenge||'second frame')}[k];return '<div style="flex:1 1 150px;max-width:240px"><a href="'+esc2(urls[k])+'" target="_blank" rel="noopener noreferrer"><img src="'+esc2(urls[k])+'" alt="'+esc2(lb)+'" style="width:100%;border-radius:10px"></a><small class="note">'+esc2(lb)+'</small></div>'}).join('');
+ box.innerHTML='<p><button class="btn g" id="ln-back">← Back</button></p><p class="note">Compare the face scan with the ID photo and the real person. '+(im.fallback?'<b style="color:#e05a5a">Camera fallback was used: photos may not be live.</b>':'Photos were captured live in the form.')+'</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px">'+(gal||'<span class="note">No photos found.</span>')+'</div><table>'+L.map(function(x){return '<tr><th style="text-align:left">'+x[0]+'</th><td>'+esc2(x[1]==null?'':x[1])+'</td></tr>'}).join('')+'</table><p class="note">Existing repayments are '+rpt+'% of declared income before this loan. Check the new repayment fits within your affordability limit.</p><div class="adm-actions" style="flex-wrap:wrap;margin:10px 0"><a class="btn g" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+esc2(d.phone)+'">WhatsApp applicant</a><a class="btn g" href="tel:+'+esc2(d.phone)+'">Call</a></div><label>Status <select id="ln-st">'+Object.keys(LN_ST).map(function(k){return '<option value="'+k+'"'+(k===a.status?' selected':'')+'>'+LN_ST[k]+'</option>'}).join('')+'</select></label><label style="display:block;margin-top:10px">Private staff note (the applicant cannot see this)<textarea id="ln-note" rows="3" style="width:100%">'+esc2(nr||'')+'</textarea></label><p><button class="btn p" id="ln-sv">Save</button></p>';
  $('ln-back').onclick=admLoans;
  $('ln-sv').onclick=async function(){var st=$('ln-st').value,u=await sb.from('loan_applications').update({status:st,updated_at:new Date().toISOString()}).eq('id',a.id).select('id');if(u.error||!u.data||!u.data.length){alert('Could not save status. Run loans.sql in Supabase.');return}
   var n=await sb.from('loan_notes').upsert({application_id:a.id,note:$('ln-note').value,updated_at:new Date().toISOString()},{onConflict:'application_id'});if(n.error){alert('Status saved, but the note was not saved: '+n.error.message);return}alert('Saved.');admLoans()}
@@ -3605,7 +3738,7 @@ async function admDash(){
  var d=function(x){return x==null?'–':x};
  var card=function(n,l,tab,hot){return '<div class="card" style="padding:14px;cursor:pointer;'+(hot?'border-color:#d4af37;':'')+'" data-go="'+tab+'"><div style="font-size:28px;font-weight:800;color:'+(hot?'#d4af37':'inherit')+'">'+d(n)+'</div><div class="note" style="margin:0">'+l+'</div></div>'};
  box.innerHTML='<p class="note" style="margin:0 0 12px">Overview. Tap a card to open that section. Gold cards need your attention.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">'+
- card(v[2],'P2P orders to verify &amp; complete','p2p',v[2]>0)+card(v[1],'Payments waiting approval','payments',v[1]>0)+card(v[3],'P2P orders awaiting customer','p2p',false)+card(v[4],'P2P orders completed','p2p',false)+card(v[0],'Members','members',false)+card(v[5],'Contact messages','messages',false)+card(v[6],'Waitlist sign-ups','waitlist',false)+card(v[7],'Loan applications to review','loans',v[7]>0)+'</div>';
+ card(v[2],'P2P orders to verify &amp; complete','p2p',v[2]>0)+card(v[1],'Payments waiting approval','payments',v[1]>0)+card(v[3],'P2P orders awaiting customer','p2p',false)+card(v[4],'P2P orders completed','p2p',false)+card(v[0],'Members','members',false)+card(v[5],'Contact messages','messages',false)+card(v[6],'Waitlist sign-ups','waitlist',false)+card(v[7],'Loan applications to review','loans',v[7]>0)+card(window.LOAN_OPEN?'OPEN':'CLOSED','Loan applications (tap to change)','loans',false)+'</div>';
  box.querySelectorAll('[data-go]').forEach(function(c){c.onclick=function(){admTab(c.dataset.go)}})
 }
 async function admCheck(){
@@ -3618,7 +3751,7 @@ async function admCheck(){
 var ASSET_DEC={USDT:2,USDC:2,BTC:6,ETH:5,BNB:4};
 async function admTab(t){
  $('atabs').querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});
- var box=$('abody');box.textContent='Loading…';if(!sb){box.textContent='Connect Supabase to use the admin panel.';return}if(t==='push')return admPush();if(t==='p2p')return admP2P();if(t==='dash')return admDash();if(t==='content')return admContent();if(t==='loans')return admLoans();if(t==='check')return admCheck();if(CR[t])return admCrud(t);
+ var box=$('abody');box.textContent='Loading…';if(!sb){box.textContent='Connect Supabase to use the admin panel.';return}if(t==='push')return admPush();if(t==='p2p')return admP2P();if(t==='dash')return admDash();if(t==='content')return admContent();if(t==='loans')return admLoans();if(t==='loanset')return admLoanRates();if(t==='check')return admCheck();if(CR[t])return admCrud(t);
  var tb={payments:'payments',members:'profiles',messages:'contact_messages',waitlist:'waitlist',referrals:'referrals'}[t];
  var r=await sb.from(tb).select('*').order(t==='members'?'id':'created_at',{ascending:false}).limit(200);
  if(r.error){box.textContent='Could not load. Please try again.';return}
@@ -3912,6 +4045,35 @@ function openCert(){
  table.stk td[data-label=""]:before{display:none}
  table.stk td .btn{margin:3px 0 3px 6px}
 }
+
+/* loans: tidy checkboxes, tiles, camera, rates; admin button rows */
+input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;padding:0;flex:0 0 20px;accent-color:#d4af37;cursor:pointer}
+.ln-chk{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin:0 0 8px;font-size:13px;line-height:1.5;cursor:pointer}
+.ln-chk input{margin-top:2px}
+.ln-chk span{flex:1;min-width:0}
+.ln-tile{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px}
+.ln-tile>div{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
+.ln-tile small{opacity:.75}
+.ln-tile img{width:54px;height:54px;object-fit:cover;border-radius:8px;flex:0 0 54px}
+.ln-tile .btn{flex:0 0 auto;white-space:nowrap}
+#loanb b{display:block;margin:16px 0 8px;color:#d4af37}
+.lncam{position:fixed;inset:0;z-index:9999;background:#05080f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:14px}
+.lncam .lc-t{color:#fff;text-align:center;font-weight:700;margin:0;max-width:480px}
+.lc-box{position:relative;width:100%;max-width:480px;overflow:hidden;border-radius:16px}
+.lc-box video{width:100%;display:block;background:#111}
+.lc-g{position:absolute;pointer-events:none;border:3px dashed #d4af37;left:50%;top:50%;transform:translate(-50%,-50%)}
+.lc-g.card{width:88%;aspect-ratio:1.586;border-radius:12px}
+.lc-g.face{width:56%;aspect-ratio:.78;border-radius:50%}
+.lc-scan{position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,#3fe0b0,transparent);box-shadow:0 0 12px #3fe0b0;animation:lcscan 1.8s linear infinite}
+.lc-scan[hidden]{display:none}
+@keyframes lcscan{0%{top:5%}50%{top:95%}100%{top:5%}}
+.lc-b{display:flex;gap:10px}
+.lr{width:100%;border-collapse:collapse}
+.lr th,.lr td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+.lr th{opacity:.7;font-size:12px;text-transform:uppercase}
+#adminm .adm-actions>.btn,#adminm .adm-actions>button{flex:1 1 140px;white-space:normal;text-align:center;padding:10px 12px;font-size:13px;line-height:1.25;min-height:44px}
+#adminm .adm-actions>#ln-tog{flex:1 1 100%}
+#adminm .lrrow input{padding:10px 12px}
 </style></head><body><div class="b"><p>TAMINADO FX</p>
   <h1>Certificate of Completion</h1><p>This certifies that</p><h2>${esc2(cur.name)}</h2>
   <p>has completed the TAMINADO FX educational curriculum covering currency markets, chart literacy, macroeconomics, risk awareness and financial information safety. This is a learning record, not an accredited professional qualification or financial advice.</p>
