@@ -3596,7 +3596,10 @@ function lnCam(mode){
    try{stream=await gum({video:{facingMode:face?'user':{ideal:'environment'},width:{ideal:1280},height:{ideal:960}},audio:false})}
    catch(e1){if(e1&&(e1.name==='NotAllowedError'||e1.name==='SecurityError'||e1.name==='Timeout'))throw e1;stream=await gum({video:true,audio:false})}
   }catch(e){ov.remove();done({err:(e&&e.name)||'Error'});return}
-  var v=ov.querySelector('#lc-v');v.srcObject=stream;try{await v.play()}catch(e){}
+  var v=ov.querySelector('#lc-v'),tt=ov.querySelector('#lc-t');v.muted=true;v.defaultMuted=true;v.autoplay=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.setAttribute('muted','');v.srcObject=stream;
+  await new Promise(function(r){if(v.readyState>=2)return r();var d=0,f=function(){if(d)return;d=1;r()};v.onloadedmetadata=f;v.onloadeddata=f;setTimeout(f,4000)});
+  for(var tr=0;tr<4;tr++){try{await v.play()}catch(e){}if(v.videoWidth&&!v.paused)break;await new Promise(function(r){setTimeout(r,500)})}
+  if(!v.videoWidth){tt.textContent='The camera opened but no picture came through. Cancel and tap Upload photo instead.'}
   ov.querySelector('#lc-x').onclick=function(){fin(null)};
   ov.querySelector('#lc-ok').onclick=async function(){
    var ok=this,t=ov.querySelector('#lc-t');ok.disabled=true;
@@ -4073,7 +4076,7 @@ input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;paddi
 .lncam{position:fixed;inset:0;z-index:9999;background:#05080f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:14px}
 .lncam .lc-t{color:#fff;text-align:center;font-weight:700;margin:0;max-width:480px}
 .lc-box{position:relative;width:100%;max-width:480px;overflow:hidden;border-radius:16px}
-.lc-box video{width:100%;display:block;background:#111}
+.lc-box video{width:100%;min-height:300px;max-height:70vh;object-fit:cover;display:block;background:#000;position:relative;z-index:0}
 .lc-g{position:absolute;pointer-events:none;border:3px dashed #d4af37;left:50%;top:50%;transform:translate(-50%,-50%)}
 .lc-g.card{width:88%;aspect-ratio:1.586;border-radius:12px}
 .lc-g.face{width:56%;aspect-ratio:.78;border-radius:50%}
