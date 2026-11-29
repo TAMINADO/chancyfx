@@ -3546,13 +3546,15 @@ async function openLoan(){try{await openLoan2()}catch(e){console.error(e);var bb
 function lnStatusCard(ex){return '<p><b style="margin:0">Your application '+esc2(ex.id)+'</b></p><p>Status: <b style="display:inline;margin:0">'+esc2(LN_ST[ex.status]||ex.status)+'</b></p><p class="note">Amount requested: MWK '+esc2(Number((ex.data||{}).amount||0).toLocaleString('en-US'))+'. We will contact you on the phone number you gave us. You cannot submit another application while this one is active.</p>'}
 async function openLoan2(){
  if(!cur){openAuth('up');toast('Please create a free account or sign in to apply.');return}
+ window.LOAN_DBG='';
+ try{var rr=await tmo(sb.from('site_content').select('key,value').like('key','loans.%'),6000);if(rr.error)window.LOAN_DBG='Could not read loan settings: '+rr.error.message;else{var mm={};(rr.data||[]).forEach(function(x){mm[x.key]=x.value});window.tfxApplyContent(mm);if(!rr.data||!rr.data.length)window.LOAN_DBG='No loan settings were returned by the database (nothing saved, or the site_content table blocks reading).'}}catch(e){window.LOAN_DBG='Could not reach the database: '+(e&&e.message||e)}
  if(!window.LOAN_OPEN&&cur.role!=='admin'){
   openM('loanm');$('loanb').innerHTML='<p><b style="margin:0;color:#e05a5a">Applications are closed right now</b></p><p>'+esc2(window.LOAN_MSG||window.LOAN_DEF)+'</p><div id="ln-ex"></div>';
   try{var q0=await tmo(sb.from('loan_applications').select('id,status,created_at,data').eq('user_id',cur.id).order('created_at',{ascending:false}).limit(1),6000);var e0=!q0.error&&q0.data&&q0.data[0];if(e0&&$('ln-ex'))$('ln-ex').innerHTML='<hr>'+lnStatusCard(e0)}catch(x){}
   return}
  var b=$('loanb'),P=window.loanPlans?window.loanPlans():[],C=window.LOAN_CFG||{};
  openM('loanm');
- if(!P.length){b.innerHTML='<p>Our loan terms are not published yet, so applications cannot be taken right now. Please check back soon.</p>';return}
+ if(!P.length){b.innerHTML='<p>Our loan terms are not published yet, so applications cannot be taken right now. Please check back soon.</p>'+(cur.role==='admin'?'<p class="note" style="color:#e0a23a">Admin only: '+esc2(window.LOAN_DBG||'Settings were read, but no repayment period has both a number of days and an interest % saved. Open Admin > Loan rates and check every row you want to offer.')+'</p>':'');return}
  window.LNIMG={};
  var inp=function(l,id,t,x){return '<label style="display:block;margin:0 0 10px">'+l+'<input id="'+id+'" type="'+(t||'text')+'" '+(x||'')+' style="width:100%"></label>'};
  var sel=function(l,id,o){return '<label style="display:block;margin:0 0 10px">'+l+'<select id="'+id+'" style="width:100%">'+o.map(function(x){return '<option>'+esc2(x)+'</option>'}).join('')+'</select></label>'};
