@@ -4277,7 +4277,7 @@ async function enablePush(){
   try{var p=await Notification.requestPermission();if(p!=='granted'){toast('Notifications are blocked in your browser settings.','bad');return}
     var reg=await navigator.serviceWorker.ready,sub=(await reg.pushManager.getSubscription())||(await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlB64(VAPID_PUBLIC)}));
     var j=sub.toJSON(),r=await sb.from('push_subscriptions').upsert({user_id:cur.id,endpoint:j.endpoint,data:j},{onConflict:'endpoint'});
-    toast(r.error?''Save failed: '+r.error.message.':'Notifications are on. We will alert you about new lessons and live sessions.',r.error?'bad':'ok')
+    toast(r.error?'Save failed: '+r.error.message:'Notifications are on. We will alert you about new lessons and live sessions.',r.error?'bad':'ok')
   }catch(e){toast('Could not turn on notifications.','bad')}}
 function admPush(){var box=$('abody');box.innerHTML='';var f=document.createElement('form');f.style.maxWidth='none';
   f.innerHTML='<input id="pt1" placeholder="Title" maxlength="80" required><textarea id="pt2" rows="3" placeholder="Message" maxlength="200" required></textarea><input id="pt3" placeholder="Link (optional, e.g. #live)" maxlength="200"><div><button class="btn p sm" type="submit">Send to all subscribers</button> <span class="msg" id="pt4"></span></div>';
