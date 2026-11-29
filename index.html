@@ -3559,7 +3559,7 @@ async function openLoan2(){
  var inp=function(l,id,t,x){return '<label style="display:block;margin:0 0 10px">'+l+'<input id="'+id+'" type="'+(t||'text')+'" '+(x||'')+' style="width:100%"></label>'};
  var sel=function(l,id,o){return '<label style="display:block;margin:0 0 10px">'+l+'<select id="'+id+'" style="width:100%">'+o.map(function(x){return '<option>'+esc2(x)+'</option>'}).join('')+'</select></label>'};
  var chk=function(id,t){return '<label class="ln-chk"><input type="checkbox" id="'+id+'"><span>'+t+'</span></label>'};
- var tile=function(k,t,btn){return '<div class="ln-tile"><div><b style="margin:0;color:inherit">'+t+'</b><small id="lts-'+k+'">Not taken yet</small></div><img id="lti-'+k+'" alt="" style="display:none"><button type="button" class="btn g" data-cap="'+k+'">'+btn+'</button></div>'};
+ var tile=function(k,t,btn){return '<div class="ln-tile"><div><b style="margin:0;color:inherit">'+t+'</b><small id="lts-'+k+'">Not taken yet</small></div><img id="lti-'+k+'" alt="" style="display:none"><div style="flex:0 0 auto;gap:6px"><button type="button" class="btn g" data-cap="'+k+'">'+btn+'</button><label class="btn g" style="text-align:center;cursor:pointer;margin:0">Upload photo<input type="file" accept="image/*" data-up="'+k+'" style="display:none"></label></div></div>'};
  var lim=(+C.min?'min "'+(+C.min)+'" ':'')+(+C.max?'max="'+(+C.max)+'"':'');
  b.innerHTML='<p class="note" style="margin:0 0 12px">For people in Malawi only. Fill in everything honestly: we verify your documents before any decision.</p>'+
  '<b>About you</b>'+inp('Full name (as on your National ID)','ln-name','text','maxlength="80"')+inp('National ID number','ln-nid','text','maxlength="20"')+inp('Date of birth','ln-dob','date')+inp('Phone number (e.g. 0999 123 456)','ln-phone','tel','maxlength="20"')+sel('District where you live or work','ln-dist',MW_DIST)+inp('Area / village / residential address','ln-addr','text','maxlength="120"')+
@@ -3575,7 +3575,7 @@ async function openLoan2(){
  '<p class="note" id="ln-err" style="color:#e05a5a;min-height:18px"></p><button class="btn p" id="ln-go" style="width:100%">Submit application</button>';
  var upd=function(){var a=+$('ln-amt').value,p=P[+$('ln-plan').value];$('ln-sum').innerHTML=a>0?window.loanSummary(a,p):'<p class="note" style="margin:0">Enter the amount to see what you will repay.</p>'};
  $('ln-amt').oninput=upd;$('ln-plan').onchange=upd;upd();
- b.querySelectorAll('[data-cap]').forEach(function(x){x.onclick=function(){lnTake(x.dataset.cap)}});
+ b.querySelectorAll('[data-cap]').forEach(function(x){x.onclick=function(){lnTake(x.dataset.cap)}});b.querySelectorAll('[data-up]').forEach(function(x){x.onchange=function(){var f=x.files&&x.files[0];x.value='';if(f)lnUse(x.dataset.up,f)}});
  $('ln-go').onclick=loanSubmit;
  try{var q=await tmo(sb.from('loan_applications').select('id,status,created_at,data').eq('user_id',cur.id).order('created_at',{ascending:false}).limit(1),6000);
   var ex=!q.error&&q.data&&q.data[0];
@@ -3590,7 +3590,12 @@ function lnCam(mode){
   ov.innerHTML='<p class="lc-t" id="lc-t">'+(face?'Position your face inside the oval':'Fit the ID card inside the frame')+'</p><div class="lc-box"><video id="lc-v" playsinline muted autoplay'+(face?' style="transform:scaleX(-1)"':'')+'></video><div class="lc-g '+(face?'face':'card')+'"></div><div class="lc-scan" id="lc-s" hidden></div></div><div class="lc-b"><button type="button" class="btn p" id="lc-ok">'+(face?'Start face scan':'Capture')+'</button><button type="button" class="btn g" id="lc-x">Cancel</button></div>';
   document.body.appendChild(ov);
   var stream=null,fin=function(r){try{stream&&stream.getTracks().forEach(function(t){t.stop()})}catch(e){}ov.remove();done(r)};
-  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:face?'user':{ideal:'environment'},width:{ideal:1280},height:{ideal:960}},audio:false})}catch(e){ov.remove();done('denied');return}
+  var gum=function(c){return Promise.race([navigator.mediaDevices.getUserMedia(c),new Promise(function(_,rej){setTimeout(function(){rej({name:'Timeout'})},12000)})])};
+  try{
+   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw {name:'NoApi'};
+   try{stream=await gum({video:{facingMode:face?'user':{ideal:'environment'},width:{ideal:1280},height:{ideal:960}},audio:false})}
+   catch(e1){if(e1&&(e1.name==='NotAllowedError'||e1.name==='SecurityError'||e1.name==='Timeout'))throw e1;stream=await gum({video:true,audio:false})}
+  }catch(e){ov.remove();done({err:(e&&e.name)||'Error'});return}
   var v=ov.querySelector('#lc-v');v.srcObject=stream;try{await v.play()}catch(e){}
   ov.querySelector('#lc-x').onclick=function(){fin(null)};
   ov.querySelector('#lc-ok').onclick=async function(){
@@ -3613,14 +3618,20 @@ function lnFile(kind){
    var im=new Image();im.onload=function(){var k=Math.min(1,1100/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(function(bl){res({blobs:[bl],fallback:true})},'image/jpeg',.72)};im.onerror=function(){res(null)};im.src=URL.createObjectURL(f)};
   i.click()})
 }
-async function lnTake(kind){
- var r=await lnCam(kind==='face'?'selfie':'id');
- if(r==='denied'){toast('Camera blocked or not available. Opening your phone camera instead...');r=await lnFile(kind)}
- if(!r||!r.blobs||!r.blobs[0])return;
+function lnUse(kind,f){
+ var im=new Image();im.onload=function(){var k=Math.min(1,1100/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(function(bl){lnSet(kind,{blobs:[bl],fallback:true})},'image/jpeg',.72)};im.onerror=function(){toast('That file is not a usable image. Please choose a photo.')};im.src=URL.createObjectURL(f)
+}
+function lnSet(kind,r){
  window.LNIMG[kind]=r;
  var im=$('lti-'+kind);im.src=URL.createObjectURL(r.blobs[0]);im.style.display='block';
- $('lts-'+kind).textContent=kind==='face'?'Face scan done ✓ (tap to redo)':'Photo taken ✓ (tap to retake)';
+ $('lts-'+kind).textContent=kind==='face'?(r.fallback?'Photo added ✓':'Face scan done ✓ (tap to redo)'):(r.fallback?'Photo added ✓':'Photo taken ✓ (tap to retake)');
  var bt=$('loanb').querySelector('[data-cap="'+kind+'"]');if(bt)bt.textContent='Redo'
+}
+async function lnTake(kind){
+ var r=await lnCam(kind==='face'?'selfie':'id');
+ if(r&&r.err){var m={NotAllowedError:'Camera permission is blocked. Allow camera for this site in your browser settings, or tap Upload photo.',SecurityError:'The camera needs a secure (https) page. Tap Upload photo instead.',NotFoundError:'No camera was found on this device. Tap Upload photo instead.',NotReadableError:'The camera is being used by another app. Close it and try again, or tap Upload photo.',Timeout:'The camera did not start. If you opened this inside WhatsApp or Facebook, open the site in Chrome. Or tap Upload photo.',NoApi:'This browser cannot open the camera here. Open the site in Chrome, or tap Upload photo.'};toast(m[r.err]||'Camera could not start. Tap Upload photo instead.');return}
+ if(!r||!r.blobs||!r.blobs[0])return;
+ lnSet(kind,r)
 }
 async function loanSubmit(){
  var e=$('ln-err'),v=function(i){return ($(i).value||'').trim()},bad=function(m){e.textContent=m;e.scrollIntoView({block:'center'})};
