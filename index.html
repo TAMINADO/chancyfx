@@ -2576,7 +2576,14 @@ html.tfx-pager .tfx-hub-cat:nth-child(1){animation-delay:.04s}html.tfx-pager .tf
 <div class="card rv"><span class="k">CONSISTENCY</span><h3>Consistency Rules</h3><p>Why large single-day profits can cause problems and how to spread results sensibly.</p></div>
 <div class="card rv"><span class="k">PLANNING</span><h3>Challenge Plan Template</h3><p>A risk plan for evaluation phases. <a href="#" onclick="pick('Prop Firm Education');document.getElementById('contact').scrollIntoView();return false" style="color:var(--gold)">Request the guide</a></p></div>
 </div>
+<p style="margin-top:22px"><a class="btn p sm" href="#propfinder">Try the Prop Firm Finder →</a></p>
 <p class="risk" style="margin-top:28px"><b>Disclosure:</b> This is education only. We do not guarantee funded-account passes or income. If we ever earn a commission from a prop firm or broker, we will disclose it clearly next to that link.</p>
+</div></section>
+
+<section id="propfinder" class="alt"><div class="wrap">
+<div class="rv editorial-heading"><span class="tag">Free Tool</span><h2>Prop Firm Finder.</h2><p class="sub">Answer 8 quick questions and see which prop firms fit your budget, country, trading style and rules.</p></div>
+<div id="pfWizard" class="card" style="max-width:760px"><p>Loading…</p></div>
+<p class="risk" style="margin-top:24px"><b>Disclosure:</b> Educational tool, not financial advice. Firm rules and prices change; always check the firm's own website before you pay. Some links may be partner links that earn TAMINADO FX a commission at no extra cost to you, and this never changes a firm's match score.</p>
 </div></section>
 
 <section id="premiumtools" class="alt"><div class="wrap">
@@ -5554,14 +5561,14 @@ try{
   var CATS=[
     ['Company',['about','services','group','leadership','team']],
     ['Learn',['courses','academy','library','flagship','paths','digital','school','books','resources','community','coaching','instructors']],
-    ['Markets & Tools',['markets','sessions','calendar','tools','premiumtools','journal','p2p','live','competitions']],
+    ['Markets & Tools',['markets','sessions','calendar','tools','premiumtools','propfinder','journal','p2p','live','competitions']],
     ['Research & Results',['blog','propfirm','proof']],
     ['Plans & Updates',['plans','loans','newsletter']],
     ['Business',['partners','investors','careers','press']],
     ['Support',['help','compliance','faq','contact']]
   ];
-  var LAB={about:'About Us',services:'Company Services',group:'The Group',leadership:'Leadership',team:'Our Team',courses:'Mastery Courses',academy:'Academy Portals',library:'Member Library',flagship:'Price Action Mastery',paths:'Quiz & Checklist',digital:'Digital Products',school:'School Lab',books:'Books',resources:'Trading Resources',community:'Community',coaching:'1-on-1 Coaching',instructors:'Teach With Us',markets:'Market Overview',sessions:'Session Clock',calendar:'Economic Calendar',tools:'Learning Toolkit',premiumtools:'Premium Tools',journal:'Trade Journal',p2p:'P2P Trading',live:'Live Sessions',competitions:'Competitions',blog:'Market Analysis',propfirm:'Prop Firm Education',proof:'Member Feedback',plans:'Plans',loans:'Loans',newsletter:'Newsletter',partners:'Partners',investors:'Investors',careers:'Careers',press:'Press & Media',help:'Help Centre',compliance:'Compliance & Risk',faq:'FAQ',contact:'Contact'};
-  var DESC={about:'Who we are',services:'What we offer',group:'Company structure',leadership:'Founder & CEO',team:'The people',courses:'Structured learning',academy:'Student & admin',library:'Lessons & progress',flagship:'Flagship programme',paths:'Test your level',digital:'Products & membership',school:'Learning platform',books:'Read & apply',resources:'Glossary & guides',community:'Join free',coaching:'Work with a mentor',instructors:'Become an instructor',markets:'Live overview',sessions:'Global session clock',calendar:'Economic events',tools:'Calculators & tools',premiumtools:'Advanced utilities',journal:'Track performance',p2p:'Buy & sell crypto',live:'Events & replays',competitions:'Compete & win',blog:'Notes & analysis',propfirm:'Challenge education',proof:'What members say',plans:'Choose your path',loans:'Loans for Malawians',newsletter:'Trading notes by email',partners:'Work with us',investors:'Investor relations',careers:'Join the team',press:'Media enquiries',help:'Get support',compliance:'Risk & disclosures',faq:'Quick answers',contact:'Get in touch'};
+  var LAB={about:'About Us',services:'Company Services',group:'The Group',leadership:'Leadership',team:'Our Team',courses:'Mastery Courses',academy:'Academy Portals',library:'Member Library',flagship:'Price Action Mastery',paths:'Quiz & Checklist',digital:'Digital Products',school:'School Lab',books:'Books',resources:'Trading Resources',community:'Community',coaching:'1-on-1 Coaching',instructors:'Teach With Us',markets:'Market Overview',sessions:'Session Clock',calendar:'Economic Calendar',tools:'Learning Toolkit',premiumtools:'Premium Tools',journal:'Trade Journal',p2p:'P2P Trading',live:'Live Sessions',competitions:'Competitions',blog:'Market Analysis',propfirm:'Prop Firm Education',propfinder:'Prop Firm Finder',proof:'Member Feedback',plans:'Plans',loans:'Loans',newsletter:'Newsletter',partners:'Partners',investors:'Investors',careers:'Careers',press:'Press & Media',help:'Help Centre',compliance:'Compliance & Risk',faq:'FAQ',contact:'Contact'};
+  var DESC={about:'Who we are',services:'What we offer',group:'Company structure',leadership:'Founder & CEO',team:'The people',courses:'Structured learning',academy:'Student & admin',library:'Lessons & progress',flagship:'Flagship programme',paths:'Test your level',digital:'Products & membership',school:'Learning platform',books:'Read & apply',resources:'Glossary & guides',community:'Join free',coaching:'Work with a mentor',instructors:'Become an instructor',markets:'Live overview',sessions:'Global session clock',calendar:'Economic events',tools:'Calculators & tools',premiumtools:'Advanced utilities',journal:'Track performance',p2p:'Buy & sell crypto',live:'Events & replays',competitions:'Compete & win',blog:'Notes & analysis',propfirm:'Challenge education',propfinder:'Match a firm to you',proof:'What members say',plans:'Choose your path',loans:'Loans for Malawians',newsletter:'Trading notes by email',partners:'Work with us',investors:'Investor relations',careers:'Join the team',press:'Media enquiries',help:'Get support',compliance:'Risk & disclosures',faq:'Quick answers',contact:'Get in touch'};
   var CDESC={'Company':'Who we are','Learn':'Courses, library & mentorship','Markets & Tools':'Live data and trader tools','Research & Results':'Analysis and member proof','Plans & Updates':'Memberships and updates','Business':'Partners and investors','Support':'Help, risk and contact','More':'Other pages'};
   var ICO={'Company':'<path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/>','Learn':'<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/>','Markets & Tools':'<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>','Research & Results':'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/>','Plans & Updates':'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>','Business':'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3"/>','Support':'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7"/><path d="M12 17h.01"/>','More':'<circle cx="12" cy="12" r="9"/>'};
   var seen={},order=[],catOf={};
@@ -5797,6 +5804,9 @@ DEF.tools=[].map.call(document.querySelectorAll('#premiumtools .grid > .card'),f
 DEF.modules=[].map.call(document.querySelectorAll('#courses .wrap > .grid:not(#courseList) > .card'),function(c){var a=c.querySelector('a.go');return{tag:txt(c,'.k'),title:txt(c,'h3'),text:txt(c,'p'),linkText:a?a.textContent.trim():'Explore lessons →',link:a?a.getAttribute('href'):'#library'}});
 var SCH=window.tfxSchool?window.tfxSchool.get():{terms:[],quiz:[],kinds:[]};
 DEF.terms=SCH.terms;DEF.quiz=SCH.quiz;DEF.kinds=SCH.kinds;
+DEF.propcards=[].map.call(document.querySelectorAll('#propfirm .grid > .card'),function(c){var p=c.querySelector('p'),t=p?p.cloneNode(true):null;if(t){var a=t.querySelector('a');if(a)a.remove()}return{tag:txt(c,'.k'),title:txt(c,'h3'),text:t?t.textContent.trim():'',linkText:'',link:''}});
+DEF.prop={firm:'',founder:'',role:'',bio:'',link:'',linkText:'Visit the prop firm →',disclosure:'Education only. We do not guarantee funded-account passes or income. If we earn a commission from this prop firm, it is disclosed here. Prop firm challenges carry a high risk of losing the fee.'};
+DEF.firms=[];
 DEF.news={heading:txt($('newsletter')||document,'h2'),sub:txt($('newsletter')||document,'.sub'),button:txt($('newsletter')||document,'button[type=submit]'),issues:[]};
 
 /* ---------- public rendering ---------- */
@@ -5825,7 +5835,22 @@ function applyNews(n){
     var u=safeUrl(i.url);if(u){var a=ce('a','go','Read more →');a.href=u;if(/^https?:/i.test(u)){a.target='_blank';a.rel='noopener noreferrer'}d.appendChild(a)}
     host.appendChild(d)});
 }
+function applyProp(p){
+  p=p||{};var host=$('pfProfile');
+  if(!host){var sec=document.querySelector('#propfirm .wrap');if(!sec)return;host=ce('div','card');host.id='pfProfile';host.style.cssText='margin-top:28px';var g=sec.querySelector('.grid');if(g&&g.nextSibling)sec.insertBefore(host,g.nextSibling);else sec.appendChild(host)}
+  host.textContent='';
+  if(!(p.firm||p.founder)){host.style.display='none';return}
+  host.style.display='';
+  host.appendChild(ce('span','k','FEATURED PROP FIRM'));
+  host.appendChild(ce('h3','',p.firm||''));
+  if(p.founder){var f=ce('p','',p.founder+(p.role?' · '+p.role:''));f.style.fontWeight='700';host.appendChild(f)}
+  if(p.bio)host.appendChild(ce('p','',p.bio));
+  var u=safeUrl(p.link);if(u){var a=ce('a','btn p sm',p.linkText||'Visit the prop firm →');a.href=u;a.target='_blank';a.rel='noopener noreferrer sponsored';host.appendChild(a)}
+  var d=ce('p','risk',(p.disclosure||DEF.prop.disclosure));d.style.marginTop='14px';host.appendChild(d);
+}
 function applyAll(){
+  if(PF&&PF.step===0)pfRender();
+  if(CMS.prop){if(CMS.prop.cards&&CMS.prop.cards.length)fill('#propfirm .grid',CMS.prop.cards);applyProp(CMS.prop);touched.prop=1}else if(touched.prop){fill('#propfirm .grid',DEF.propcards);applyProp(null);touched.prop=0}
   if(CMS.tools&&CMS.tools.length){fill('#premiumtools .grid',CMS.tools);touched.tools=1}else if(touched.tools){fill('#premiumtools .grid',DEF.tools);touched.tools=0}
   if(CMS.modules&&CMS.modules.length){fill('#courses .wrap > .grid:not(#courseList)',CMS.modules);touched.modules=1}else if(touched.modules){fill('#courses .wrap > .grid:not(#courseList)',DEF.modules);touched.modules=0}
   if(CMS.news){applyNews(CMS.news);touched.news=1}else if(touched.news){applyNews(DEF.news);touched.news=0}
@@ -5845,6 +5870,99 @@ function pull(){
   }).catch(function(){});
 }
 pull();
+
+
+/* ---------- Prop Firm Finder (public tool) ---------- */
+var COUNTRIES=['Malawi','Zambia','Zimbabwe','Tanzania','Uganda','Kenya','Nigeria','Ghana','Cameroon','South Africa','Ethiopia','Egypt','Morocco','India','Pakistan','United Arab Emirates','United Kingdom','United States','Canada','Other'];
+var PF={step:0,a:{}};
+var PFQ=[
+ {k:'market',q:'What do you trade?',o:[['forex','Forex / CFDs'],['futures','Futures']]},
+ {k:'budget',q:'What is your budget for the evaluation fee?',o:[['50','Up to $50'],['100','Up to $100'],['250','Up to $250'],['500','Up to $500'],['1000000','More than $500']]},
+ {k:'country',q:'Which country are you trading from?',sel:COUNTRIES},
+ {k:'exp',q:'How would you describe your experience?',o:[['new','New to funded trading'],['some','Some experience'],['pro','Experienced']]},
+ {k:'style',q:'What is your trading style?',o:[['scalp','Scalping'],['day','Day trading'],['swing','Swing trading']]},
+ {k:'news',q:'Do you trade around news releases?',o:[['yes','Yes'],['no','No']]},
+ {k:'bots',q:'Do you use a trading robot (EA)?',o:[['yes','Yes'],['no','No, I trade manually']]},
+ {k:'steps',q:'Which challenge type do you prefer?',o:[['1','1-step'],['2','2-step'],['instant','Instant funding'],['any','No preference']]}
+];
+var DDL={static:'Static drawdown',eod:'End-of-day trailing drawdown',balance:'Balance-based trailing drawdown',intraday:'Intraday trailing drawdown'};
+var STL={'1':'1-step','2':'2-step',instant:'Instant funding',mixed:'Several challenge types'};
+function pfFirms(){return (CMS.firms||[]).filter(function(f){return f&&f.name})}
+function isAdminUser(){try{return typeof cur!=='undefined'&&cur&&cur.role==='admin'}catch(e){return false}}
+function pfScore(f,a){
+  var r=[],w=[],t=50,budget=+a.budget||1e6;
+  if(f.market!=='both'&&f.market!==a.market)return null;
+  var rs=String(f.restricted||'').toLowerCase().split(/[,;\n]/).map(function(x){return x.trim()}).filter(Boolean);
+  if(rs.indexOf(String(a.country).toLowerCase())>-1)return {excluded:'country'};
+  if(a.bots==='yes'&&f.ea==='banned')return {excluded:'bots'};
+  if(+f.feeFrom>0&&+f.feeFrom>budget)return {excluded:'budget'};
+  var dd=f.drawdown,exp=a.exp;
+  var ddp={new:{static:12,eod:9,balance:6,intraday:0},some:{static:8,eod:8,balance:5,intraday:3},pro:{static:6,eod:6,balance:6,intraday:6}}[exp]||{};
+  if(ddp[dd]!=null){t+=ddp[dd];if(exp==='new'&&(dd==='static'||dd==='eod'))r.push('Forgiving drawdown for a newer funded trader')}
+  if(f.consistency==='none'&&(a.style==='scalp'||a.news==='yes'||exp==='new')){t+=6;r.push('No consistency rule')}
+  if(f.consistency==='yes')w.push('Has a consistency rule, read it before you buy');
+  if(f.daily==='no'&&(a.style==='scalp'||exp==='new')){t+=4;r.push('No daily loss limit')}
+  if(f.daily==='yes'&&a.style==='scalp')w.push('Has a daily loss limit, which can hurt scalpers');
+  if(a.news==='yes'){if(f.news==='allowed'){t+=8;r.push('Allows news trading')}else if(f.news==='restricted'){t-=10;w.push('Restricts trading around news')}}
+  if(a.bots==='yes'){if(f.ea==='allowed'){t+=8;r.push('Allows trading robots')}else if(f.ea==='conditional'){t+=2;w.push('Robots only with conditions, check the firm\'s policy')}}
+  if(a.steps!=='any'&&f.steps===a.steps){t+=8;r.push('Matches your preferred challenge type')}
+  var sp=+f.split;if(sp>0){t+=Math.max(0,Math.min(10,(sp-70)/2));if(sp>=80)r.push(sp+'% profit split')}
+  var pd=+f.payoutDays;if(pd>0){t+=pd<=7?6:pd<=14?4:pd<=30?2:0;if(pd<=14)r.push('First payout in about '+pd+' days')}
+  if(+f.feeFrom>0&&+f.feeFrom<=budget/2){t+=4;r.push('Comfortably inside your budget')}
+  return {f:f,pct:Math.max(1,Math.min(99,Math.round(t/116*100))),reasons:r,warns:w};
+}
+function pfRender(){
+  var h=$('pfWizard');if(!h)return;h.textContent='';
+  var firms=pfFirms();
+  if(!firms.length){h.appendChild(ce('p','','The firm database is being updated. Please check back soon.'));if(isAdminUser())h.appendChild(ce('p','note','Admin: add firms in Admin → Learning & Tools → Prop Firm Finder.'));return}
+  if(PF.step>=PFQ.length)return pfResults(h,firms);
+  var q=PFQ[PF.step];
+  h.appendChild(ce('span','k','QUESTION '+(PF.step+1)+' OF '+PFQ.length));
+  var bar=ce('div','bar'),bi=ce('i');bi.style.width=(PF.step/PFQ.length*100)+'%';bar.appendChild(bi);h.appendChild(bar);
+  h.appendChild(ce('h3','',q.q));
+  var box=ce('div');box.style.cssText='display:grid;gap:10px;margin-top:14px';
+  if(q.sel){var s=ce('select');q.sel.forEach(function(c){var o=ce('option','',c);o.value=c;s.appendChild(o)});s.value=PF.a[q.k]||q.sel[0];var nx=ce('button','btn p','Next →');nx.type='button';nx.onclick=function(){PF.a[q.k]=s.value;PF.step++;pfRender()};box.appendChild(s);box.appendChild(nx)}
+  else q.o.forEach(function(o){var b=ce('button','btn g',o[1]);b.type='button';b.onclick=function(){PF.a[q.k]=o[0];PF.step++;pfRender()};box.appendChild(b)});
+  h.appendChild(box);
+  if(PF.step>0){var bk=ce('button','btn g sm','← Back');bk.type='button';bk.style.marginTop='14px';bk.onclick=function(){PF.step--;pfRender()};h.appendChild(bk)}
+}
+function pfResults(h,firms){
+  var out=firms.map(function(f){return pfScore(f,PF.a)}),ok=out.filter(function(x){return x&&x.f}).sort(function(a,b){return b.pct-a.pct}).slice(0,5);
+  var ex={country:0,bots:0,budget:0};out.forEach(function(x){if(x&&x.excluded)ex[x.excluded]++});
+  h.appendChild(ce('span','k','YOUR RESULTS'));
+  h.appendChild(ce('h3','',ok.length?'Your best-fit prop firms':'No firm matches every answer'));
+  var notes=[];if(ex.country)notes.push(ex.country+' left out because they do not support '+PF.a.country);if(ex.bots)notes.push(ex.bots+' left out because they ban robots');if(ex.budget)notes.push(ex.budget+' left out because the fee is above your budget');
+  if(notes.length)h.appendChild(ce('p','note',notes.join('. ')+'.'));
+  if(!ok.length)h.appendChild(ce('p','','Try a higher budget or a different market, then retake the quiz.'));
+  var anyLink=false;
+  ok.forEach(function(x,i){
+    var f=x.f,c=ce('div','card');c.style.cssText='margin:14px 0;padding:16px';
+    c.appendChild(ce('span','k','#'+(i+1)+' · '+x.pct+'% MATCH'));
+    c.appendChild(ce('h3','',f.name));
+    var tg=[f.market==='both'?'Forex & futures':f.market==='futures'?'Futures':'Forex / CFD',STL[f.steps],+f.feeFrom>0?'From $'+f.feeFrom:'',+f.split>0?f.split+'% split':'',DDL[f.drawdown],f.sizes?'Accounts '+f.sizes:'',f.platforms].filter(Boolean);
+    c.appendChild(ce('p','note',tg.join(' · ')));
+    if(x.reasons.length){var u=ce('ul');x.reasons.forEach(function(t){u.appendChild(ce('li','','✓ '+t))});u.style.cssText='margin:8px 0;padding-left:18px';c.appendChild(u)}
+    if(x.warns.length){var u2=ce('ul');x.warns.forEach(function(t){u2.appendChild(ce('li','','⚠ '+t))});u2.style.cssText='margin:8px 0;padding-left:18px';c.appendChild(u2)}
+    if(f.notes)c.appendChild(ce('p','',f.notes));
+    var lu=safeUrl(f.link);if(lu&&/^https?:/i.test(lu)){anyLink=true;var a=ce('a','btn p sm','Visit '+f.name+' →');a.href=lu;a.target='_blank';a.rel='noopener noreferrer sponsored';c.appendChild(a)}
+    if(f.code)c.appendChild(ce('p','note','Discount code: '+f.code));
+    if(f.verified)c.appendChild(ce('p','note','Rules last verified: '+f.verified));
+    h.appendChild(c)});
+  if(anyLink)h.appendChild(ce('p','risk','Partner links: TAMINADO FX may earn a commission if you start an evaluation through these buttons, at no extra cost to you. The match is based on published rules and does not depend on any partnership.'));
+  h.appendChild(ce('p','risk','Firm rules, prices and country policies change often. Always confirm on the firm\'s own website before you pay. This tool is educational, not financial advice, and passing an evaluation is never guaranteed.'));
+  var em=ce('div');em.style.cssText='margin-top:16px;display:grid;gap:8px;max-width:420px';
+  em.appendChild(ce('b','','Get updates on prop firm rules'));
+  var inp=ce('input');inp.type='email';inp.placeholder='Your email';inp.maxLength=200;inp.setAttribute('aria-label','Email address');
+  var jb=ce('button','btn g sm','Join the list');jb.type='button';var jm=ce('span','msg');
+  jb.onclick=async function(){var v=inp.value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){setMsg2(jm,'Enter a valid email.',false);return}
+    if(!window.sb){setMsg2(jm,'Not connected right now.',false);return}
+    var r=await sb.from('waitlist').insert({email:v,source:'propfinder'});
+    if(r.error&&r.error.code!=='23505'){setMsg2(jm,'Could not save. Please try again.',false);return}
+    setMsg2(jm,'Thanks, you are on the list.',true)};
+  em.appendChild(inp);em.appendChild(jb);em.appendChild(jm);h.appendChild(em);
+  var rt=ce('button','btn g sm','↻ Retake the quiz');rt.type='button';rt.style.marginTop='14px';rt.onclick=function(){PF.step=0;PF.a={};pfRender()};h.appendChild(rt);
+}
+pfRender();
 
 /* ---------- admin editor ---------- */
 async function save(key,val){
@@ -5902,7 +6020,34 @@ function listEditor(host,cfg,opts){
 function setMsg2(el,t,ok){el.textContent=t;el.className='msg '+(ok?'ok':'bad')}
 function need(arr,n){var o=(arr||[]).filter(function(x){return x&&String(x[n]||'').trim()});return o}
 
+var OPT=function(a){return a.map(function(x){return[x[0],x[1]]})};
 var CFG={
+ firms:{key:'firms',label:'prop firm',titleKey:'name',title:function(i){return i.name},
+  fields:[{k:'name',l:'Firm name'},
+   {k:'market',l:'Market',t:'sel',o:[['forex','Forex / CFD'],['futures','Futures'],['both','Both']]},
+   {k:'steps',l:'Challenge type',t:'sel',o:[['1','1-step'],['2','2-step'],['instant','Instant funding'],['mixed','Several types']]},
+   {k:'feeFrom',l:'Lowest evaluation fee (USD, number)'},
+   {k:'sizes',l:'Account sizes (e.g. $10K–$200K)'},
+   {k:'split',l:'Profit split to the trader (%, number)'},
+   {k:'drawdown',l:'Drawdown type',t:'sel',o:[['static','Static'],['eod','End-of-day trailing'],['balance','Balance-based trailing'],['intraday','Intraday trailing']]},
+   {k:'daily',l:'Daily loss limit?',t:'sel',o:[['yes','Yes'],['no','No']]},
+   {k:'consistency',l:'Consistency rule?',t:'sel',o:[['none','No consistency rule'],['yes','Has a consistency rule']]},
+   {k:'payoutDays',l:'Days until first payout (number)'},
+   {k:'ea',l:'Trading robots (EAs)',t:'sel',o:[['allowed','Allowed'],['conditional','Only with conditions'],['banned','Banned']]},
+   {k:'news',l:'News trading',t:'sel',o:[['allowed','Allowed'],['restricted','Restricted']]},
+   {k:'platforms',l:'Platforms (e.g. MT5, cTrader)'},
+   {k:'restricted',l:'Restricted countries (comma-separated, use the names in the quiz list)',t:'area',rows:2},
+   {k:'link',l:'Firm or affiliate link (https://…)'},
+   {k:'code',l:'Discount code (optional)'},
+   {k:'verified',l:'Rules verified on (date)'},
+   {k:'notes',l:'Notes shown to traders (optional)',t:'area'}],
+  blank:{name:'',market:'forex',steps:'2',feeFrom:'',sizes:'',split:'',drawdown:'static',daily:'yes',consistency:'none',payoutDays:'',ea:'conditional',news:'allowed',platforms:'',restricted:'',link:'',code:'',verified:'',notes:''},
+  clean:function(a){a=need(a,'name');if(!a.length)throw new Error('Add at least one firm.');return a.map(function(x){var n=function(v){var k=parseFloat(v);return isFinite(k)&&k>0?k:0};return{name:String(x.name).trim(),market:x.market||'forex',steps:x.steps||'2',feeFrom:n(x.feeFrom),sizes:String(x.sizes||'').trim(),split:n(x.split),drawdown:x.drawdown||'static',daily:x.daily||'yes',consistency:x.consistency||'none',payoutDays:n(x.payoutDays),ea:x.ea||'conditional',news:x.news||'allowed',platforms:String(x.platforms||'').trim(),restricted:String(x.restricted||'').trim(),link:safeUrl(x.link),code:String(x.code||'').trim(),verified:String(x.verified||'').trim(),notes:String(x.notes||'').trim()}})}},
+ propcards:{key:'propcards',label:'guide card',titleKey:'title',title:function(i){return i.title},
+  source:function(){return (CMS.prop&&CMS.prop.cards&&CMS.prop.cards.length)?CMS.prop.cards:DEF.propcards},
+  fields:[{k:'tag',l:'Label (e.g. RULES, RISK)'},{k:'title',l:'Title'},{k:'text',l:'Description',t:'area'}],
+  blank:{tag:'',title:'',text:'',linkText:'',link:''},
+  clean:function(a){a=need(a,'title');return a.map(function(x){return{tag:String(x.tag||'').trim(),title:String(x.title).trim(),text:String(x.text||'').trim(),linkText:'',link:''}})}},
  modules:{key:'modules',label:'course module',titleKey:'title',title:function(i){return i.title},
   fields:[{k:'tag',l:'Small label (e.g. MODULE 05 · LESSONS 17–20)'},{k:'title',l:'Title'},{k:'text',l:'Description',t:'area'},{k:'linkText',l:'Link text (e.g. Explore lessons →)'},{k:'link',l:'Link (#library, #flagship or https://…)'}],
   blank:{tag:'',title:'',text:'',linkText:'Explore lessons →',link:'#library'},
@@ -5927,8 +6072,10 @@ var CFG={
   clean:function(a){a=need(a,'title');return a.map(function(x){return{title:String(x.title).trim(),date:String(x.date||'').trim(),summary:String(x.summary||'').trim(),url:safeUrl(x.url)}})}}
 };
 
-var SUBS=[['modules','Course modules'],['tools','Advanced Trader Tools'],['news','Newsletter'],['terms','Forexpedia'],['quiz','Quizzes'],['kinds','Chart Lab']];
+var SUBS=[['prop','Prop Firm'],['firms','Prop Firm Finder'],['modules','Course modules'],['tools','Advanced Trader Tools'],['news','Newsletter'],['terms','Forexpedia'],['quiz','Quizzes'],['kinds','Chart Lab']];
 var HELP={
+ firms:'The firm database behind the public Prop Firm Finder (Markets &amp; Tools). Copy each firm\'s rules from its OFFICIAL website, keep the verified date current, and only add firms you have checked. Wrong rules can cost traders money.',
+ prop:'The Prop Firm page under Markets &amp; Tools. Set the featured prop firm and its founder, add your partner link, and edit the guide cards. A risk and commission disclosure is always shown.',
  modules:'These are the “Mastery Courses” cards on the public Courses page. Course prices, lessons and videos for students are managed in <b>Courses</b>, <b>Lessons</b> and the Academy admin (Course Management).',
  tools:'These are the cards in “Advanced Trader Tools”. Add, edit, reorder or remove tools and give each one an optional button.',
  news:'Edit the Newsletter section text and publish issues that appear under the sign-up form. Subscribers are listed below.',
@@ -5938,7 +6085,7 @@ var HELP={
 };
 window.admCMS=async function(){
   var box=$('abody');if(!box)return;
-  var sub=window.CMSSUB||'modules';
+  var sub=window.CMSSUB||'prop';
   box.textContent='';
   var chips=ce('div','cms-chips');
   SUBS.forEach(function(s){var b=ce('button','btn g sm'+(s[0]===sub?' on':''),s[1]);b.type='button';b.onclick=function(){window.CMSSUB=s[0];window.admCMS()};chips.appendChild(b)});
@@ -5947,6 +6094,8 @@ window.admCMS=async function(){
   var host=ce('div');box.appendChild(host);
   if(sub==='kinds')return kindsEditor(host);
   if(sub==='news')return newsEditor(host);
+  if(sub==='prop')return propEditor(host);
+  if(sub==='firms')return firmsEditor(host);
   listEditor(host,CFG[sub]);
 };
 function kindsEditor(host){
@@ -5955,6 +6104,27 @@ function kindsEditor(host){
   var row=ce('div','cms-row'),sv=ce('button','btn p sm','Save Chart Lab');sv.type='button';
   sv.onclick=async function(){try{if(cur.some(function(x){return !String(x||'').trim()}))throw new Error('Fill in all three explanations.');await save('kinds',cur.map(function(x){return String(x).trim()}));setMsg2(msg,'Saved. Live on the site now.',true)}catch(e){setMsg2(msg,e.message||'Could not save.',false)}};
   var rs=ce('button','btn g sm','Restore built-in');rs.type='button';rs.onclick=async function(){if(!confirm('Restore the built-in explanations?'))return;try{await restore('kinds');window.admCMS()}catch(e){setMsg2(msg,'Could not restore.',false)}};
+  row.appendChild(sv);row.appendChild(rs);row.appendChild(msg);host.appendChild(row);
+}
+function firmsEditor(host){
+  var ih=ce('div');host.appendChild(ih);listEditor(ih,CFG.firms);
+  var d=ce('details','cms-item');d.style.marginTop='16px';d.appendChild(ce('summary','','Import / export as JSON (bulk edit)'));
+  var b=ce('div','cms-body'),ta=ce('textarea');ta.rows=8;ta.placeholder='Paste a JSON list of firms here to replace the current list…';
+  var row=ce('div','cms-row'),ex=ce('button','btn g sm','Show current list as JSON');ex.type='button';ex.onclick=function(){ta.value=JSON.stringify(pfFirms(),null,1)};
+  var im=ce('button','btn p sm','Import and save');im.type='button';var msg=ce('span','msg');
+  im.onclick=async function(){try{var arr=JSON.parse(ta.value);if(!Array.isArray(arr))throw new Error('Not a list');var out=CFG.firms.clean(arr);if(!confirm('Replace the whole firm list with '+out.length+' firms?'))return;await save('firms',out);window.admCMS()}catch(e){setMsg2(msg,'Could not import: '+(e.message||'invalid JSON'),false)}};
+  row.appendChild(ex);row.appendChild(im);row.appendChild(msg);b.appendChild(ta);b.appendChild(row);d.appendChild(b);host.appendChild(d);
+}
+function propEditor(host){
+  var p=Object.assign({},DEF.prop,CMS.prop||{}),msg=ce('span','msg');
+  [['firm','Prop firm name'],['founder','Founder name'],['role','Founder title (e.g. Founder & CEO)'],['bio','About the firm and founder (be factual)','area'],['link','Partner / affiliate link (https://…)'],['linkText','Button text'],['disclosure','Disclosure shown under the profile','area']].forEach(function(f){
+    host.appendChild(field({l:f[1],t:f[2]||'text'},p[f[0]],function(v){p[f[0]]=v}))});
+  var h=ce('h3','','Guide cards');h.style.margin='18px 0 6px';host.appendChild(h);
+  var ih=ce('div');host.appendChild(ih);
+  var ed=listEditor(ih,CFG.propcards,{embedded:true});
+  var row=ce('div','cms-row'),sv=ce('button','btn p sm','Save Prop Firm page');sv.type='button';
+  sv.onclick=async function(){try{p.cards=ed.get();p.link=safeUrl(p.link);if(String(p.link||'').trim()&&!String(p.disclosure||'').trim())throw new Error('Add a disclosure when you use a partner link.');await save('prop',p);setMsg2(msg,'Saved. Live on the site now.',true)}catch(e){setMsg2(msg,e.message||'Could not save.',false)}};
+  var rs=ce('button','btn g sm','Restore built-in');rs.type='button';rs.onclick=async function(){if(!confirm('Restore the built-in Prop Firm page?'))return;try{await restore('prop');window.admCMS()}catch(e){setMsg2(msg,'Could not restore.',false)}};
   row.appendChild(sv);row.appendChild(rs);row.appendChild(msg);host.appendChild(row);
 }
 function newsEditor(host){
