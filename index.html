@@ -1722,6 +1722,73 @@ input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;paddi
 .lt-ac .btn{width:100%;margin:0;padding:11px 10px;font-size:13px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:7px;text-align:center;cursor:pointer;box-sizing:border-box;white-space:nowrap}
 .lt-ac .btn svg{width:16px;height:16px;flex:0 0 16px}
 @media(max-width:340px){.lt-ac{grid-template-columns:1fr}.lt-top{flex-wrap:wrap}}
+
+/* ---- rates, calculator, summary ---- */
+.rt{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface2,transparent);margin:12px 0}
+.rt-h,.rt-r{display:grid;grid-template-columns:1.1fr .8fr 1.5fr;gap:8px;align-items:center;padding:12px 14px}
+.rt-h{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);background:rgba(212,175,55,.08);border-bottom:1px solid var(--line);font-weight:700}
+.rt-r{border-bottom:1px solid var(--line);transition:background .2s}
+.rt-r:last-child{border-bottom:0}
+.rt-r:hover{background:rgba(212,175,55,.05)}
+.rt-p{font-weight:700;color:var(--text);font-size:14px}
+.rt-i{justify-self:start;font-size:12px;font-weight:800;color:var(--gold,#d4af37);border:1px solid rgba(212,175,55,.45);background:rgba(212,175,55,.1);border-radius:99px;padding:4px 10px}
+.rt-a{text-align:right;font-weight:700;color:var(--text);font-size:14px;line-height:1.25}
+.rt-a small{display:block;font-weight:500;color:var(--muted);font-size:11.5px;margin-top:1px}
+.rc{border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:14px;background:linear-gradient(180deg,rgba(212,175,55,.07),transparent 55%),var(--surface,transparent)}
+.rc-h{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+.rc-h h3{margin:0}
+.rc-h span{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(212,175,55,.14);color:var(--gold,#d4af37);border:1px solid rgba(212,175,55,.35)}
+.rc-h svg{width:18px;height:18px}
+.fld{display:block;margin:0 0 14px;position:relative}
+.fl{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--muted);margin:0 0 6px;letter-spacing:.2px}
+.fl i.rq{font-style:normal;color:#e05a5a;font-weight:800;font-size:14px;line-height:1}
+.fl i.op{font-style:normal;font-weight:500;font-size:11px;opacity:.7;margin-left:auto;border:1px solid var(--line);border-radius:99px;padding:1px 8px}
+.fld input,.fld select{width:100%;box-sizing:border-box;border-radius:12px;transition:border-color .2s,box-shadow .2s}
+.fld input:focus,.fld select:focus{outline:none;border-color:var(--gold,#d4af37);box-shadow:0 0 0 3px rgba(212,175,55,.18)}
+.fld.err input,.fld.err select{border-color:#e05a5a;box-shadow:0 0 0 3px rgba(224,90,90,.14)}
+.fld.ok input,.fld.ok select{border-color:rgba(46,204,113,.6)}
+.fld.ok:after{content:"✓";position:absolute;right:12px;bottom:11px;color:var(--ok,#2ecc71);font-size:14px;font-weight:800;pointer-events:none}
+.fld.ok select+*,.fld.ok.sl:after{display:none}
+.fld.ok input[type=date]+*{}
+.fld.ok input[type=number]{padding-right:34px}
+.fh{display:block;font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.4}
+.pre{display:flex;align-items:stretch}
+.pre>em{display:grid;place-items:center;font-style:normal;font-weight:800;font-size:12px;letter-spacing:.5px;padding:0 12px;border:1px solid var(--line);border-right:0;border-radius:12px 0 0 12px;background:rgba(212,175,55,.1);color:var(--gold,#d4af37)}
+.pre>input{border-radius:0 12px 12px 0!important}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chips button{font:inherit;font-size:12.5px;font-weight:700;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:99px;padding:7px 13px;cursor:pointer;transition:all .2s}
+.chips button:hover,.chips button.on{border-color:var(--gold,#d4af37);background:rgba(212,175,55,.12);color:var(--gold,#d4af37)}
+.lr-sum{border:1px solid var(--line);border-radius:14px;padding:4px 14px;background:var(--surface2,transparent)}
+.rs{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line);font-size:13.5px;color:var(--muted)}
+.rs b{all:unset;color:var(--text);font-weight:700;text-align:right;font-size:14px}
+.rs b small{display:block;font-weight:500;color:var(--muted);font-size:11.5px}
+.rs-t{border-bottom:0;padding:14px 0 10px;color:var(--text);font-weight:700}
+.rs-t b{color:var(--gold,#d4af37);font-size:21px;font-family:var(--serif,inherit)}
+.rs-d{font-size:12px;color:var(--muted);padding:0 0 12px}
+.rs-late{margin:10px 0 0;font-size:12px;color:var(--muted);line-height:1.55}
+/* ---- loan form sections ---- */
+.ln-top{border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 14px;background:linear-gradient(180deg,rgba(212,175,55,.07),transparent),var(--surface2,transparent)}
+.ln-top p{margin:0 0 10px;font-size:13px;color:var(--muted);line-height:1.5}
+.ln-sv{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:10px;flex-wrap:wrap}
+.ln-sv .dot{width:8px;height:8px;border-radius:50%;background:var(--ok,#2ecc71);box-shadow:0 0 0 3px rgba(46,204,113,.18)}
+.ln-sv.sav .dot{background:var(--gold,#d4af37);box-shadow:0 0 0 3px rgba(212,175,55,.2);animation:lnp 1s infinite}
+@keyframes lnp{50%{opacity:.4}}
+.ln-sv button{all:unset;margin-left:auto;cursor:pointer;font-size:12px;color:var(--gold,#d4af37);text-decoration:underline}
+.ln-rst{font-size:12px;color:var(--ok,#2ecc71);margin:10px 0 0;padding:8px 12px;border:1px solid rgba(46,204,113,.4);border-radius:10px;background:rgba(46,204,113,.08)}
+.ln-sec{border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 14px}
+.ln-sh{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.ln-sh .n{flex:0 0 32px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--onGold,#111);background:linear-gradient(135deg,var(--gold,#d4af37),var(--gold2,#f1d27a))}
+.ln-sh h4{margin:0;font-size:15.5px;color:var(--text);font-family:var(--serif,inherit)}
+.ln-sh small{display:block;color:var(--muted);font-size:12px;margin-top:1px}
+.ln-g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media(max-width:420px){.ln-g2{grid-template-columns:1fr}}
+.ln-leg{font-size:12px;color:var(--muted)}
+.ln-leg i{font-style:normal;color:#e05a5a;font-weight:800}
+#ln-err:not(:empty){padding:10px 12px;border:1px solid rgba(224,90,90,.5);border-radius:10px;background:rgba(224,90,90,.08)}
+.ln-done{text-align:center;padding:26px 10px}
+.ln-done .ck{width:64px;height:64px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;font-size:30px;color:#fff;background:var(--ok,#2ecc71);box-shadow:0 0 0 8px rgba(46,204,113,.15)}
+.ln-done h4{margin:0 0 6px;font-size:20px;font-family:var(--serif,inherit)}
+.ln-done .rf{display:inline-block;margin:8px 0;padding:8px 16px;border:1px dashed var(--gold,#d4af37);border-radius:10px;font-weight:800;letter-spacing:1px;color:var(--gold,#d4af37)}
 </style>
 <style id="tfx-mobile-menu-safe-scroll">
 /* Keep the expanded navigation fully reachable when the coupon announcement is visible. */
@@ -2886,17 +2953,23 @@ html.tfx-pager .tfx-hub-cat:nth-child(1){animation-delay:.04s}html.tfx-pager .tf
  window.loanLate=function(base,principal,daysLate){var c=window.LOAN_CFG||{},d=Math.max(0,daysLate-(+c.grace_days||0));if(!d||!(+c.late_pct>0))return 0;var u=c.late_unit==='day'?d:Math.ceil(d/7),x=Math.round(base*(+c.late_pct)/100*u);if(+c.late_cap_pct>0)x=Math.min(x,Math.round(principal*(+c.late_cap_pct)/100));return x};
  window.loanSummary=function(a,p){
   var c=window.LOAN_CFG||{},r=window.loanCalc(a,p),due=new Date(Date.now()+p.days*864e5).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
-  var h='<div class="lr-sum"><div>Borrow: <b>'+MK(a)+'</b></div><div>Interest ('+(+p.pct)+'% for '+E(p.label)+'): <b>'+MK(r.interest)+'</b></div>'+(r.fee?'<div>Processing fee ('+(+c.fee_pct)+'%): <b>'+MK(r.fee)+'</b></div>':'')+'<div style="margin-top:6px;font-size:16px">You repay in total: <b style="color:#d4af37">'+MK(r.total)+'</b></div><div class="note" style="margin-top:4px">Due '+E(p.label)+' after payout (for example '+E(due)+' if paid out today).</div></div>';
+  var M=function(n){return 'MWK '+Math.round(n).toLocaleString('en-US')},U=function(n){return window.usdOf?'<small>≈ '+window.usdOf(n)+'</small>':''};
+  var row=function(l,n,cls){return '<div class="rs'+(cls?' '+cls:'')+'"><span>'+l+'</span><b>'+M(n)+U(n)+'</b></div>'};
+  var h='<div class="lr-sum">'+row('You borrow',a)+row('Interest ('+(+p.pct)+'% for '+E(p.label)+')',r.interest)+(r.fee?row('Processing fee ('+(+c.fee_pct)+'%)',r.fee):'')+row('You repay in total',r.total,'rs-t')+'<div class="rs-d">Due '+E(p.label)+' after payout (for example '+E(due)+' if paid out today).</div></div>';
   if(+c.late_pct>0){var u=c.late_unit==='day'?'day':'week';
-   h+='<p class="note" style="margin:10px 0 4px">If you pay late'+(+c.grace_days?' (after '+(+c.grace_days)+' grace day'+(+c.grace_days>1?'s':'')+')':'')+': '+(+c.late_pct)+'% of the amount due is added for each '+u+' late'+(+c.late_cap_pct>0?', up to '+(+c.late_cap_pct)+'% of the amount borrowed':'')+'. For example: '+[7,14,30].map(function(d){return d+' days late: +'+MK(window.loanLate(r.total,a,d+(+c.grace_days||0)))}).join(' · ')+'.</p>'}
+   h+='<p class="rs-late">If you pay late'+(+c.grace_days?' (after '+(+c.grace_days)+' grace day'+(+c.grace_days>1?'s':'')+')':'')+': '+(+c.late_pct)+'% of the amount due is added for each '+u+' late'+(+c.late_cap_pct>0?', up to '+(+c.late_cap_pct)+'% of the amount borrowed':'')+'. For example: '+[7,14,30].map(function(d){return d+' days late: +'+MK(window.loanLate(r.total,a,d+(+c.grace_days||0)))}).join(' · ')+'.</p>'}
   return h};
  window.tfxLoanRates=function(){
   var box=document.getElementById('loan-rates');if(!box)return;var P=window.loanPlans(),c=window.LOAN_CFG||{};
   if(!P.length){box.innerHTML='<span class="k">INTEREST</span><h3>Interest rates</h3><p class="note">Our loan interest rates will be published here soon.</p>';return}
   var ex=100000;
-  box.innerHTML='<span class="k">INTEREST</span><h3>What it costs to borrow</h3><p class="note">The longer you take, the higher the interest. Example for MWK 100,000:</p><div style="overflow-x:auto"><table class="lr"><tr><th>Period</th><th>Interest</th><th>You repay</th></tr>'+P.map(function(p){return '<tr><td>'+E(p.label)+'</td><td>'+(+p.pct)+'%</td><td>'+MK(window.loanCalc(ex,p).total)+'</td></tr>'}).join('')+'</table></div>'+
+  var Mn=function(n){return 'MWK '+Math.round(n).toLocaleString('en-US')},Us=function(n){return window.usdOf?'<small>≈ '+window.usdOf(n)+'</small>':''};
+  var CAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg>';
+  var chips=[50000,100000,250000,500000,1000000].filter(function(v){return(!+c.min||v>=+c.min)&&(!+c.max||v<=+c.max)}).slice(0,4);
+  box.innerHTML='<span class="k">INTEREST</span><h3>What it costs to borrow</h3><p class="note">The longer you take, the higher the interest. Example for MWK 100,000:</p><div class="rt"><div class="rt-h"><span>Period</span><span>Interest</span><span style="text-align:right">You repay</span></div>'+P.map(function(p){var t=window.loanCalc(ex,p).total;return '<div class="rt-r"><span class="rt-p">'+E(p.label)+'</span><span class="rt-i">'+(+p.pct)+'%</span><span class="rt-a">'+Mn(t)+Us(t)+'</span></div>'}).join('')+'</div>'+
    (+c.fee_pct?'<p class="note">A processing fee of '+(+c.fee_pct)+'% of the amount borrowed is included in "You repay".</p>':'')+
-   '<h3 style="margin-top:18px">Loan calculator</h3><label style="display:block;margin:0 0 10px">Amount (MWK)<input id="lr-amt" type="number" min="0" value="'+(+c.min||100000)+'"></label><label style="display:block;margin:0 0 10px">Repayment period<select id="lr-per">'+P.map(function(p,i){return '<option value="'+i+'">'+E(p.label)+' · '+(+p.pct)+'% interest</option>'}).join('')+'</select></label><div id="lr-out"></div>';
+   '<div class="rc"><div class="rc-h"><span>'+CAL+'</span><h3>Loan calculator</h3></div><label class="fld"><span class="fl">Amount to borrow</span><div class="pre"><em>MWK</em><input id="lr-amt" type="number" inputmode="numeric" min="0" value="'+(+c.min||100000)+'"></div></label>'+(chips.length?'<div class="chips" id="lr-chips">'+chips.map(function(v){return '<button type="button" data-v="'+v+'">'+Mn(v).replace('MWK ','')+'</button>'}).join('')+'</div>':'')+'<label class="fld"><span class="fl">Repayment period</span><select id="lr-per">'+P.map(function(p,i){return '<option value="'+i+'">'+E(p.label)+' · '+(+p.pct)+'% interest</option>'}).join('')+'</select></label><div id="lr-out"></div></div>';
+  var cb=document.getElementById('lr-chips');if(cb)cb.onclick=function(e){var v=e.target.getAttribute&&e.target.getAttribute('data-v');if(v){document.getElementById('lr-amt').value=v;document.getElementById('lr-amt').oninput()}};
   var up=function(){var a=+document.getElementById('lr-amt').value,p=P[+document.getElementById('lr-per').value],o=document.getElementById('lr-out');o.innerHTML=a>0?window.loanSummary(a,p):'<p class="note">Enter an amount.</p>'};
   document.getElementById('lr-amt').oninput=up;document.getElementById('lr-per').onchange=up;up()};
  window.LOAN_DEF='We are not taking new loan applications right now because funds are not available. Please check back soon.';
@@ -3717,8 +3790,11 @@ async function openLoan2(){
  openM('loanm');
  if(!P.length){b.innerHTML='<p>Our loan terms are not published yet, so applications cannot be taken right now. Please check back soon.</p>'+(cur.role==='admin'?'<p class="note" style="color:#e0a23a">Admin only: '+esc2(window.LOAN_DBG||'Settings were read, but no repayment period has both a number of days and an interest % saved. Open Admin > Loan rates and check every row you want to offer.')+'</p>':'');return}
  window.LNIMG={};
- var inp=function(l,id,t,x){return '<label style="display:block;margin:0 0 10px">'+l+'<input id="'+id+'" type="'+(t||'text')+'" '+(x||'')+' style="width:100%"></label>'};
- var sel=function(l,id,o){return '<label style="display:block;margin:0 0 10px">'+l+'<select id="'+id+'" style="width:100%">'+o.map(function(x){return '<option>'+esc2(x)+'</option>'}).join('')+'</select></label>'};
+ var FM={'ln-emp':{op:1},'ln-debt':{op:1,pre:'MWK',h:'Loans or instalments you already pay monthly. Enter 0 if none.'},'ln-gr':{op:0},'ln-name':{h:'Exactly as printed on your National ID'},'ln-nid':{h:'Letters and numbers only, no spaces'},'ln-inc':{pre:'MWK'},'ln-amt':{pre:'MWK'},'ln-acct':{h:'Must be in your own name'},'ln-phone':{h:'Malawi number, e.g. 0999 123 456'},'ln-gp':{h:'Malawi number, e.g. 0888 123 456'}};
+ var lab=function(l,id){var m=FM[id]||{},k=l.indexOf(' (');return '<span class="fl">'+l+(m.op?'<i class="op">Optional</i>':'<i class="rq" title="Required">*</i>')+'</span>'};
+ var inp=function(l,id,t,x){var m=FM[id]||{},ip='<input id="'+id+'" type="'+(t||'text')+'" '+(x||'')+(t==='number'?' inputmode="numeric"':'')+' style="width:100%">';return '<label class="fld">'+lab(l,id)+(m.pre?'<div class="pre"><em>'+m.pre+'</em>'+ip+'</div>':ip)+(m.h?'<span class="fh">'+m.h+'</span>':'')+'</label>'};
+ var sel=function(l,id,o){return '<label class="fld sl">'+lab(l,id)+'<select id="'+id+'" style="width:100%">'+o.map(function(x){return '<option>'+esc2(x)+'</option>'}).join('')+'</select></label>'};
+ var sec=function(n,t,sub){return '<div class="ln-sec"><div class="ln-sh"><span class="n">'+n+'</span><div><h4>'+t+'</h4><small>'+sub+'</small></div></div>'};
  var chk=function(id,t){return '<label class="ln-chk"><input type="checkbox" id="'+id+'"><span>'+t+'</span></label>'};
  var KI={"front": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2.5\" y=\"5\" width=\"19\" height=\"14\" rx=\"2.5\"/><circle cx=\"8.5\" cy=\"11\" r=\"2.3\"/><path d=\"M5 16c.8-1.8 2.2-2.6 3.5-2.6S11.2 14.2 12 16M14 9.5h5M14 12.5h5\"/></svg>", "back": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2.5\" y=\"5\" width=\"19\" height=\"14\" rx=\"2.5\"/><path d=\"M2.5 9.5h19M6 15h5M15 15h3\"/></svg>", "face": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2\"/><circle cx=\"12\" cy=\"10.5\" r=\"3\"/><path d=\"M6.8 18c.9-2.4 2.9-3.5 5.2-3.5s4.3 1.1 5.2 3.5\"/></svg>"};
  var KS={front:['1','Front side of your National ID','Photo, name and ID number must be readable'],back:['2','Back side of your National ID','Barcode and address side'],face:['3','Live face scan','Look straight at the camera, no hat or glasses']};
@@ -3726,20 +3802,20 @@ async function openLoan2(){
  var tile=function(k,t,btn){var m=KS[k];return '<div class="ln-tile" id="ltl-'+k+'"><div class="lt-top"><span class="lt-ic">'+m[0]+'</span><div class="lt-tt"><strong>'+t+'</strong><em>'+m[2]+'</em></div><span class="lt-st" id="lts-'+k+'">Not taken yet</span></div><div class="lt-pv'+(k==='face'?' face':'')+'">'+KI[k]+'<img id="lti-'+k+'" alt="" style="display:none"></div><div class="lt-ac"><button type="button" class="btn p" data-cap="'+k+'">'+CAMI+'<span>'+btn+'</span></button><label class="btn g">'+UPI+'<span>Upload</span><input type="file" accept="image/*" data-up="'+k+'" style="display:none"></label></div></div>'};
  var SHI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>';
  var lim=(+C.min?'min "'+(+C.min)+'" ':'')+(+C.max?'max="'+(+C.max)+'"':'');
- b.innerHTML='<div id="ln-links"></div><p class="note" style="margin:0 0 12px">For people in Malawi only. Fill in everything honestly: we verify your documents before any decision.</p>'+
- '<b>About you</b>'+inp('Full name (as on your National ID)','ln-name','text','maxlength="80"')+inp('National ID number','ln-nid','text','maxlength="20"')+inp('Date of birth','ln-dob','date')+inp('Phone number (e.g. 0999 123 456)','ln-phone','tel','maxlength="20"')+sel('District where you live or work','ln-dist',MW_DIST)+inp('Area / village / residential address','ln-addr','text','maxlength="120"')+
- '<b>Your income</b>'+sel('Work','ln-work',['Employed (salary)','Self-employed / business','Farmer','Other income'])+inp('Employer or business name','ln-emp','text','maxlength="80"')+inp('Monthly net income (MWK)','ln-inc','number','min="0"')+inp('Repayments you already make each month (MWK, 0 if none)','ln-debt','number','min="0"')+
- '<b>The loan</b>'+inp('Amount you want to borrow (MWK)'+(+C.min||+C.max?' ('+(+C.min?'min '+Math.round(C.min).toLocaleString('en-US'):'')+(+C.min&&+C.max?', ':'')+(+C.max?'max '+Math.round(C.max).toLocaleString('en-US'):'')+')':''),'ln-amt','number','min="0"')+
- '<label style="display:block;margin:0 0 10px">Repayment period<select id="ln-plan" style="width:100%">'+P.map(function(p,i){return '<option value="'+i+'">'+esc2(p.label)+' · '+(+p.pct)+'% interest</option>'}).join('')+'</select></label>'+
+ b.innerHTML='<div id="ln-links"></div><div class="ln-top"><p>For people in Malawi only. Fill in everything honestly: we verify your documents before any decision.</p><div class="kyc-pg" style="margin:0"><div class="kyc-pgt"><span>Application completion</span><b id="ln-pgn">0%</b></div><div class="kyc-bar"><i id="ln-pgb"></i></div></div><div class="ln-sv" id="ln-sv"><span class="dot"></span><span id="ln-svt">Auto-save is on. Your answers are kept on this device.</span><button type="button" id="ln-clr">Clear draft</button></div><div class="ln-leg" style="margin-top:8px"><i>*</i> Required field. ID photos are not saved in the draft.</div></div>'+
+ sec(1,'About you','Your personal details, as on your National ID')+inp('Full name (as on your National ID)','ln-name','text','maxlength="80"')+inp('National ID number','ln-nid','text','maxlength="20"')+'<div class="ln-g2">'+inp('Date of birth','ln-dob','date')+inp('Phone number','ln-phone','tel','maxlength="20"')+'</div>'+sel('District where you live or work','ln-dist',MW_DIST)+inp('Area / village / residential address','ln-addr','text','maxlength="120"')+
+ '</div>'+sec(2,'Your income','Helps us check that the loan is affordable')+sel('Work','ln-work',['Employed (salary)','Self-employed / business','Farmer','Other income'])+inp('Employer or business name','ln-emp','text','maxlength="80"')+inp('Monthly net income','ln-inc','number','min="0"')+inp('Existing monthly repayments','ln-debt','number','min="0"')+
+ '</div>'+sec(3,'The loan','Choose how much and for how long')+inp('Amount you want to borrow'+(+C.min||+C.max?' ('+(+C.min?'min '+Math.round(C.min).toLocaleString('en-US'):'')+(+C.min&&+C.max?', ':'')+(+C.max?'max '+Math.round(C.max).toLocaleString('en-US'):'')+')':''),'ln-amt','number','min="0"')+
+ '<label class="fld sl"><span class="fl">Repayment period<i class="rq">*</i></span><select id="ln-plan" style="width:100%">'+P.map(function(p,i){return '<option value="'+i+'">'+esc2(p.label)+' · '+(+p.pct)+'% interest</option>'}).join('')+'</select></label>'+
  sel('What the loan is for','ln-purpose',['Business / working capital','Agriculture','School fees','Medical costs','Home or household','Other (not trading)'])+
- '<div class="card" id="ln-sum" style="padding:14px;margin:0 0 10px"></div>'+
- '<b>Payout account</b>'+sel('Receive money through','ln-pm',['Airtel Money','TNM Mpamba','National Bank of Malawi','Standard Bank','FDH Bank','NBS Bank','First Capital Bank','Centenary Bank','Other bank'])+inp('Account / phone number (in your own name)','ln-acct','text','maxlength="30"')+
- '<b>Guarantor</b>'+inp('Guarantor full name','ln-gn','text','maxlength="80"')+inp('Guarantor phone number','ln-gp','tel','maxlength="20"')+inp('Relationship to you','ln-gr','text','maxlength="40"')+
- '<div class="kyc"><div class="kyc-h"><span class="kyc-sh">'+SHI+'</span><div><h4>Identity verification</h4><small>Encrypted, stored privately, used only to verify you</small></div></div><div class="kyc-pg"><div class="kyc-pgt"><span>Verification progress</span><b id="kyc-n">0 of 3 captured</b></div><div class="kyc-bar"><i id="kyc-b"></i></div></div><ul class="kyc-tips"><li>Good lighting</li><li>ID flat on a plain surface</li><li>All 4 corners in frame</li><li>No glare or blur</li></ul>'+tile('front','National ID: FRONT','Take photo')+tile('back','National ID: BACK','Take photo')+tile('face','Live face scan','Start scan')+'</div>'+
- '<b>Confirm</b>'+chk('ln-c1','I am a Malawian citizen or permanent resident and my National ID is valid.')+chk('ln-c2','All the information I gave is true. I understand false information will cancel my application.')+chk('ln-c3','I allow TAMINADO to verify my documents and check my credit record with licensed credit reference services.')+chk('ln-c4','I allow TAMINADO to store and use my personal data, ID photos and face scan to process this application.')+chk('ln-c5','I will not use this loan for forex, crypto or other trading.')+chk('ln-c6','I have read the interest, repayment period and late charges shown above and I accept them.')+
- '<p class="note" id="ln-err" style="color:#e05a5a;min-height:18px"></p><button class="btn p" id="ln-go" style="width:100%">Submit application</button>';
+ '<div id="ln-sum" style="margin:0 0 4px"></div>'+
+ '</div>'+sec(4,'Payout account','Where we send the money')+sel('Receive money through','ln-pm',['Airtel Money','TNM Mpamba','National Bank of Malawi','Standard Bank','FDH Bank','NBS Bank','First Capital Bank','Centenary Bank','Other bank'])+inp('Account / phone number','ln-acct','text','maxlength="30"')+
+ '</div>'+sec(5,'Guarantor','Someone who can vouch for you')+inp('Guarantor full name','ln-gn','text','maxlength="80"')+inp('Guarantor phone number','ln-gp','tel','maxlength="20"')+inp('Relationship to you','ln-gr','text','maxlength="40"')+
+ '</div><div class="kyc"><div class="kyc-h"><span class="kyc-sh">'+SHI+'</span><div><h4>Identity verification</h4><small>Encrypted, stored privately, used only to verify you</small></div></div><div class="kyc-pg"><div class="kyc-pgt"><span>Verification progress</span><b id="kyc-n">0 of 3 captured</b></div><div class="kyc-bar"><i id="kyc-b"></i></div></div><ul class="kyc-tips"><li>Good lighting</li><li>ID flat on a plain surface</li><li>All 4 corners in frame</li><li>No glare or blur</li></ul>'+tile('front','National ID: FRONT','Take photo')+tile('back','National ID: BACK','Take photo')+tile('face','Live face scan','Start scan')+'</div>'+
+ sec(7,'Confirm &amp; submit','Tick every box to continue')+chk('ln-c1','I am a Malawian citizen or permanent resident and my National ID is valid.')+chk('ln-c2','All the information I gave is true. I understand false information will cancel my application.')+chk('ln-c3','I allow TAMINADO to verify my documents and check my credit record with licensed credit reference services.')+chk('ln-c4','I allow TAMINADO to store and use my personal data, ID photos and face scan to process this application.')+chk('ln-c5','I will not use this loan for forex, crypto or other trading.')+chk('ln-c6','I have read the interest, repayment period and late charges shown above and I accept them.')+
+ '</div><p class="note" id="ln-err" style="color:#e05a5a;min-height:18px"></p><button class="btn p" id="ln-go" style="width:100%">Submit application</button>';
  var upd=function(){var a=+$('ln-amt').value,p=P[+$('ln-plan').value];$('ln-sum').innerHTML=a>0?window.loanSummary(a,p):'<p class="note" style="margin:0">Enter the amount to see what you will repay.</p>'};
- $('ln-amt').oninput=upd;$('ln-plan').onchange=upd;upd();
+ lnRestore();$('ln-amt').oninput=upd;$('ln-plan').onchange=upd;upd();lnAuto(upd);
  b.querySelectorAll('[data-cap]').forEach(function(x){x.onclick=function(){lnTake(x.dataset.cap)}});b.querySelectorAll('[data-up]').forEach(function(x){x.onchange=function(){var f=x.files&&x.files[0];x.value='';if(f)lnUse(x.dataset.up,f)}});
  $('ln-go').onclick=loanSubmit;lnFillLinks('ln-links');
  try{var q=await tmo(sb.from('loan_applications').select('*').eq('user_id',cur.id).order('created_at',{ascending:false}).limit(1),6000);
@@ -3805,7 +3881,40 @@ function lnSet(kind,r){
  var tl=$('ltl-'+kind);if(tl)tl.classList.add('done');
  var bt=$('loanb').querySelector('[data-cap="'+kind+'"]');if(bt){var sp=bt.querySelector('span');(sp||bt).textContent='Retake'}
  var n=['front','back','face'].filter(function(k){return window.LNIMG[k]}).length;
- var nn=$('kyc-n'),bb=$('kyc-b');if(nn)nn.textContent=n+' of 3 captured';if(bb)bb.style.width=(n/3*100)+'%'
+ var nn=$('kyc-n'),bb=$('kyc-b');if(nn)nn.textContent=n+' of 3 captured';if(bb)bb.style.width=(n/3*100)+'%';try{lnProg()}catch(e){}
+}
+var LN_F=['ln-name','ln-nid','ln-dob','ln-phone','ln-dist','ln-addr','ln-work','ln-emp','ln-inc','ln-debt','ln-amt','ln-plan','ln-purpose','ln-pm','ln-acct','ln-gn','ln-gp','ln-gr'];
+function lnKey(){return 'tfx-loan-draft:'+((window.cur&&cur.id)||'guest')}
+function lnDraftClear(){try{localStorage.removeItem(lnKey())}catch(e){}}
+function lnSvMsg(t,saving){var sv=$('ln-sv'),tx=$('ln-svt');if(!sv||!tx)return;sv.classList.toggle('sav',!!saving);tx.textContent=t}
+function lnRestore(){
+ try{var raw=localStorage.getItem(lnKey());if(!raw)return;var d=JSON.parse(raw);
+  if(!d||!d.v||Date.now()-(d.t||0)>7*864e5){lnDraftClear();return}
+  var n=0;LN_F.forEach(function(k){var el=$(k);if(el&&d.v[k]!=null&&d.v[k]!==''){el.value=d.v[k];n++}});
+  if(n){var tp=document.querySelector('.ln-top');if(tp){var m=document.createElement('div');m.className='ln-rst';m.textContent='Welcome back: we restored your saved draft ('+new Date(d.t).toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'). Please add your ID photos again.';tp.appendChild(m)}}
+ }catch(e){}
+}
+function lnProg(){
+ var b=$('loanb');if(!b||!$('ln-pgb'))return;
+ var req=LN_F.filter(function(k){return !(k==='ln-emp'||k==='ln-debt'||k==='ln-gr')}),done=0,tot=req.length+3+6;
+ req.forEach(function(k){var el=$(k);if(el&&String(el.value||'').trim()!=='')done++});
+ ['front','back','face'].forEach(function(k){if(window.LNIMG&&window.LNIMG[k])done++});
+ for(var i=1;i<=6;i++){var c=$('ln-c'+i);if(c&&c.checked)done++}
+ var pc=Math.round(done/tot*100);$('ln-pgb').style.width=pc+'%';$('ln-pgn').textContent=pc+'%'
+}
+function lnAuto(upd){
+ var b=$('loanb'),tm=null;
+ var save=function(){
+  try{var v={};LN_F.forEach(function(k){var el=$(k);if(el)v[k]=el.value});localStorage.setItem(lnKey(),JSON.stringify({t:Date.now(),v:v}));
+   lnSvMsg('Draft saved at '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),false)}
+  catch(e){lnSvMsg('Auto-save is unavailable in this browser.',false)}};
+ var chk=function(el){var f=el.closest&&el.closest('.fld');if(!f)return;var empty=String(el.value||'').trim()==='',op=f.querySelector('.op');f.classList.toggle('ok',!empty&&!f.classList.contains('sl'));if(!empty)f.classList.remove('err')};
+ var h=function(e){var el=e.target;if(el&&el.id&&el.id.indexOf('ln-')===0){chk(el);lnProg();if(LN_F.indexOf(el.id)>-1){lnSvMsg('Saving…',true);clearTimeout(tm);tm=setTimeout(save,500)}}};
+ b.addEventListener('input',h);b.addEventListener('change',h);
+ b.addEventListener('focusout',function(e){var el=e.target,f=el&&el.closest&&el.closest('.fld');if(f&&el.id&&!f.querySelector('.op')&&String(el.value||'').trim()===''&&el.tagName==='INPUT')f.classList.add('err')});
+ var cl=$('ln-clr');if(cl)cl.onclick=function(){if(!confirm('Clear everything you have typed so far?'))return;lnDraftClear();LN_F.forEach(function(k){var el=$(k);if(el&&el.tagName==='INPUT')el.value='';else if(el)el.selectedIndex=0});b.querySelectorAll('.fld').forEach(function(f){f.classList.remove('ok','err')});var r=document.querySelector('.ln-rst');if(r)r.remove();upd();lnProg();lnSvMsg('Draft cleared. Auto-save is on.',false)};
+ b.querySelectorAll('.fld input').forEach(function(el){if(el.id)chk(el)});lnProg();
+ if(localStorage&&1){try{if(localStorage.getItem(lnKey()))lnSvMsg('Draft restored. Auto-save is on.',false)}catch(e){}}
 }
 async function lnTake(kind){
  var r=await lnCam(kind==='face'?'selfie':'id');
@@ -3854,7 +3963,7 @@ async function loanSubmit(){
  try{var r=await tmo(sb.from('loan_applications').insert({id:id,user_id:cur.id,email:cur.email||'',status:'pending',data:d}),20000);
   if(r.error){btn.disabled=false;bad(r.error.code==='23505'?'You already have an application under review.':'Could not send your application ('+r.error.message.slice(0,80)+'). Please try again.');return}
  }catch(x){btn.disabled=false;return bad('Could not send your application. Check your connection and try again.')}
- $('loanb').innerHTML='<p><b style="margin:0">Application received ✓</b></p><p>Your reference is <b style="display:inline;margin:0">'+esc2(id)+'</b>. We will check your details and photos and contact you on '+esc2('+'+d.phone)+'. You would repay '+esc2(window.loanMK(calc.total))+' in '+esc2(plan.label)+' if approved. Never pay anyone to speed up approval.</p>'
+ lnDraftClear();$('loanb').innerHTML='<div class="ln-done"><div class="ck">✓</div><h4>Application received</h4><p class="note" style="margin:0">Your reference number is</p><div class="rf">'+esc2(id)+'</div><p>We will check your details and photos and contact you on '+esc2('+'+d.phone)+'. You would repay <b style="display:inline;margin:0">'+esc2(window.loanMK(calc.total))+'</b> in '+esc2(plan.label)+' if approved.</p><p class="note">Never pay anyone to speed up approval.</p></div>'
 }
 async function admLoanRates(){
  var box=$('abody'),C=window.LOAN_CFG||{};
