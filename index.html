@@ -2407,7 +2407,7 @@ html.tfx-pager .tfx-hub-cat:nth-child(1){animation-delay:.04s}html.tfx-pager .tf
 <div class="card rv"><span class="k">LOCAL PAYMENTS</span><h3>Built for Malawi</h3><p>Prices in MWK with bank and mobile money payouts, clear order limits and a set payment window on every buy.</p></div>
 <div class="card rv"><span class="k">SUPPORT</span><h3>Order Chat &amp; Records</h3><p>Every order has its own chat and status timeline, giving you a clear record if anything needs to be reviewed.</p></div>
 </div>
-<div class="p2pcta"><a class="btn p" href="#p2p-app" onclick="openP2P();return false">Open TAMINADO P2P</a><a class="btn g" href="#contact">Ask a question</a></div>
+<div id="bfxRates"></div><div class="p2pcta"><a class="btn p" href="#p2p-app" onclick="openP2P();return false">Open TAMINADO P2P</a><a class="btn p" href="#" onclick="openBFX();return false">Broker Deposit &amp; Withdraw</a><a class="btn g" href="#contact">Ask a question</a></div>
 <p class="note" style="margin-top:16px">P2P trading is separate from our forex education. Crypto assets are volatile and you can lose money. Only trade what you can afford to lose.</p>
 </div></section>
 <section id="journal" class="alt"><div class="wrap">
@@ -4552,6 +4552,132 @@ function openCert(){
   onScroll();
 })();
 <\/script>
+<!-- ===== TAMINADO Broker Funding Desk (deposit / withdraw / send, admin-priced) ===== -->
+<style id="bfx-css">
+.bfov{position:fixed;inset:0;z-index:60;background:var(--bg,#0b0f17);display:none;flex-direction:column;color:var(--tx,#e8ecf3);font-family:inherit}
+.bfov.show{display:flex}
+.bfov .bt{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid rgba(128,128,128,.25)}
+.bfov .bt b{flex:1;text-align:center;font-size:15px}.bfov .bt button{background:none;border:0;color:inherit;font-size:22px;cursor:pointer;padding:4px 10px}
+.bfov .bar{display:flex;gap:6px;padding:10px 16px}.bfov .bar i{flex:1;height:4px;border-radius:4px;background:rgba(128,128,128,.3)}.bfov .bar i.on{background:#d4af37}
+.bfov .bb{flex:1;overflow:auto;padding:14px 16px 30px;max-width:560px;width:100%;margin:0 auto}
+.bfc{border:1px solid rgba(128,128,128,.28);border-radius:16px;padding:18px;margin:0 0 12px;text-align:center;cursor:pointer;background:rgba(128,128,128,.07)}
+.bfc b{display:block;font-size:17px;margin:8px 0 2px}.bfc small,.bfov .hint{opacity:.7;font-size:12.5px}.bfc .ic{font-size:26px;width:56px;height:56px;line-height:56px;border-radius:50%;display:inline-block;background:rgba(212,175,55,.15)}
+.bfov label{display:block;font-weight:700;font-size:13.5px;margin:14px 0 6px}
+.bfov input,.bfov select,.bfov textarea{width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:1px solid rgba(128,128,128,.35);background:rgba(128,128,128,.08);color:inherit;font:inherit}
+.bfov .info{background:rgba(59,130,246,.14);border-radius:12px;padding:12px;font-size:13.5px;margin-bottom:6px}
+.bfov .warn{background:rgba(212,175,55,.16);border-radius:12px;padding:12px;font-size:13px;margin-top:14px}
+.bfov .sum{border:1px solid rgba(128,128,128,.28);border-radius:14px;padding:14px;margin-top:14px}.bfov .sum div{display:flex;justify-content:space-between;padding:5px 0;gap:10px}.bfov .sum .tot{border-top:1px dashed rgba(128,128,128,.4);margin-top:6px;padding-top:10px;font-weight:800;font-size:16px;color:#d4af37}
+.bfov .go{width:100%;margin-top:18px;padding:15px;border:0;border-radius:12px;background:#d4af37;color:#111;font-weight:800;font-size:15px;cursor:pointer}.bfov .go.alt{background:transparent;border:1px solid rgba(128,128,128,.4);color:inherit}
+.bfov ol{padding-left:20px;line-height:1.7;font-size:14px}.bfov .tabs{display:flex;gap:6px;margin:0 0 12px}.bfov .tabs button{flex:1;padding:9px;border-radius:10px;border:1px solid rgba(128,128,128,.35);background:none;color:inherit;font-weight:700;cursor:pointer}.bfov .tabs .on{background:#d4af37;color:#111;border-color:#d4af37}
+.bfov .ord{border:1px solid rgba(128,128,128,.28);border-radius:12px;padding:12px;margin-bottom:10px;font-size:13.5px}.bfov .st{font-weight:800;text-transform:uppercase;font-size:11.5px}
+.bfov .trust{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;font-size:11.5px;opacity:.85}.bfov .trust span{border:1px solid rgba(128,128,128,.35);border-radius:20px;padding:4px 10px}
+.bfa table{width:100%;font-size:12.5px}.bfa input,.bfa textarea{width:100%;box-sizing:border-box;padding:6px;margin:2px 0}.bfa .bx{border:1px solid rgba(128,128,128,.3);border-radius:10px;padding:10px;margin:8px 0}
+</style>
+<div class="bfov" id="bfov" role="dialog" aria-modal="true" aria-label="Broker funding"><div class="bt"><button type="button" id="bfBack" aria-label="Back">←</button><b id="bfT">Broker Funding</b><button type="button" id="bfX" aria-label="Close">✕</button></div><div class="bar" id="bfBar"></div><div class="bb" id="bfB"></div></div>
+<script>
+(function(){
+var DEF={rate:5000,wa:'',brokers:[
+{id:'deriv',name:'Deriv',idl:'Deriv CR Account ID',crypto:0,on:1,dRate:5000,wRate:4700,dPct:3,dFlat:0,wPct:3,wFlat:0,min:10,max:10000,
+ wi:'Log in to Deriv.com\nOpen Menu, then Cashier\nChoose Payment Agents (NOT "Withdraw")\nClick Withdraw under Payment Agents and verify the email sent to your inbox\nSelect Malawi Deriv Payment Agent\nEnter the amount and click Withdraw\nTake a screenshot of the confirmation (amount and reference must be visible)'},
+{id:'exness',name:'Exness',idl:'Exness Account Number / ID',crypto:0,on:1,dRate:5000,wRate:4700,dPct:3,dFlat:0,wPct:3,wFlat:0,min:10,max:10000,
+ wi:'Log in to your Exness Personal Area\nOpen Withdrawal, choose the TAMINADO payment option or crypto USDT as agreed\nEnter the amount and confirm with the code sent to you\nTake a screenshot of the confirmation showing amount and reference'},
+{id:'weltrade',name:'Weltrade',idl:'Weltrade MT5 Login / WeltradeID',crypto:0,on:1,dRate:5000,wRate:4700,dPct:3,dFlat:0,wPct:3,wFlat:0,min:10,max:10000,
+ wi:'Log in to your Weltrade Personal Cabinet\nOpen Withdrawal and select the USDT or agreed method\nEnter the amount and confirm\nTake a screenshot of the confirmation showing amount and reference'},
+{id:'crypto',name:'Crypto wallet (USDT / BTC / ETH)',idl:'Wallet address',crypto:1,on:1,dRate:5000,wRate:4700,dPct:2,dFlat:1,wPct:2,wFlat:1,min:10,max:10000,
+ wi:'Send the exact amount of crypto to the TAMINADO wallet shown after you continue\nUse the correct network (a wrong network means lost funds)\nKeep the transaction hash (TXID) to paste on the next step'}],
+methods:[{n:'Airtel Money',d:'Number: 099x xxx xxx (Name: TAMINADO)',on:1},{n:'TNM Mpamba',d:'Number: 088x xxx xxx (Name: TAMINADO)',on:1},{n:'Bank transfer',d:'Bank / Account: set this in Admin > Broker Funding',on:1}],
+wallets:[{n:'USDT TRC20',a:'Set wallet address in Admin'},{n:'USDT BEP20',a:'Set wallet address in Admin'}],
+tools:[{n:'Position size calculator',p:0,d:'Always free'},{n:'Trading journal',p:0,d:'Free with an account'},{n:'Mentorship signals',p:15000,d:'Monthly, MWK'}]};
+var CFG=JSON.parse(JSON.stringify(DEF)),S={},esc=function(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})},$=function(i){return document.getElementById(i)},N=function(n){return Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})};
+function load(){try{if(typeof sb==='undefined'||!sb)return Promise.resolve();return sb.from('site_content').select('value').eq('key','bfx.config').maybeSingle().then(function(r){if(r.data&&r.data.value){var c=JSON.parse(r.data.value);CFG=Object.assign({},DEF,c)}}).catch(function(){})}catch(e){return Promise.resolve()}}
+function br(){return CFG.brokers.filter(function(b){return +b.on})}
+function calc(){var b=CFG.brokers.filter(function(x){return x.id===S.b})[0],u=+S.usd||0;if(!b)return{};
+ if(S.k==='dep'){var f=u*b.dPct/100+ +b.dFlat;return{b:b,u:u,f:f,mwk:Math.round((u+f)*b.dRate),rate:b.dRate,lbl:'You pay (MWK)'}}
+ var f2=u*b.wPct/100+ +b.wFlat;return{b:b,u:u,f:f2,mwk:Math.round(Math.max(u-f2,0)*b.wRate),rate:b.wRate,lbl:S.k==='send'?'Recipient gets (USD)':'You receive (MWK)'}}
+function bar(n,t){$('bfBar').innerHTML=[1,2,3,4].slice(0,t).map(function(i){return'<i class="'+(i<=n?'on':'')+'"></i>'}).join('')}
+function trust(){return'<div class="trust"><span>🔒 Encrypted</span><span>✔ Manual verification</span><span>📋 Order reference & receipt</span><span>🛟 Human support</span></div>'}
+function home(){S={step:0};$('bfT').textContent='Broker Funding';bar(0,0);
+ $('bfB').innerHTML='<div class="tabs"><button class="on" data-v="h">Services</button><button data-v="o">My orders</button><button data-v="p">Pricing</button></div><div id="bfV"></div>';
+ view('h')}
+function view(v){var V=$('bfV');document.querySelectorAll('#bfB .tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)});
+ if(v==='h'){setTimeout(function(){var d=document.createElement('div');V.insertBefore(d,V.firstChild);if(window.bfxRender)bfxRender(d)},0);V.innerHTML=[['dep','⬇','Deposit','Add funds to your broker account (Deriv, Exness, Weltrade or crypto wallet)'],['wd','⬆','Withdraw','Withdraw from your broker and receive Kwacha'],['send','➤','Send account to account','Move funds to another broker account or wallet']].map(function(c){return'<div class="bfc" data-k="'+c[0]+'"><span class="ic">'+c[1]+'</span><b>'+c[2]+'</b><small>'+c[3]+'</small></div>'}).join('')+trust()}
+ if(v==='p'){V.innerHTML='<div class="info">Live rates and fees set by TAMINADO.</div>'+br().map(function(b){return'<div class="ord"><b>'+esc(b.name)+'</b><br>Deposit: 1 USD = MWK '+N(b.dRate)+' · fee '+b.dPct+'%'+(+b.dFlat?' + $'+b.dFlat:'')+'<br>Withdraw: 1 USD = MWK '+N(b.wRate)+' · fee '+b.wPct+'%'+(+b.wFlat?' + $'+b.wFlat:'')+'<br>Limits: $'+b.min+' – $'+N(b.max)+'</div>'}).join('')+'<h3 style="margin:18px 0 8px">Tools & services</h3>'+CFG.tools.map(function(t){return'<div class="ord"><b>'+esc(t.n)+'</b> — <span class="st" style="color:'+(+t.p?'#d4af37':'#2fb36b')+'">'+(+t.p?'MWK '+N(t.p):'FREE')+'</span><br><small>'+esc(t.d)+'</small></div>'}).join('')}
+ if(v==='o')mine()}
+async function mine(){var V=$('bfV');if(!window.cur){V.innerHTML='<p>Please log in to see your orders.</p>';return}V.textContent='Loading…';
+ try{var r=await sb.from('tfx_funding').select('*').eq('user_id',cur.id).order('created_at',{ascending:false}).limit(50);if(r.error)throw r.error;
+ V.innerHTML=(r.data||[]).map(function(o){return'<div class="ord"><b>'+esc(o.ref)+'</b> · <span class="st">'+esc(o.status)+'</span><br>'+esc(o.kind)+' · '+esc(o.broker)+' · $'+N(o.usd)+' · MWK '+N(o.mwk)+'<br><small>'+esc((o.created_at||'').slice(0,16).replace('T',' '))+'</small></div>'}).join('')||'No orders yet.'}catch(e){V.innerHTML='No orders yet (or the database is not set up).'}}
+function step1(k){if(!window.cur){close();if(window.openAuth)openAuth('in');return}
+ S={k:k,step:1,b:br()[0]&&br()[0].id,usd:'',acct:'',name:(cur.full_name||cur.name||'')};var T={dep:'Deposit Details',wd:'Withdrawal Details',send:'Send Funds'}[k];$('bfT').textContent=T;
+ if(k==='wd')return instr();form()}
+function instr(){var b=CFG.brokers.filter(function(x){return x.id===S.b})[0]||br()[0];S.step=0;bar(1,4);
+ $('bfB').innerHTML='<label>Broker</label><select id="bfsb">'+br().map(function(x){return'<option value="'+x.id+'"'+(x.id===S.b?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select><div class="info" style="margin-top:12px">Complete these steps on your broker before continuing.</div><ol>'+String(b.wi||'').split('\n').filter(Boolean).map(function(l){return'<li>'+esc(l)+'</li>'}).join('')+'</ol><div class="warn"><b>Important:</b> the screenshot/confirmation must clearly show the amount and reference number. Keep the confirmation page open until you finish the next steps.</div><button class="go" id="bfOk">I have completed these steps</button>';
+ $('bfsb').onchange=function(){S.b=this.value;instr()};$('bfOk').onclick=form}
+function form(){var b=CFG.brokers.filter(function(x){return x.id===S.b})[0];if(!b){$('bfB').innerHTML='No broker is available right now.';return}S.step=1;bar(S.k==='wd'?2:1,S.k==='wd'?4:3);
+ var dep=S.k==='dep';
+ $('bfB').innerHTML='<div class="info">Current rate: 1 USD = MWK '+N(dep?b.dRate:b.wRate)+'</div><label>Broker</label><select id="bf1">'+br().map(function(x){return'<option value="'+x.id+'"'+(x.id===S.b?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select>'
+ +'<label id="bfL">'+esc(S.k==='send'?'Sender: '+b.idl:b.idl)+' *</label><input id="bf2" value="'+esc(S.acct)+'" placeholder="'+esc(b.idl)+'" autocomplete="off">'
+ +'<label>Full name *</label><input id="bf3" value="'+esc(S.name)+'"><div class="hint">Must match your broker account name</div>'
+ +(S.k==='send'?'<label>Recipient account / address *</label><input id="bfr" value="'+esc(S.to||'')+'" autocomplete="off">':'')
+ +(b.crypto?'<label>Network</label><select id="bfn">'+CFG.wallets.map(function(w){return'<option>'+esc(w.n)+'</option>'}).join('')+'</select>':'')
+ +'<label>Amount (USD) *</label><input id="bf4" type="number" inputmode="decimal" placeholder="0.00" value="'+esc(S.usd)+'"><div class="hint">Min: $'+b.min+' · Max: $'+N(b.max)+'</div><div class="sum" id="bfS"></div><button class="go" id="bfC">Continue</button>';
+ var upd=function(){S.b=$('bf1').value;S.usd=$('bf4').value;var c=calc();$('bfS').innerHTML='<div><span>Amount</span><b>$'+N(c.u)+'</b></div><div><span>Service fee</span><b>$'+N(c.f)+'</b></div><div class="tot"><span>'+c.lbl+'</span><b>'+(S.k==='send'?'$'+N(Math.max(c.u-c.f,0)):'MWK '+N(c.mwk))+'</b></div>'};
+ $('bf1').onchange=function(){S.acct=$('bf2').value;S.name=$('bf3').value;S.b=this.value;form()};$('bf4').oninput=upd;upd();
+ $('bfC').onclick=function(){var c=calc();S.acct=$('bf2').value.trim();S.name=$('bf3').value.trim();S.to=$('bfr')?$('bfr').value.trim():'';S.net=$('bfn')?$('bfn').value:'';upd();
+  if(!S.acct||!S.name||(S.k==='send'&&!S.to))return alert('Please fill in all required fields.');if(!(c.u>=+c.b.min&&c.u<=+c.b.max))return alert('Amount must be between $'+c.b.min+' and $'+c.b.max+'.');pay()}}
+function pay(){var c=calc(),dep=S.k==='dep',w=CFG.wallets.filter(function(x){return x.n===S.net})[0];S.step=2;bar(S.k==='wd'?3:2,S.k==='wd'?4:3);
+ var m=CFG.methods.filter(function(x){return +x.on});var h='';
+ if(dep){h+='<div class="info">Send exactly <b>MWK '+N(c.mwk)+'</b> using one method below, then enter the transaction ID.</div>'+m.map(function(x){return'<div class="ord"><b>'+esc(x.n)+'</b><br>'+esc(x.d)+'</div>'}).join('')+'<label>Your payment method</label><select id="bfm">'+m.map(function(x){return'<option>'+esc(x.n)+'</option>'}).join('')+'</select><label>Transaction ID / sender number *</label><input id="bft" autocomplete="off">'}
+ else if(S.k==='wd'){h+='<div class="info">You will receive <b>MWK '+N(c.mwk)+'</b> after we confirm your broker withdrawal.</div><label>Receive via</label><select id="bfm">'+m.map(function(x){return'<option>'+esc(x.n)+'</option>'}).join('')+'</select><label>Your phone / bank account number *</label><input id="bft" autocomplete="off"><label>Broker withdrawal reference *</label><input id="bfq" autocomplete="off">'}
+ else{h+='<div class="info">Recipient receives <b>$'+N(Math.max(c.u-c.f,0))+'</b>. Pay the fee and amount to us using the details below.</div>'+m.map(function(x){return'<div class="ord"><b>'+esc(x.n)+'</b><br>'+esc(x.d)+'</div>'}).join('')+'<label>Transaction ID *</label><input id="bft" autocomplete="off">'}
+ if(dep&&c.b.crypto&&w)h+='<div class="ord"><b>'+esc(w.n)+' wallet</b><br>'+esc(w.a)+'</div>';
+ $('bfB').innerHTML=h+'<label>Payment / withdrawal screenshot (recommended)</label><input id="bfp" type="file" accept="image/*"><div class="warn">Orders are checked by a person and usually completed within 5–30 minutes. Never share your broker password.</div><button class="go" id="bfG">Submit order</button><button class="go alt" id="bfBk">Back</button>';
+ $('bfBk').onclick=form;$('bfG').onclick=submit}
+function shrink(f){return new Promise(function(res){if(!f)return res(null);var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.6))};im.onerror=function(){res(null)};im.src=r.result};r.onerror=function(){res(null)};r.readAsDataURL(f)})}
+async function submit(){var c=calc(),t=$('bft').value.trim();if(!t)return alert('Please fill in the required field.');var ref='TFX-'+Date.now().toString(36).toUpperCase().slice(-6)+Math.random().toString(36).slice(2,4).toUpperCase();
+ var row={user_id:cur.id,ref:ref,kind:S.k,broker:c.b.name,acct:S.acct,full_name:S.name,to_acct:S.to||null,network:S.net||null,usd:c.u,fee_usd:c.f,mwk:c.mwk,method:($('bfm')||{}).value||null,txn:t,broker_ref:($('bfq')||{}).value||null,status:'pending'};
+ $('bfG').disabled=true;row.proof=await shrink($('bfp')&&$('bfp').files[0]);var ok=true;try{var r=await sb.from('tfx_funding').insert(row);if(r.error)ok=false}catch(e){ok=false}
+ S.step=3;bar(S.k==='wd'?4:3,S.k==='wd'?4:3);
+ var msg='TAMINADO order '+ref+': '+S.k+' '+c.b.name+' $'+c.u+' (MWK '+c.mwk+') acct '+S.acct;
+ $('bfB').innerHTML='<div style="text-align:center;padding:20px 0"><div style="font-size:48px">'+(ok?'✅':'⚠️')+'</div><h3>'+(ok?'Order submitted':'Saved offline — please confirm on WhatsApp')+'</h3><p>Reference: <b>'+esc(ref)+'</b></p><p class="hint">'+(ok?'Track it under My orders. We will notify you when it is completed.':'The database is not set up yet. Send this order to support so it is processed.')+'</p></div>'+(CFG.wa?'<a class="go" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box" target="_blank" rel="noopener" href="https://wa.me/'+esc(CFG.wa)+'?text='+encodeURIComponent(msg)+'">Send proof on WhatsApp</a>':'')+'<button class="go alt" id="bfH">Done</button>';$('bfH').onclick=home}
+function open(){$('bfov').classList.add('show');document.body.style.overflow='hidden';load().then(home)}
+function close(){$('bfov').classList.remove('show');document.body.style.overflow=''}
+$('bfX').onclick=close;$('bfBack').onclick=function(){S.step===2?form():(S.step===1&&S.k==='wd'?instr():(S.step?home():close()))};
+$('bfB').addEventListener('click',function(e){var c=e.target.closest('.bfc'),t=e.target.closest('.tabs button');if(c)step1(c.dataset.k);if(t)view(t.dataset.v)});
+window.openBFX=open;
+/* ---------- Admin ---------- */
+function inp(v,a,cls){return'<input data-f="'+a+'" value="'+esc(v)+'">'}
+async function admin(){var box=document.getElementById('abody');await load();
+ var h='<div class="bfa"><p>Set <b>rates, fees and limits</b> for every broker. Fee % + flat USD fee are added to each order. Price 0 = shown as FREE.</p><h3>Brokers</h3><div id="bfAB">'+CFG.brokers.map(function(b,i){return'<div class="bx" data-i="'+i+'"><b>'+esc(b.name)+'</b> <label><input type="checkbox" data-k="on"'+(+b.on?' checked':'')+' style="width:auto"> Active</label> <button data-del="'+i+'">Remove</button><table><tr><td>Name</td><td><input data-k="name" value="'+esc(b.name)+'"></td><td>ID label</td><td><input data-k="idl" value="'+esc(b.idl)+'"></td></tr><tr><td>Deposit rate</td><td><input data-k="dRate" type="number" value="'+b.dRate+'"></td><td>Withdraw rate</td><td><input data-k="wRate" type="number" value="'+b.wRate+'"></td></tr><tr><td>Dep fee %</td><td><input data-k="dPct" type="number" step="any" value="'+b.dPct+'"></td><td>Dep flat $</td><td><input data-k="dFlat" type="number" step="any" value="'+b.dFlat+'"></td></tr><tr><td>Wd fee %</td><td><input data-k="wPct" type="number" step="any" value="'+b.wPct+'"></td><td>Wd flat $</td><td><input data-k="wFlat" type="number" step="any" value="'+b.wFlat+'"></td></tr><tr><td>Min $</td><td><input data-k="min" type="number" value="'+b.min+'"></td><td>Max $</td><td><input data-k="max" type="number" value="'+b.max+'"></td></tr></table>Withdraw instructions (one step per line)<textarea data-k="wi" rows="4">'+esc(b.wi)+'</textarea></div>'}).join('')+'</div><button id="bfAdd">+ Add broker</button><div class="bx">Market rate tool: margin % <input id="bfMg" type="number" value="3" style="width:70px"> <button id="bfLive">Fill rates from live USD/MWK</button> <span id="bfLm"></span></div><h3>Payment methods (shown to customers)</h3>'+CFG.methods.map(function(m,i){return'<div class="bx" data-m="'+i+'"><input data-k="n" value="'+esc(m.n)+'"><input data-k="d" value="'+esc(m.d)+'"></div>'}).join('')+'<h3>Crypto wallets</h3>'+CFG.wallets.map(function(m,i){return'<div class="bx" data-w="'+i+'"><input data-k="n" value="'+esc(m.n)+'"><input data-k="a" value="'+esc(m.a)+'"></div>'}).join('')+'<h3>Tools & services pricing (0 = FREE)</h3><div id="bfAT">'+CFG.tools.map(function(t,i){return'<div class="bx" data-t="'+i+'"><input data-k="n" value="'+esc(t.n)+'"><input data-k="p" type="number" value="'+t.p+'" placeholder="MWK price"><input data-k="d" value="'+esc(t.d)+'"></div>'}).join('')+'</div><button id="bfAT2">+ Add tool</button><h3>Support WhatsApp (digits only, e.g. 265999000000)</h3><input id="bfWA" value="'+esc(CFG.wa)+'"><p><button class="btn p" id="bfSave">Save everything</button> <span id="bfMsg"></span></p><h3>Orders</h3><div id="bfO">Loading…</div></div>';
+ box.innerHTML=h;
+ var rd=function(sel,attr,arr){box.querySelectorAll(sel).forEach(function(el){var o=arr[+el.getAttribute(attr)];el.querySelectorAll('[data-k]').forEach(function(f){var k=f.dataset.k;o[k]=f.type==='checkbox'?(f.checked?1:0):(f.type==='number'?+f.value:f.value)})})};
+ $('bfAdd').onclick=function(){rd('[data-i]','data-i',CFG.brokers);CFG.brokers.push({id:'b'+Date.now(),name:'New broker',idl:'Account ID',crypto:0,on:1,dRate:5000,wRate:4700,dPct:3,dFlat:0,wPct:3,wFlat:0,min:10,max:10000,wi:''});admin()};
+ $('bfAT2').onclick=function(){rd('[data-t]','data-t',CFG.tools);CFG.tools.push({n:'New tool',p:0,d:''});admin()};
+ box.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){rd('[data-i]','data-i',CFG.brokers);CFG.brokers.splice(+b.dataset.del,1);admin()}});
+ $('bfLive').onclick=async function(){try{var bn=window.bfxBinGet?await window.bfxBinGet(true):null,m=bn&&bn.buy?bn.buy:(await (await fetch('https://open.er-api.com/v6/latest/USD')).json()).rates.MWK,g=+$('bfMg').value||0;box.querySelectorAll('[data-i]').forEach(function(el){el.querySelector('[data-k=dRate]').value=Math.round(m*(1+g/100));el.querySelector('[data-k=wRate]').value=Math.round(m*(1-g/100))});$('bfLm').textContent=(bn&&bn.buy?'Binance P2P':'Market')+': 1 USD = MWK '+Math.round(m)+'. Review, then Save.'}catch(e){$('bfLm').textContent='Could not fetch rate.'}};
+ $('bfSave').onclick=async function(){rd('[data-i]','data-i',CFG.brokers);rd('[data-m]','data-m',CFG.methods);rd('[data-w]','data-w',CFG.wallets);rd('[data-t]','data-t',CFG.tools);CFG.wa=$('bfWA').value.replace(/\D/g,'');
+  var q=await sb.from('site_content').upsert({key:'bfx.config',value:JSON.stringify(CFG),updated_at:new Date().toISOString()},{onConflict:'key'});$('bfMsg').textContent=q.error?'Could not save: '+q.error.message:'Saved ✔'};
+ var o=await sb.from('tfx_funding').select('*').order('created_at',{ascending:false}).limit(100),O=$('bfO');
+ if(o.error){O.textContent='Run funding-setup.sql in Supabase to enable orders.';return}
+ O.innerHTML=(o.data||[]).map(function(x){return'<div class="bx"><b>'+esc(x.ref)+'</b> · '+esc(x.status)+'<br>'+esc(x.kind)+' '+esc(x.broker)+' · '+esc(x.full_name)+' · '+esc(x.acct)+(x.to_acct?' → '+esc(x.to_acct):'')+'<br>$'+N(x.usd)+' (fee $'+N(x.fee_usd)+') · MWK '+N(x.mwk)+' · '+esc(x.method||'')+'<br>Txn: '+esc(x.txn)+(x.broker_ref?' · Broker ref: '+esc(x.broker_ref):'')+(x.proof?'<br><img src="'+x.proof+'" style="max-width:140px;border-radius:8px;margin-top:6px">':'')+'<br>'+['processing','completed','rejected'].map(function(s){return'<button data-o="'+x.id+'" data-u="'+esc(x.user_id)+'" data-r="'+esc(x.ref)+'" data-s="'+s+'">'+s+'</button>'}).join(' ')+'</div>'}).join('')||'No orders yet.';
+ O.querySelectorAll('[data-o]').forEach(function(b){b.onclick=async function(){var u=await sb.from('tfx_funding').update({status:b.dataset.s}).eq('id',b.dataset.o);if(u.error)alert(u.error.message);else{if(window.tfxNotify&&b.dataset.u)try{window.tfxNotify(b.dataset.u,'Order '+b.dataset.r+' '+b.dataset.s,'Your TAMINADO funding order is now '+b.dataset.s+'.')}catch(e){}admin()}}})}
+try{window.AT=window.AT||AT;AT.bfx='Broker Funding';var _t=window.admTab;window.admTab=function(t){if(t==='bfx'){document.querySelectorAll('#atabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t==='bfx')});return admin()}return _t.apply(this,arguments)}}catch(e){}
+})();
+</script>
+
+<style>.bfxr{border:1px solid rgba(128,128,128,.3);border-radius:16px;padding:14px;margin:14px 0;background:rgba(128,128,128,.07);max-width:560px}.bfxr h4{margin:0 0 8px;display:flex;justify-content:space-between;font-size:14px}.bfxr table{width:100%;font-size:13.5px;border-collapse:collapse}.bfxr td,.bfxr th{padding:6px 4px;text-align:right}.bfxr td:first-child,.bfxr th:first-child{text-align:left}.bfxr small{opacity:.65}</style>
+<script>
+(function(){var C=null;function N(n){return n?Number(n).toLocaleString('en-US'):'—'}
+window.bfxBinGet=async function(force){try{if(!force&&C&&Date.now()-C.t<12e4)return C;var d=null;try{var r=await sb.from('site_content').select('value').eq('key','bfx.binance').maybeSingle();if(r.data&&r.data.value)d=JSON.parse(r.data.value)}catch(e){}
+ if(force||!d||Date.now()-d.t>3e5){try{var f=await sb.functions.invoke('binance-rates');if(f.data&&f.data.t)d=f.data}catch(e){}}
+ if(d)C=d;return d}catch(e){return null}};
+window.bfxRender=async function(el){if(!el)return;el.className='bfxr';el.innerHTML='<small>Loading Binance P2P rates…</small>';var d=await window.bfxBinGet();
+ if(!d){el.innerHTML='<small>Live Binance rates are not available right now.</small>';return}
+ var age=Math.max(0,Math.round((Date.now()-d.t)/60000));
+ el.innerHTML='<h4><b>USDT / MWK · Binance P2P</b><small>updated '+(age<1?'just now':age+' min ago')+'</small></h4><table><tr><th>Method</th><th>You buy USDT</th><th>You sell USDT</th></tr><tr><td>Best price</td><td><b>'+N(d.buy)+'</b></td><td><b>'+N(d.sell)+'</b></td></tr><tr><td>Bank</td><td>'+N(d.buy_bank)+'</td><td>'+N(d.sell_bank)+'</td></tr><tr><td>Airtel Money</td><td>'+N(d.buy_airtel)+'</td><td>'+N(d.sell_airtel)+'</td></tr><tr><td>Top-5 average</td><td>'+N(d.avg5_buy)+'</td><td>'+N(d.avg5_sell)+'</td></tr></table><small>MWK per 1 USDT. Source: Binance P2P only. Rates move constantly; your order shows the final rate before you pay.</small>'};
+document.addEventListener('DOMContentLoaded',function(){var h=document.getElementById('bfxRates');if(h)window.bfxRender(h)});
+})();
+</script>
+
 </body></html>`;
   w.document.open();w.document.write(html);w.document.close();
 }
