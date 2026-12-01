@@ -3717,7 +3717,7 @@ async function openMyPay(){
   return '<tr><td>'+esc2((p.created_at||'').slice(0,10))+'</td><td>'+esc2(nm)+'</td><td>'+esc2((p.currency||'')+' '+(p.amount==null?'':Number(p.amount).toLocaleString()))+'</td><td>'+esc2(p.reference)+'</td><td><span class="badge">'+esc2(lab[p.status]||p.status)+'</span></td></tr>'}).join('')+'</table>'}
 
 /* ---------- admin ---------- */
-var AT={dash:'Dashboard',payments:'Payments',p2p:'P2P Orders',content:'Site content',loans:'Loan applications',loanset:'Loan rates',links:'Social links',check:'Setup check',members:'Members',lessons:'Lessons',books:'Books',courses:'Courses',testimonials:'Testimonials',messages:'Messages',waitlist:'Waitlist',posts:'Blog posts',live:'Live sessions',referrals:'Referrals',push:'Notify',activity:'Activity log',support:'Support',leaderboard:'Leaderboard'};
+var AT={dash:'Dashboard',payments:'Payments',p2p:'P2P Orders',content:'Site content',loans:'Loan applications',loanset:'Loan rates',links:'Social links',check:'Setup check',members:'Members',lessons:'Lessons',books:'Books',courses:'Courses',testimonials:'Testimonials',messages:'Messages',waitlist:'Waitlist',posts:'Blog posts',live:'Live sessions',referrals:'Referrals',push:'Notify',activity:'Activity log',support:'Support',leaderboard:'Leaderboard',qa:'Q&A',bookings:'Bookings'};
 var CR={
  lessons:{tb:'lessons',f:['position','tag','title','summary','min_plan','body','quiz']},
  books:{tb:'books',f:['position','title','description','price_text','buy_url','min_plan','file_path','cover_path','published']},
@@ -6303,21 +6303,21 @@ try{if(ready())start()}catch(e){}
 /* Admin: red numbers for things waiting (payments, P2P orders, new messages, loan applications) + activity log writer. */
 (function(){
 'use strict';
-var K='tfx_adm_msg_seen',last={payments:0,p2p:0,messages:0,loans:0,support:0},tm=null;
+var K='tfx_adm_msg_seen',last={payments:0,p2p:0,messages:0,loans:0,support:0,qa:0,bookings:0},tm=null;
 function $(i){return document.getElementById(i)}
 function isAdm(){return !!(window.sb&&window.cur&&cur.role==='admin')}
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 async function c(tb,fn){try{var q=sb.from(tb).select('*',{count:'exact',head:true});if(fn)q=fn(q);var r=await q;return r.error?0:(r.count||0)}catch(e){return 0}}
 function put(el,n){if(!el)return;var b=el.querySelector('.tfx-nb');if(!b){b=document.createElement('span');b.className='tfx-nb';b.setAttribute('aria-hidden','true');el.appendChild(b)}b.textContent=n>99?'99+':String(n);b.classList.toggle('on',n>0)}
 function paint(){
-  var tot=last.payments+last.p2p+last.messages+last.loans+last.support;put($('adm'),isAdm()?tot:0);
-  var tabs=$('atabs');if(tabs)['payments','p2p','messages','loans','support'].forEach(function(k){put(tabs.querySelector('button[data-t="'+k+'"]'),last[k])})
+  var tot=last.payments+last.p2p+last.messages+last.loans+last.support+last.qa+last.bookings;put($('adm'),isAdm()?tot:0);
+  var tabs=$('atabs');if(tabs)['payments','p2p','messages','loans','support','qa','bookings'].forEach(function(k){put(tabs.querySelector('button[data-t="'+k+'"]'),last[k])})
 }
 async function refresh(){
   if(!isAdm())return;
   var s=ls(K);if(!s){s=new Date().toISOString();ls(K,s)}
-  var v=await Promise.all([c('payments',function(q){return q.eq('status','pending')}),c('tfx_p2p_orders',function(q){return q.eq('status','paid')}),c('contact_messages',function(q){return q.gt('created_at',s)}),c('loan_applications',function(q){return q.eq('status','pending')}),c('tfx_support',function(q){return q.eq('sender','user').eq('read_by_admin',false)})]);
-  last={payments:v[0],p2p:v[1],messages:v[2],loans:v[3],support:v[4]};paint()
+  var v=await Promise.all([c('payments',function(q){return q.eq('status','pending')}),c('tfx_p2p_orders',function(q){return q.eq('status','paid')}),c('contact_messages',function(q){return q.gt('created_at',s)}),c('loan_applications',function(q){return q.eq('status','pending')}),c('tfx_support',function(q){return q.eq('sender','user').eq('read_by_admin',false)}),c('tfx_qa',function(q){return q.is('answer',null)}),c('tfx_bookings',function(q){return q.eq('status','requested')})]);
+  last={payments:v[0],p2p:v[1],messages:v[2],loans:v[3],support:v[4],qa:v[5],bookings:v[6]};paint()
 }
 window.tfxLog=function(action,detail){
   if(!isAdm())return;try{sb.from('tfx_admin_log').insert({admin_email:cur.email||'',action:String(action).slice(0,120),detail:String(detail||'').slice(0,400)}).then(function(){},function(){})}catch(e){}
@@ -6329,7 +6329,7 @@ if(typeof ot==='function')window.admTab=admTab=function(t){
   if(t==='messages'){ls(K,new Date().toISOString());last.messages=0;paint()}
   var r=ot.apply(this,arguments);try{Promise.resolve(r).then(function(){paint();setTimeout(refresh,400)})}catch(e){}return r};
 var prev=window.renderAll;
-window.renderAll=renderAll=function(){prev.apply(this,arguments);try{if(isAdm()){if(!tm){tm=setInterval(function(){if(!document.hidden)refresh()},60000);refresh()}}else if(tm){clearInterval(tm);tm=null;last={payments:0,p2p:0,messages:0,loans:0};paint()}}catch(e){}};
+window.renderAll=renderAll=function(){prev.apply(this,arguments);try{if(isAdm()){if(!tm){tm=setInterval(function(){if(!document.hidden)refresh()},60000);refresh()}}else if(tm){clearInterval(tm);tm=null;last={payments:0,p2p:0,messages:0,loans:0,support:0,qa:0,bookings:0};paint()}}catch(e){}};
 try{if(isAdm()){tm=setInterval(function(){if(!document.hidden)refresh()},60000);refresh()}}catch(e){}
 })();
 </script>
@@ -6353,7 +6353,7 @@ try{if(isAdm()){tm=setInterval(function(){if(!document.hidden)refresh()},60000);
 </style>
 <div class="modal" id="acctm"><div class="box"><button class="x" onclick="closeM('acctm')" aria-label="Close">×</button>
 <h3>Support &amp; account</h3>
-<div class="tfx-tabs" id="acctTabs"><button type="button" class="btn g sm" data-t="support">Support chat</button><button type="button" class="btn g sm" data-t="cert">Certificates</button><button type="button" class="btn g sm" data-t="sec">Two-step login</button></div>
+<div class="tfx-tabs" id="acctTabs"><button type="button" class="btn g sm" data-t="support">Support chat</button><button type="button" class="btn g sm" data-t="cert">Certificates</button><button type="button" class="btn g sm" data-t="qa">Ask the mentor</button><button type="button" class="btn g sm" data-t="book">Book a session</button><button type="button" class="btn g sm" data-t="sec">Two-step login</button></div>
 <div id="acctBody"></div></div></div>
 <div class="tfx-gate" id="mfag" role="dialog" aria-modal="true" aria-label="Two-step verification"><div class="box2"><h3 style="margin-top:0">Two-step verification</h3><p class="note">Enter the 6-digit code from your authenticator app to continue.</p><input id="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"><p style="display:flex;gap:8px;margin:14px 0 0"><button type="button" class="btn p" id="mfaGo" style="flex:1">Verify</button><button type="button" class="btn g" id="mfaOut">Log out</button></p><p class="msg" id="mfaMsg"></p></div></div>
 <script id="tfx-more-js">
@@ -6373,7 +6373,7 @@ var tab='support',timer=null;
 /* ---------- account modal ---------- */
 window.tfxAcct=function(t){if(!ok())return;openM('acctm');show(t||tab)};
 function show(t){tab=t;document.querySelectorAll('#acctTabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});clearInterval(timer);timer=null;$('acctBody').textContent='Loading…';
-  if(t==='support')supportView();else if(t==='cert')certView();else secView()}
+  if(t==='support')supportView();else if(t==='cert')certView();else if(t==='qa')window.tfxQA($('acctBody'));else if(t==='book')window.tfxBook($('acctBody'));else secView()}
 document.querySelectorAll('#acctTabs button').forEach(function(b){b.onclick=function(){show(b.dataset.t)}});
 
 /* ---------- support chat (member) ---------- */
@@ -6591,6 +6591,117 @@ function draw(){
     try{await sb.auth.signOut({scope:'global'})}catch(e){}closeM('setm');try{await logout()}catch(e){}};
   $('stThemeB').onclick=function(){var t=$('tb');if(t)t.click();setTimeout(paint,150)};
 }
+})();
+</script>
+
+<style id="tfx-extra-css">
+.tfx-ins-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}
+.tfx-tile{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface2)}.tfx-tile b{display:block;font-size:22px}.tfx-tile span{font-size:12px;color:var(--muted)}
+.tfx-ins ul{margin:8px 0 12px;padding-left:18px;line-height:1.7;font-size:14px}
+.tfx-qa{border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin:0 0 8px;background:var(--surface2)}.tfx-qa b{display:block;margin-bottom:4px}.tfx-qa p{margin:0 0 4px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}.tfx-qa small{color:var(--muted);font-size:11px}
+#acctBody textarea,#acctBody input.tfx-in{width:100%;margin:0 0 8px}
+</style>
+<script id="tfx-extra-js">
+/* TAMINADO FX — journal insights + weekly report, Ask the mentor (Q&A), mentor session requests. Needs inbox_notifications.sql. */
+(function(){
+'use strict';
+function $(i){return document.getElementById(i)}
+function E(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function ok(){return !!(window.sb&&window.cur&&cur.id)}
+function say(t,k){if(typeof toast==='function')toast(t,k)}
+function when(d){return new Date(d).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+function num(x){var n=Number(x);return isFinite(n)?n:0}
+function R(v){return (v>0?'+':'')+v.toFixed(2)+'R'}
+
+/* ---------- journal insights ---------- */
+var DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function dnum(d){var x=new Date(d);return Math.floor(Date.UTC(x.getFullYear(),x.getMonth(),x.getDate())/864e5)}
+function grp(rows,fn){var g={};rows.forEach(function(j){var k=fn(j);if(k==null||k==='')return;var o=g[k]=g[k]||{k:k,n:0,r:0,w:0};o.n++;o.r+=num(j.result_r);if(num(j.result_r)>0)o.w++});return Object.keys(g).map(function(k){return g[k]}).filter(function(o){return o.n>=2})}
+function ext(a){if(!a.length)return null;var s=a.slice().sort(function(x,y){return y.r-x.r});return{best:s[0],worst:s[s.length-1]}}
+function insights(){
+  var host=$('tfxIns'),p=$('jIn');if(!p)return;
+  var rows=(typeof JR!=='undefined'&&Array.isArray(JR)?JR:[]).filter(function(j){return j&&j.traded_at});
+  if(!host){host=document.createElement('div');host.id='tfxIns';host.className='tfx-ins';p.appendChild(host)}
+  if(!rows.length){host.innerHTML='';return}
+  var days={};rows.forEach(function(j){days[dnum(j.traded_at)]=1});var ks=Object.keys(days).map(Number).sort(function(a,b){return a-b});
+  var best=0,run=0,prev=null;ks.forEach(function(d){run=(prev!==null&&d===prev+1)?run+1:1;best=Math.max(best,run);prev=d});
+  var today=dnum(Date.now()),cur0=0,c=days[today]?today:(days[today-1]?today-1:null);while(c!==null&&days[c]){cur0++;c--}
+  var wk=rows.filter(function(j){return new Date(j.traded_at).getTime()>=Date.now()-7*864e5}),wn=wk.length,ww=wk.filter(function(j){return num(j.result_r)>0}).length,wr=wk.reduce(function(a,j){return a+num(j.result_r)},0);
+  var pairs=ext(grp(rows,function(j){return j.pair})),dow=ext(grp(rows,function(j){return DAYS[new Date(j.traded_at).getDay()]})),emo=ext(grp(rows,function(j){return j.emotion})),wpair=ext(grp(wk,function(j){return j.pair}));
+  var L=[];
+  if(pairs)L.push('Best pair: <b>'+E(pairs.best.k)+'</b> ('+R(pairs.best.r)+', '+pairs.best.n+' trades). Weakest: <b>'+E(pairs.worst.k)+'</b> ('+R(pairs.worst.r)+').');
+  if(dow)L.push('Best day: <b>'+E(dow.best.k)+'</b> ('+R(dow.best.r)+'). Weakest day: <b>'+E(dow.worst.k)+'</b> ('+R(dow.worst.r)+').');
+  if(emo&&emo.worst.r<0)L.push('Most costly state: trades logged as <b>'+E(emo.worst.k)+'</b> ('+R(emo.worst.r)+' over '+emo.worst.n+' trades).');
+  if(rows.length<10)L.push('<span class="note">Log at least 10 trades for more reliable patterns. These are your own past results, not predictions.</span>');
+  host.innerHTML='<div class="card" style="margin-top:16px"><h3 style="margin-top:0">Insights &amp; weekly report</h3><div class="tfx-ins-grid">'
+   +'<div class="tfx-tile"><b>'+cur0+' day'+(cur0===1?'':'s')+'</b><span>Journal streak (best '+best+')</span></div>'
+   +'<div class="tfx-tile"><b>'+wn+'</b><span>Trades, last 7 days</span></div>'
+   +'<div class="tfx-tile"><b>'+(wn?Math.round(ww/wn*100)+'%':'—')+'</b><span>Win rate, last 7 days</span></div>'
+   +'<div class="tfx-tile"><b>'+(wn?R(wr):'—')+'</b><span>Net result, last 7 days</span></div></div>'
+   +'<ul>'+L.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul><button type="button" class="btn g sm" id="tfxRep">Copy weekly report</button> <span class="msg" id="tfxRepM"></span></div>';
+  $('tfxRep').onclick=function(){var t='TAMINADO FX weekly report ('+new Date(Date.now()-6*864e5).toLocaleDateString()+' - '+new Date().toLocaleDateString()+')\nTrades: '+wn+'\nWin rate: '+(wn?Math.round(ww/wn*100)+'%':'n/a')+'\nNet result: '+(wn?R(wr):'n/a')+'\nBest pair this week: '+(wpair?wpair.best.k+' ('+R(wpair.best.r)+')':'n/a')+'\nJournal streak: '+cur0+' day(s)';
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){$('tfxRepM').textContent='Copied.'},function(){window.prompt('Copy your report:',t)})}
+}
+var rj=window.renderJournal;
+if(typeof rj==='function')window.renderJournal=renderJournal=function(){var r=rj.apply(this,arguments);try{insights()}catch(e){}return r};
+try{insights()}catch(e){}
+
+/* ---------- Ask the mentor ---------- */
+window.tfxQA=async function(b){
+  b.innerHTML='<p class="note">Ask a question about trading, risk or the Academy. Answered questions are shown to everyone so they help other traders. Please do not share personal or account details.</p><textarea id="qaT" rows="3" maxlength="500" placeholder="Your question…"></textarea><div class="tfx-row" style="display:flex;gap:8px;align-items:center"><button type="button" class="btn p sm" id="qaSend">Send question</button><span class="msg" id="qaM"></span></div><input class="tfx-in" id="qaS" placeholder="Search answered questions…" style="margin-top:12px"><div id="qaList">Loading…</div>';
+  var rows=[];
+  function draw(){var q=($('qaS').value||'').toLowerCase(),mine=rows.filter(function(x){return !x.answer&&x.user_id===cur.id}),pub=rows.filter(function(x){return x.answer&&(!q||(x.question+' '+x.answer).toLowerCase().indexOf(q)>-1)});
+    $('qaList').innerHTML=mine.map(function(x){return '<div class="tfx-qa"><b>Your question (waiting for an answer)</b><p>'+E(x.question)+'</p><small>'+E(when(x.created_at))+'</small></div>'}).join('')
+     +(pub.length?pub.map(function(x){return '<div class="tfx-qa"><b>'+E(x.question)+'</b><p>'+E(x.answer)+'</p><small>Asked by '+E(x.name||'a member')+' · answered '+E(when(x.answered_at||x.created_at))+'</small></div>'}).join(''):'<p class="note">No answered questions yet.</p>')}
+  async function load(){var r=await sb.from('tfx_qa').select('id,user_id,name,question,answer,answered_at,created_at').order('created_at',{ascending:false}).limit(80);
+    if(r.error){$('qaList').innerHTML='<p class="note">Q&A is not set up yet.</p>';return}rows=r.data||[];draw()}
+  $('qaS').oninput=draw;
+  $('qaSend').onclick=async function(){var t=$('qaT').value.trim(),m=$('qaM');if(t.length<8){m.textContent='Write a little more.';m.className='msg bad';return}
+    var r=await sb.from('tfx_qa').insert({user_id:cur.id,name:String(cur.name||'').split(' ')[0].slice(0,30),question:t});
+    if(r.error){m.textContent='Could not send. Try again.';m.className='msg bad';return}$('qaT').value='';m.textContent='Sent. You will get a bell notification when it is answered.';m.className='msg ok';load()};
+  load()
+};
+
+/* ---------- Book a session ---------- */
+window.tfxBook=async function(b){
+  b.innerHTML='<p class="note">Request a one-to-one session with the mentor. Tell us a topic and the days or times that suit you (include your time zone). We will confirm in your inbox. Payment, if any, is arranged when we confirm.</p><input class="tfx-in" id="bkT" maxlength="120" placeholder="Topic (e.g. risk management review)"><input class="tfx-in" id="bkP" maxlength="120" placeholder="Preferred day and time (e.g. Saturday 10:00 Malawi time)"><div style="display:flex;gap:8px;align-items:center"><button type="button" class="btn p sm" id="bkSend">Request session</button><span class="msg" id="bkM"></span></div><h4 style="margin:16px 0 8px">Your requests</h4><div id="bkList">Loading…</div>';
+  async function load(){var r=await sb.from('tfx_bookings').select('topic,preferred,status,admin_note,created_at').eq('user_id',cur.id).order('created_at',{ascending:false}).limit(20);
+    if(r.error){$('bkList').innerHTML='<p class="note">Bookings are not set up yet.</p>';return}
+    $('bkList').innerHTML=(r.data||[]).length?r.data.map(function(x){return '<div class="tfx-qa"><b>'+E(x.topic)+' · '+E(x.status)+'</b><p>Preferred: '+E(x.preferred)+(x.admin_note?'\nMessage from us: '+E(x.admin_note):'')+'</p><small>'+E(when(x.created_at))+'</small></div>'}).join(''):'<p class="note">No requests yet.</p>'}
+  $('bkSend').onclick=async function(){var t=$('bkT').value.trim(),w=$('bkP').value.trim(),m=$('bkM');if(t.length<3||w.length<3){m.textContent='Fill in both fields.';m.className='msg bad';return}
+    var r=await sb.from('tfx_bookings').insert({user_id:cur.id,topic:t,preferred:w,status:'requested'});
+    if(r.error){m.textContent='Could not send. Try again.';m.className='msg bad';return}$('bkT').value='';$('bkP').value='';m.textContent='Request sent.';m.className='msg ok';load()};
+  load()
+};
+
+/* ---------- admin: Q&A and Bookings ---------- */
+function mark(t){var tb=$('atabs');if(tb)tb.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x.dataset.t===t)});var bx=$('abody');if(bx)bx.textContent='Loading…';return bx}
+async function admQA(){
+  var box=mark('qa');if(!window.sb)return;
+  var r=await sb.from('tfx_qa').select('*').order('created_at',{ascending:false}).limit(100);
+  if(r.error){box.textContent='Q&A is not set up yet. Run inbox_notifications.sql in Supabase.';return}
+  var rows=(r.data||[]).sort(function(a,b){return (a.answer?1:0)-(b.answer?1:0)});if(!rows.length){box.textContent='No questions yet.';return}
+  box.innerHTML=rows.map(function(x){return '<div class="tfx-qa"><b>'+(x.answer?'✓ ':'● ')+E(x.question)+'</b><small>'+E(x.name||'member')+' · '+E(when(x.created_at))+'</small><textarea data-a="'+E(x.id)+'" rows="3" maxlength="1500" placeholder="Your answer…" style="width:100%;margin:8px 0">'+E(x.answer||'')+'</textarea><button type="button" class="btn p sm" data-s="'+E(x.id)+'">'+(x.answer?'Update answer':'Publish answer')+'</button> <button type="button" class="btn g sm" data-x="'+E(x.id)+'">Delete</button></div>'}).join('');
+  box.querySelectorAll('button[data-s]').forEach(function(b){b.onclick=async function(){var id=b.dataset.s,t=box.querySelector('textarea[data-a="'+id+'"]').value.trim(),q=rows.filter(function(x){return String(x.id)===id})[0];if(!t)return;
+    var u=await sb.from('tfx_qa').update({answer:t,answered_at:new Date().toISOString()}).eq('id',id);if(u.error){alert('Could not save.');return}
+    if(!q.answer&&window.tfxNotify)window.tfxNotify(q.user_id,'Your question was answered',t.slice(0,200),'');if(window.tfxLog)window.tfxLog('Answered Q&A',q.question.slice(0,80));admQA()}});
+  box.querySelectorAll('button[data-x]').forEach(function(b){b.onclick=async function(){if(!confirm('Delete this question?'))return;await sb.from('tfx_qa').delete().eq('id',b.dataset.x);admQA()}})
+}
+async function admBook(){
+  var box=mark('bookings');if(!window.sb)return;
+  var r=await sb.from('tfx_bookings').select('*').order('created_at',{ascending:false}).limit(100);
+  if(r.error){box.textContent='Bookings are not set up yet. Run inbox_notifications.sql in Supabase.';return}
+  var rows=r.data||[];if(!rows.length){box.textContent='No session requests yet.';return}
+  var ids=rows.map(function(x){return x.user_id}).filter(function(v,i,a){return a.indexOf(v)===i}),pr=await sb.from('profiles').select('id,full_name').in('id',ids),nm={};(pr.data||[]).forEach(function(p){nm[p.id]=p.full_name});
+  box.innerHTML=rows.map(function(x){return '<div class="tfx-qa"><b>'+E(x.topic)+' · '+E(x.status)+'</b><p>'+E(nm[x.user_id]||('Member '+String(x.user_id).slice(0,8)))+' wants: '+E(x.preferred)+'</p><small>'+E(when(x.created_at))+'</small>'+(x.status==='requested'?'<input class="tfx-in" data-n="'+E(x.id)+'" maxlength="200" placeholder="Message to the member (time, meeting link…)" style="width:100%;margin:8px 0"><button type="button" class="btn p sm" data-c="'+E(x.id)+'">Confirm</button> <button type="button" class="btn g sm" data-d="'+E(x.id)+'">Decline</button>':(x.admin_note?'<p>'+E(x.admin_note)+'</p>':''))+'</div>'}).join('');
+  async function set(id,st){var x=rows.filter(function(k){return String(k.id)===id})[0],n=box.querySelector('input[data-n="'+id+'"]').value.trim();
+    var u=await sb.from('tfx_bookings').update({status:st,admin_note:n||null}).eq('id',id);if(u.error){alert('Could not save.');return}
+    if(window.tfxNotify)window.tfxNotify(x.user_id,'Session '+st,(n||(st==='confirmed'?'Your session request was confirmed.':'Sorry, we could not take this request.')).slice(0,200),'');if(window.tfxLog)window.tfxLog('Session '+st,x.topic);admBook()}
+  box.querySelectorAll('button[data-c]').forEach(function(b){b.onclick=function(){set(b.dataset.c,'confirmed')}});
+  box.querySelectorAll('button[data-d]').forEach(function(b){b.onclick=function(){set(b.dataset.d,'declined')}})
+}
+var ot=window.admTab;
+if(typeof ot==='function')window.admTab=admTab=function(t){if(t==='qa')return admQA();if(t==='bookings')return admBook();return ot.apply(this,arguments)};
 })();
 </script>
 
