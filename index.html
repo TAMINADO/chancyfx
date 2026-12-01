@@ -1960,6 +1960,27 @@ body.tfx-in-sec .annc{display:none!important}
 @keyframes acOfferIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 @media(max-width:560px){.ac-public-offers{padding:16px;border-radius:16px}.ac-offer-code{font-size:17px;letter-spacing:.12em}}
 @media(prefers-reduced-motion:reduce){.ac-public-offers{animation:none}}
+/* ---- "What's new" markers: hub badges, summary strip, in-page pills ---- */
+.tfx-new{display:inline-flex;align-self:flex-start;align-items:center;gap:7px;margin-top:6px;padding:2px 10px 2px 8px;border-radius:999px;font:800 10px/1.6 Inter,Arial,sans-serif;letter-spacing:.09em;text-transform:uppercase;background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--onGold)}
+.tfx-new[data-k=upd]{background:var(--surface2);color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.tfx-new i{position:relative;display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor}
+.tfx-new i:after{content:"";position:absolute;inset:0;border-radius:50%;background:currentColor;animation:promoPing 1.9s cubic-bezier(0,0,.2,1) infinite}
+.tfx-hub-links a.tfx-has-new{border-color:rgba(212,175,55,.65)}
+.tfx-new-cat{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:8px;border-radius:999px;font:800 11px/1 Inter,Arial,sans-serif;background:var(--gold);color:var(--onGold);vertical-align:middle}
+.tfx-pill{position:absolute;top:10px;right:10px;z-index:2;display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font:800 10px/1.5 Inter,Arial,sans-serif;letter-spacing:.1em;background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--onGold);box-shadow:0 4px 12px rgba(0,0,0,.18);pointer-events:none}
+.tfx-pill[data-k=upd]{background:var(--surface2);color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.tfx-wn{margin:18px 0 6px;padding:14px 16px;border:1px solid var(--gold);border-radius:16px;background:linear-gradient(145deg,rgba(212,175,55,.09),var(--surface))}
+.tfx-wn[hidden]{display:none}
+.tfx-wn-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tfx-wn-head b{font-size:14px}
+.tfx-wn-head .tfx-new{margin:0}
+.tfx-wn-clear{margin-left:auto;padding:4px;background:none;border:0;color:var(--muted);font:600 12px Inter,Arial,sans-serif;text-decoration:underline;cursor:pointer}
+.tfx-wn-clear:hover{color:var(--text)}
+.tfx-wn-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tfx-wn-chip{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:13px;font-weight:600;transition:border-color .2s,transform .2s}
+.tfx-wn-chip:hover,.tfx-wn-chip:focus-visible{border-color:var(--gold);transform:translateY(-1px)}
+.tfx-wn-chip em{font-style:normal;color:var(--gold);font-size:12px;font-weight:800}
+@media(prefers-reduced-motion:reduce){.tfx-new i:after{animation:none}.tfx-wn-chip{transition:none}}
 </style>
 
 <style id="tfx-header-scroll-away">
@@ -7113,5 +7134,96 @@ window.openLoan=openLoan=async function(){
   return ol.apply(this,arguments)};
 })();
 </script>
+<script id="tfx-whatsnew">
+/* "What's new" markers. Compares what each section shows now with what THIS visitor saw last time.
+   New or edited items get a badge on the home page hub (and a pill on the item itself once the section is opened).
+   Nothing is stored on a server, so there is no database change and nothing for a visitor to configure. */
+(function(){
+'use strict';
+var KEY='tfx_seen_v1';
+/* id = section id, sel = the item cards, full = also notice edits to an item's text (price, description...)
+   Per-visitor states (lesson progress, "Buy"/"Open" buttons) are ignored: buttons, links and inputs are left out of the comparison. */
+var T=[
+ {id:'courses',sel:'#courses .card',full:1},
+ {id:'academy',sel:'#academy .ac-school-level .card',full:0},
+ {id:'library',sel:'#lessons .card',full:0},
+ {id:'books',sel:'#bookList .card',full:1},
+ {id:'resources',sel:'#resources .card',full:1},
+ {id:'premiumtools',sel:'#premiumtools .grid>.card',full:1},
+ {id:'propfirm',sel:'#propfirm .grid>.card',full:1},
+ {id:'digital',sel:'#digital .grid>.card',full:1},
+ {id:'blog',sel:'#blogGrid .card',full:0}
+];
+var SCOPE=T.map(function(t){return '#'+t.id}).concat(['#bookList','#lessons','#blogGrid']).join(',');
+var store={},res={},ready=false,rt=0,st=0,obs=null,root=null;
+try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
+function norm(s){return String(s||'').replace(/\s+/g,' ').trim()}
+function hash(s){var h=5381,i=s.length;while(i)h=(h*33)^s.charCodeAt(--i);return (h>>>0).toString(36)}
+function titleOf(c){var t=c.querySelector('h3,h4,h2');t=t?norm(t.textContent):'';if(!t){var b=c.querySelector('b,strong');t=b?norm(b.textContent):norm(c.textContent).slice(0,48)}return t}
+function bodyOf(c){var k=c.cloneNode(true);[].forEach.call(k.querySelectorAll('a,button,.btn,input,select,textarea,script,style,svg,img,.tfx-pill,[aria-hidden="true"]'),function(n){n.remove()});return norm(k.textContent)}
+function snap(t){var map={},count={},list=[];
+ [].forEach.call(document.querySelectorAll(t.sel),function(c){var title=titleOf(c);if(!title)return;count[title]=(count[title]||0)+1;var key=title+(count[title]>1?'#'+count[title]:'');map[key]=t.full?hash(bodyOf(c)):'';list.push({key:key,title:title,el:c})});
+ return {map:map,list:list}}
+/* pure comparison: what is new, what was edited */
+function compare(seen,s,full){var add=[],upd=[];s.list.forEach(function(x){if(!Object.prototype.hasOwnProperty.call(seen,x.key))add.push(x);else if(full&&seen[x.key]!==s.map[x.key])upd.push(x)});return {add:add,upd:upd}}
+function words(d){var p=[];if(d.add.length)p.push(d.add.length+' new');if(d.upd.length)p.push(d.upd.length+' updated');return p.join(' · ')}
+function names(d){return d.add.concat(d.upd).slice(0,4).map(function(x){return x.title}).join(', ')}
+function currentSection(){if(!document.body.classList.contains('tfx-in-sec'))return '';var s=document.querySelector('main>section.tfx-on');return s?s.id:''}
+function quiet(fn){if(obs)obs.disconnect();try{fn()}finally{if(obs&&root)obs.observe(root,{childList:true,subtree:true,characterData:true})}}
+function pills(list,kind){list.forEach(function(x){var c=x.el;if(c.querySelector(':scope>.tfx-pill'))return;var p=document.createElement('span');p.className='tfx-pill';p.setAttribute('data-k',kind);p.textContent=kind==='new'?'NEW':'UPDATED';if(getComputedStyle(c).position==='static')c.style.position='relative';c.insertBefore(p,c.firstChild)})}
+function clearPills(){[].forEach.call(document.querySelectorAll('.tfx-pill'),function(p){p.remove()})}
+function evaluate(){
+ var cur=currentSection(),changed=false,decor=[];
+ T.forEach(function(t){
+  var s=snap(t);if(!s.list.length)return;
+  if(!Object.prototype.hasOwnProperty.call(store,t.id)){if(ready){store[t.id]=s.map;changed=true}return}
+  var d=compare(store[t.id],s,t.full),any=d.add.length||d.upd.length;
+  if(cur===t.id){ /* the person is looking at it right now: show what changed, then count it as seen */
+   if(any)decor.push(d);
+   store[t.id]=s.map;changed=true;res[t.id]=null;
+  }else res[t.id]=any?d:null;
+ });
+ if(changed)persist();
+ quiet(function(){if(!cur)clearPills();decor.forEach(function(d){pills(d.add,'new');pills(d.upd,'upd')});render()});
+}
+function strip(hub){var w=document.getElementById('tfxWn');if(w)return w;
+ w=document.createElement('div');w.className='tfx-wn';w.id='tfxWn';w.hidden=true;
+ w.innerHTML='<div class="tfx-wn-head"><span class="tfx-new"><i aria-hidden="true"></i>New</span><b>Since your last visit</b><button type="button" class="tfx-wn-clear">Mark all as seen</button></div><div class="tfx-wn-chips"></div>';
+ var first=hub.querySelector('.tfx-hub-cat');if(first&&first.parentNode)first.parentNode.insertBefore(w,first);else{var wrap=hub.querySelector('.wrap')||hub;wrap.appendChild(w)}
+ w.querySelector('.tfx-wn-clear').onclick=markAll;return w}
+function markAll(){quiet(function(){T.forEach(function(t){var s=snap(t);if(s.list.length)store[t.id]=s.map;res[t.id]=null});persist();render()})}
+function render(){
+ var hub=document.getElementById('tfxHub');if(!hub)return;
+ var w=strip(hub),chips=[],total=0;
+ [].forEach.call(hub.querySelectorAll('.tfx-hub-links a'),function(a){
+  var id=(a.getAttribute('href')||'').slice(1),d=res[id],old=a.querySelector('.tfx-new');if(old)old.remove();a.classList.remove('tfx-has-new');
+  if(!d)return;
+  var kind=d.add.length?'new':'upd',lab=d.add.length?'New'+(d.add.length>1?' · '+d.add.length:''):'Updated';
+  var b=document.createElement('span');b.className='tfx-new';b.setAttribute('data-k',kind);b.title=words(d)+': '+names(d);b.innerHTML='<i aria-hidden="true"></i>';b.appendChild(document.createTextNode(lab));
+  a.appendChild(b);a.classList.add('tfx-has-new');total+=d.add.length+d.upd.length;
+  var nm=a.querySelector('b');chips.push('<a class="tfx-wn-chip" href="#'+id+'" title="'+names(d).replace(/"/g,'&quot;')+'"><span>'+(nm?nm.innerHTML:id)+'</span><em>'+words(d)+'</em></a>');
+ });
+ [].forEach.call(hub.querySelectorAll('.tfx-hub-cat'),function(cat){
+  var h=cat.querySelector('.tfx-hub-head h3'),o=cat.querySelector('.tfx-new-cat');if(o)o.remove();
+  var n=cat.querySelectorAll('.tfx-hub-links a.tfx-has-new').length;if(h&&n){var c=document.createElement('span');c.className='tfx-new-cat';c.textContent=n;c.title=n+(n>1?' sections have':' section has')+' something new';h.appendChild(c)}
+ });
+ w.hidden=!chips.length;w.querySelector('.tfx-wn-chips').innerHTML=chips.join('');
+}
+function schedule(ms){clearTimeout(st);st=setTimeout(evaluate,ms==null?1200:ms)}
+function armReady(){clearTimeout(rt);rt=setTimeout(function(){if(document.readyState!=='complete'){armReady();return}ready=true;evaluate()},5000)}
+function relevant(muts){for(var i=0;i<muts.length;i++){var n=muts[i].target;n=n&&n.nodeType===1?n:(n&&n.parentElement);if(n&&n.closest&&!n.closest('.tfx-pill')&&n.closest(SCOPE))return true}return false}
+function init(){
+ root=document.getElementById('top')||document.body;
+ if(window.MutationObserver){obs=new MutationObserver(function(m){if(!relevant(m))return;if(!ready)armReady();schedule()});obs.observe(root,{childList:true,subtree:true,characterData:true});
+  new MutationObserver(function(){schedule(350)}).observe(document.body,{attributes:true,attributeFilter:['class']})}
+ window.addEventListener('hashchange',function(){schedule(350)});
+ armReady();schedule(1500);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+window.tfxWhatsNew={evaluate:evaluate,markAll:markAll,compare:compare,state:function(){return {store:store,res:res}}};
+})();
+</script>
+
 </body>
 </html>
