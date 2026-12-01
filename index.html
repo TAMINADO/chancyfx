@@ -2170,7 +2170,7 @@ html.tfx-pager .tfx-hub-cat:nth-child(1){animation-delay:.04s}html.tfx-pager .tf
 
 <section class="p3" aria-label="What we offer"><div class="wrap"><p>Empowering traders through knowledge, technology and innovation.</p>
 <div class="p3g"><a href="#library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 10v6"/></svg><span>Trading knowledge</span></a><a href="#markets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m7 15 3.5-4 3 2.5L17 8"/></svg><span>Market intelligence</span></a><a href="#tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/><rect x="10" y="10" width="4" height="4"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></svg><span>Trading solutions</span></a><a href="#p2p-app" onclick="openP2P();return false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13l-3-3"/><path d="M17 17H4l3 3"/></svg><span>P2P trading</span></a><a href="#" onclick="openBFX();return false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13l-3-3"/><path d="M17 17H4l3 3"/><circle cx="12" cy="12" r="2"/></svg><span>Broker deposit &amp; withdraw</span></a></div></div></section>
-<section class="wrap bfx-home" aria-label="Live Binance P2P rate and broker funding" style="padding-top:18px;padding-bottom:6px"><div id="bfxRatesHome"></div><p style="margin:0 0 10px"><a class="btn p" href="#" onclick="openBFX();return false">Broker Deposit &amp; Withdraw</a> <a class="btn g" href="#" onclick="openP2P();return false">Open TAMINADO P2P</a></p></section>
+<section class="wrap bfx-home" aria-label="Live Binance P2P rate and broker funding" style="padding-top:18px;padding-bottom:6px"><div id="bfxRatesHome"></div><div class="bfx-actions"><a class="btn p" href="#" onclick="openBFX();return false">Broker Deposit &amp; Withdraw</a><a class="btn g" href="#" onclick="openP2P();return false">Open TAMINADO P2P</a></div></section>
 <div id="tvt" class="tvt"></div><div class="ticker" id="tkw" aria-hidden="true"><div class="tk" id="tk"></div></div>
 <div class="riskbar" role="note"><b>⚠ Risk warning:</b> Trading forex and CFDs carries a high level of risk and you can lose more than you deposit. Education only, not financial advice. <a href="#" onclick="openM('priv2');return false" style="color:var(--gold);text-decoration:underline">Read more</a></div>
 
@@ -7227,7 +7227,7 @@ window.tfxWhatsNew={evaluate:evaluate,markAll:markAll,compare:compare,state:func
 </script>
 
 <!-- ===== TAMINADO Broker Funding Desk (deposit / withdraw / send, admin-priced) ===== -->
-<style id="bfx-css">html.tfx-pager body.tfx-in-sec .bfx-home{display:none!important}.bfx-home .bfxr{margin:0 0 12px}
+<style id="bfx-css">html.tfx-pager body.tfx-in-sec .bfx-home{display:none!important}.bfx-home .bfxr{margin:0 0 14px;border-radius:12px}.bfx-actions{display:flex;gap:12px;flex-wrap:wrap;max-width:560px}.bfx-actions .btn{flex:1 1 230px;text-align:center;border-radius:10px;padding:15px 20px;font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;font-weight:700;box-shadow:none;transition:background .2s,color .2s,border-color .2s}.bfx-actions .btn.p{border:1px solid #b8962e;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}.bfx-actions .btn.g{border:1px solid var(--gold);color:var(--gold);background:transparent}.bfx-actions .btn.g:hover{background:rgba(212,175,55,.12)}
 .bfov{position:fixed;inset:0;z-index:60;background:var(--bg,#0b0f17);display:none;flex-direction:column;color:var(--tx,#e8ecf3);font-family:inherit}
 .bfov.show{display:flex}
 .bfov .bt{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid rgba(128,128,128,.25)}
@@ -7353,5 +7353,15 @@ function go(){['bfxRates','bfxRatesHome'].forEach(function(i){var h=document.get
 })();
 </script>
 
+<style id="tfx-classic-buttons">
+/* Classic, professional buttons site-wide: squared corners instead of pills */
+html body .btn{border-radius:10px!important;box-shadow:none!important}
+html body main .btn,html body .p2pcta .btn,html body .bfx-actions .btn{letter-spacing:.08em;text-transform:uppercase;font-size:12.5px;font-weight:700;padding:14px 22px;text-align:center}
+html body main .btn.sm{padding:10px 16px;font-size:11.5px}
+html body .btn.p{border-color:rgba(0,0,0,.18)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)!important}
+html body .btn.p:hover,html body .btn.g:hover{transform:none;filter:brightness(1.05)}
+html body .p2pcta,html body .bfx-actions{gap:12px}
+html body .p2pcta .btn,html body .bfx-actions .btn{flex:1 1 220px;margin:0!important}
+</style>
 </body>
 </html>
