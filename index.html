@@ -2060,6 +2060,7 @@ html.tfx-pager .tfx-hub-cat:nth-child(1){animation-delay:.04s}html.tfx-pager .tf
       <span class="theme-chevron" aria-hidden="true">⌄</span>
     </button>
   </nav>
+  <button class="tfx-bell" id="tfxBell" type="button" aria-label="Notifications" title="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="tfx-nb" aria-hidden="true"></span></button>
   <button class="mbtn" id="mb" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span><span></span></button>
 </div></header>
 
@@ -4018,7 +4019,7 @@ async function admLoanView(a){
  box.innerHTML='<p><button class="btn g" id="ln-back">← Back</button></p><p class="note">Compare the face scan with the ID photo and the real person. '+(im.fallback?'<b style="color:#e05a5a">Camera fallback was used: photos may not be live.</b>':'Photos were captured live in the form.')+'</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px">'+(gal||'<span class="note">No photos found.</span>')+'</div><table>'+L.map(function(x){return '<tr><th style="text-align:left">'+x[0]+'</th><td>'+esc2(x[1]==null?'':x[1])+'</td></tr>'}).join('')+'</table><p class="note">Existing repayments are '+rpt+'% of declared income before this loan. Check the new repayment fits within your affordability limit.</p><div class="adm-actions" style="flex-wrap:wrap;margin:10px 0"><a class="btn g" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+esc2(d.phone)+'">WhatsApp applicant</a><a class="btn g" href="tel:+'+esc2(d.phone)+'">Call</a></div><div id="ln-extra"></div><label>Status <select id="ln-st">'+Object.keys(LN_ST).map(function(k){return '<option value="'+k+'"'+(k===a.status?' selected':'')+'>'+LN_ST[k]+'</option>'}).join('')+'</select></label><label style="display:block;margin-top:10px">Message to the applicant (they will see this in their loan status)<textarea id="ln-um" rows="3" maxlength="500" style="width:100%">'+esc2(a.admin_message||'')+'</textarea></label><label style="display:block;margin-top:10px"><input type="checkbox" id="ln-push"> Also send this applicant a notification (only works if they turned on the bell)</label><label style="display:block;margin-top:10px">Private staff note (the applicant cannot see this)<textarea id="ln-note" rows="3" style="width:100%">'+esc2(nr||'')+'</textarea></label><p><button class="btn p" id="ln-sv">Save</button></p>';
  $('ln-back').onclick=admLoans;admLoanExtra(a);
  $('ln-sv').onclick=async function(){var st=$('ln-st').value,u=await sb.from('loan_applications').update(lnSavePayload(st,d)).eq('id',a.id).select('id');if(u.error||!u.data||!u.data.length){alert('Could not save: '+(u.error?u.error.message:'no row changed')+'\n\nRun loan-dashboard.sql in Supabase first.');return}
-  var pushNote='';if($('ln-push').checked&&a.user_id){try{var um=$('ln-um').value.trim(),pr=await sb.functions.invoke('send-push',{body:{user_id:a.user_id,title:'Loan application update',body:(um||('Your loan application is now: '+(LN_ST[st]||st)+'.')).slice(0,180),url:''}});pushNote=pr.error?'\nNotification could not be sent.':((pr.data&&pr.data.sent)?'\nNotification sent.':'\nThey have not turned on notifications, so contact them directly.')}catch(e){pushNote='\nNotification could not be sent.'}}
+  var pushNote='';if($('ln-push').checked&&a.user_id){try{var um=$('ln-um').value.trim();if(window.tfxNotify)await window.tfxNotify(a.user_id,'Loan application update',(um||('Your loan application is now: '+(LN_ST[st]||st)+'.')).slice(0,180),'');var pr=await sb.functions.invoke('send-push',{body:{user_id:a.user_id,title:'Loan application update',body:(um||('Your loan application is now: '+(LN_ST[st]||st)+'.')).slice(0,180),url:''}});pushNote=pr.error?'\nNotification could not be sent.':((pr.data&&pr.data.sent)?'\nNotification sent.':'\nThey have not turned on notifications, so contact them directly.')}catch(e){pushNote='\nNotification could not be sent.'}}
   var n=await sb.from('loan_notes').upsert({application_id:a.id,note:$('ln-note').value,updated_at:new Date().toISOString()},{onConflict:'application_id'});if(n.error){alert('Status saved, but the note was not saved: '+n.error.message);return}alert('Saved.'+pushNote);admLoans()}
 }
 /* ---------- loan dashboard (borrower), repayments, updates, channel links ---------- */
@@ -4037,7 +4038,7 @@ async function lnFillLinks(id){
  var box=$(id);if(!box)return;var L=await lnLinks();
  box.innerHTML=L.length?'<div style="margin:0 0 14px"><p class="note" style="margin:0 0 6px">Follow our channels</p><div style="display:flex;flex-wrap:wrap;gap:8px">'+L.map(function(x){return '<a class="btn g" target="_blank" rel="noopener noreferrer" href="'+esc2(x.url)+'">'+esc2(x.label)+'</a>'}).join('')+'</div></div>':''}
 async function lnPush(uid,title,body){
- try{var pr=await sb.functions.invoke('send-push',{body:{user_id:uid,title:title,body:String(body).slice(0,180),url:''}});
+ try{if(window.tfxNotify)await window.tfxNotify(uid,title,String(body).slice(0,180),'');var pr=await sb.functions.invoke('send-push',{body:{user_id:uid,title:title,body:String(body).slice(0,180),url:''}});
   return pr.error?'Notification could not be sent.':((pr.data&&pr.data.sent)?'Notification sent.':'They have not turned on notifications, so contact them directly.')}catch(e){return 'Notification could not be sent.'}}
 async function openMyLoan(){
  if(!cur){openAuth('in');return}
@@ -4190,7 +4191,7 @@ async function admTab(t){
   var u=await sb.from('payments').update({status:ok?'approved':'rejected'}).eq('id',id);
   /* Book approvals unlock only that purchased book; they must never upgrade the customer's Academy plan. */
   if(!u.error&&ok&&String(p.plan||'').indexOf('book-')!==0){var ex=new Date(Date.now()+PAY.days*864e5).toISOString();u=await sb.from('profiles').update({plan:p.plan||'mastery',plan_expires:ex}).eq('id',p.user_id);if(u.error)u=await sb.from('profiles').update({plan:p.plan||'mastery'}).eq('id',p.user_id)}
-  if(u.error)alert('Action failed. Please try again.');admTab('payments')}});
+  if(u.error)alert('Action failed. Please try again.');else if(window.tfxNotify&&p&&p.user_id)window.tfxNotify(p.user_id,ok?'Payment approved':'Payment rejected',ok?'Your payment was approved. Your access is now active.':'Your payment was rejected. Open My Payments or contact us.','');admTab('payments')}});
  box.querySelectorAll('select[data-m]').forEach(function(sel){sel.onchange=async function(){
   var u=await sb.from('profiles').update({plan:sel.value}).eq('id',sel.dataset.m);if(u.error)alert('Action failed. Please try again.')}});
  }
@@ -4560,13 +4561,14 @@ async function enablePush(){
     toast(r.error?'Save failed: '+r.error.message:'Notifications are on. We will alert you about new lessons and live sessions.',r.error?'bad':'ok')
   }catch(e){toast('Could not turn on notifications.','bad')}}
 function admPush(){var box=$('abody');box.innerHTML='';var f=document.createElement('form');f.style.maxWidth='none';
-  f.innerHTML='<input id="pt1" placeholder="Title" maxlength="80" required><textarea id="pt2" rows="3" placeholder="Message" maxlength="200" required></textarea><input id="pt3" placeholder="Link (optional, e.g. #live)" maxlength="200"><div><button class="btn p sm" type="submit">Send to all subscribers</button> <span class="msg" id="pt4"></span></div>';
+  f.innerHTML='<input id="pt1" placeholder="Title" maxlength="80" required><textarea id="pt2" rows="3" placeholder="Message" maxlength="200" required></textarea><input id="pt3" placeholder="Link (optional, e.g. #live)" maxlength="200"><div><button class="btn p sm" type="submit">Send to all members</button> <span class="msg" id="pt4"></span></div>';
   box.appendChild(f);
   f.onsubmit=async function(e){e.preventDefault();var m=$('pt4');setMsg(m,'Sending...');
+    var ib=window.tfxNotify?await window.tfxNotify(null,$('pt1').value.trim(),$('pt2').value.trim(),$('pt3').value.trim()):'skip';var ibt=ib==='ok'?' Also saved in every member\'s inbox (number on their bell).':(ib==='skip'?'':' Inbox NOT saved: '+ib+' (run inbox_notifications.sql in Supabase).');
     try{var r=await sb.functions.invoke('send-push',{body:{title:$('pt1').value.trim(),body:$('pt2').value.trim(),url:$('pt3').value.trim()}});
       if(r.error){var why='';try{if(r.error.context&&r.error.context.json){var j=await r.error.context.json();why=j.error||j.message||''}}catch(z){}
-        setMsg(m,'Could not send: '+(why||(r.error.context&&r.error.context.status===404?'the send-push function is not deployed.':r.error.message||'unknown error')),false);return}
-      setMsg(m,'Sent to '+((r.data&&r.data.sent)||0)+' device(s).'+((r.data&&r.data.failed)?' ('+r.data.failed+' failed/expired)':''),true)}catch(x){setMsg(m,GENERIC,false)}}}
+        setMsg(m,'Phone push not sent: '+(why||(r.error.context&&r.error.context.status===404?'the send-push function is not deployed.':r.error.message||'unknown error'))+ibt,ib==='ok');return}
+      setMsg(m,'Push sent to '+((r.data&&r.data.sent)||0)+' device(s).'+((r.data&&r.data.failed)?' ('+r.data.failed+' failed/expired).':'')+ibt,true)}catch(x){setMsg(m,GENERIC+ibt,false)}}}
 
 /* ---------- plan expiry, payment status alerts, after-login hook ---------- */
 async function checkPays(){
@@ -6169,6 +6171,128 @@ function newsEditor(host){
 })();
 
 </script>
+<style id="tfx-inbox-css">
+.tfx-bell{position:relative;display:none;align-items:center;justify-content:center;width:40px;height:40px;flex:0 0 40px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--text);cursor:pointer;margin-left:10px;padding:0;transition:border-color .2s,color .2s}
+.tfx-bell.on{display:inline-flex}
+.tfx-bell:hover{color:var(--gold);border-color:var(--gold)}
+.tfx-bell svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tfx-bell.has svg{color:var(--gold)}
+.tfx-bell.ring svg{animation:tfxRing .9s ease 3;transform-origin:50% 10%}
+@keyframes tfxRing{0%,100%{transform:rotate(0)}15%{transform:rotate(16deg)}30%{transform:rotate(-14deg)}45%{transform:rotate(10deg)}60%{transform:rotate(-8deg)}75%{transform:rotate(4deg)}}
+.tfx-nb{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#e53935;color:#fff;font:800 11px/20px Inter,Arial,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--bg);display:none;pointer-events:none;letter-spacing:0}
+.tfx-nb.on{display:block}
+.tfx-nb.pulse{animation:tfxPulse 1.6s ease 3}
+@keyframes tfxPulse{0%{box-shadow:0 0 0 2px var(--bg),0 0 0 0 rgba(229,57,53,.7)}70%{box-shadow:0 0 0 2px var(--bg),0 0 0 10px rgba(229,57,53,0)}100%{box-shadow:0 0 0 2px var(--bg),0 0 0 0 rgba(229,57,53,0)}}
+#dashBtn{position:relative}
+#dashBtn .tfx-nb{top:-8px;right:-8px}
+body.tfx-inbox-on #pushBtn{display:none!important}
+.dtop .tfx-bell{margin-left:0;margin-right:8px}
+#inboxm .box{max-width:520px}
+#inboxm h3{display:flex;align-items:center;gap:10px;margin:0 36px 4px 0}
+#inboxm h3 .tfx-nb{position:static;display:none;box-shadow:none}
+#inboxm h3 .tfx-nb.on{display:inline-block}
+.tfx-ib-bar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.tfx-ib-list{display:grid;gap:8px;max-height:min(58vh,520px);overflow-y:auto}
+.tfx-ib-item{display:block;width:100%;text-align:left;border:1px solid var(--line);border-left:4px solid transparent;border-radius:12px;background:var(--surface2);color:var(--text);padding:11px 14px;cursor:pointer;font:inherit}
+.tfx-ib-item.un{border-left-color:#e53935;background:color-mix(in srgb,var(--surface2) 80%,#e53935 8%)}
+.tfx-ib-item b{display:block;font-size:14px;margin:0 0 2px}
+.tfx-ib-item span{display:block;font-size:13px;color:var(--muted);line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.tfx-ib-item small{display:block;margin-top:5px;font-size:11px;color:var(--muted);opacity:.85}
+.tfx-ib-empty{padding:22px 8px;text-align:center;color:var(--muted);font-size:14px}
+</style>
+<div class="modal" id="inboxm"><div class="box"><button class="x" onclick="closeM('inboxm')" aria-label="Close">×</button>
+<h3>Notifications <span class="tfx-nb" id="tfxInboxCount"></span></h3>
+<div class="tfx-ib-bar"><button type="button" class="btn g sm" id="tfxMarkAll">Mark all as read</button><button type="button" class="btn g sm" id="tfxPushT">Phone alerts</button></div>
+<div class="tfx-ib-list" id="tfxInboxList"></div></div></div>
+<script id="tfx-inbox-js">
+/* TAMINADO FX — in-app inbox. Every message / notification you send is also stored in the site, and the member sees a
+   red number on the bell (header + dashboard), on the Dashboard button, in the browser tab title and on the installed app
+   icon, so nothing is missed even when phone notifications are switched off. Needs inbox_notifications.sql in Supabase. */
+(function(){
+'use strict';
+var items=[],reads={},busy=false,ch=null,poll=null,known=null,joined=null,okLoad=false,baseTitle=document.title,lastN=-1,uid=null;
+function $(i){return document.getElementById(i)}
+function E(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function ready(){return !!(window.sb&&window.cur&&window.cur.id)}
+function unread(){var n=0;items.forEach(function(x){if(!reads[x.id])n++});return n}
+function badges(){return [].slice.call(document.querySelectorAll('#tfxBell .tfx-nb,#tfxBell2 .tfx-nb,#dashBtn .tfx-nb,#tfxInboxCount'))}
+function paint(){
+  var n=ready()&&okLoad?unread():0,t=n>99?'99+':String(n);
+  badges().forEach(function(b){b.textContent=t;b.classList.toggle('on',n>0)});
+  ['tfxBell','tfxBell2'].forEach(function(id){var b=$(id);if(!b)return;b.classList.toggle('on',ready()&&okLoad);b.classList.toggle('has',n>0);b.setAttribute('aria-label',n?('Notifications, '+n+' unread'):'Notifications')});
+  document.body.classList.toggle('tfx-inbox-on',ready()&&okLoad);
+  if(n!==lastN){lastN=n;document.title=(n>0?'('+n+') ':'')+baseTitle;
+    try{if(n>0&&navigator.setAppBadge)navigator.setAppBadge(n);else if(navigator.clearAppBadge)navigator.clearAppBadge()}catch(e){}}
+}
+function ensureBadges(){
+  var d=$('dashBtn');if(d&&!d.querySelector('.tfx-nb')){var s=document.createElement('span');s.className='tfx-nb';s.setAttribute('aria-hidden','true');d.appendChild(s)}
+  var top=document.querySelector('#dash .dtop'),hb=$('dashHomeBtn');
+  if(top&&hb&&!$('tfxBell2')){var b=document.createElement('button');b.type='button';b.id='tfxBell2';b.className='tfx-bell';b.setAttribute('aria-label','Notifications');
+    b.innerHTML=$('tfxBell').innerHTML;b.onclick=openInbox;top.insertBefore(b,hb)}
+}
+function ago(d){var s=Math.max(0,(Date.now()-new Date(d).getTime())/1000);if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+' min ago';if(s<86400)return Math.floor(s/3600)+' h ago';if(s<604800)return Math.floor(s/86400)+' d ago';return new Date(d).toLocaleDateString()}
+function safeHash(u){return /^#[A-Za-z0-9_-]+$/.test(u||'')}
+function render(){
+  var box=$('tfxInboxList');if(!box)return;
+  if(!items.length){box.innerHTML='<div class="tfx-ib-empty">No notifications yet. Messages from TAMINADO FX will appear here.</div>';return}
+  box.innerHTML=items.map(function(x){var un=!reads[x.id];
+    return '<button type="button" class="tfx-ib-item'+(un?' un':'')+'" data-id="'+E(x.id)+'"><b>'+(un?'● ':'')+E(x.title)+'</b>'+(x.body?'<span>'+E(x.body)+'</span>':'')+'<small>'+E(ago(x.created_at))+'</small></button>'}).join('');
+  box.querySelectorAll('.tfx-ib-item').forEach(function(b){b.onclick=function(){
+    var it=items.filter(function(x){return String(x.id)===b.dataset.id})[0];if(!it)return;markRead([it.id]);
+    if(safeHash(it.url)){closeM('inboxm');location.hash=it.url}
+    else if(/^https?:\/\//i.test(it.url||''))window.open(it.url,'_blank','noopener,noreferrer')}});
+}
+function pushOn(){try{return 'Notification' in window&&Notification.permission==='granted'&&!localStorage.getItem('tfx_push_off_'+(window.cur&&cur.id))}catch(e){return false}}
+function pushLabel(){var b=$('tfxPushT');if(!b)return;var can=('Notification' in window)&&('PushManager' in window)&&window.VAPID_PUBLIC;b.style.display=can?'':'none';b.textContent='Phone alerts: '+(pushOn()?'ON (tap to turn off)':'OFF (tap to turn on)')}
+async function markRead(ids){
+  ids=ids.filter(function(id){return !reads[id]});if(!ids.length||!ready())return;
+  ids.forEach(function(id){reads[id]=1});paint();render();
+  try{await sb.from('tfx_notification_reads').upsert(ids.map(function(id){return{user_id:cur.id,notification_id:id}}),{onConflict:'user_id,notification_id'})}catch(e){}
+}
+function openInbox(){if(!ready())return;openM('inboxm');render();pushLabel();load(false)}
+async function load(fromEvent){
+  if(!ready()||busy)return;busy=true;
+  try{
+    if(joined===null||uid!==cur.id){uid=cur.id;try{var g=await sb.auth.getUser();joined=(g&&g.data&&g.data.user&&g.data.user.created_at)||''}catch(e){joined=''}}
+    var a=await sb.from('tfx_notifications').select('id,user_id,title,body,url,created_at').order('created_at',{ascending:false}).limit(60);
+    if(a.error){okLoad=false;paint();return}
+    var b=await sb.from('tfx_notification_reads').select('notification_id').eq('user_id',cur.id);
+    okLoad=true;reads={};((b&&b.data)||[]).forEach(function(r){reads[r.notification_id]=1});
+    items=(a.data||[]).filter(function(x){return x.user_id||!joined||x.created_at>=joined});
+    var fresh=[];if(known){items.forEach(function(x){if(!known[x.id]&&!reads[x.id])fresh.push(x)})}
+    var first=known===null;known={};items.forEach(function(x){known[x.id]=1});
+    paint();ensureBadges();paint();if($('inboxm')&&$('inboxm').classList.contains('show'))render();
+    if(fresh.length){ring();if(typeof toast==='function')toast('New message: '+fresh[0].title+(fresh.length>1?' (+'+(fresh.length-1)+' more)':''))}
+    else if(first&&unread()>0){ring();if(typeof toast==='function')toast('You have '+unread()+' unread notification'+(unread()===1?'':'s')+'. Tap the bell.')}
+  }catch(e){}finally{busy=false}
+}
+function ring(){['tfxBell','tfxBell2'].forEach(function(id){var b=$(id);if(!b)return;b.classList.remove('ring');void b.offsetWidth;b.classList.add('ring');var n=b.querySelector('.tfx-nb');if(n){n.classList.remove('pulse');void n.offsetWidth;n.classList.add('pulse')}})}
+function start(){
+  if(!ready())return;ensureBadges();
+  if(!ch&&sb.channel){try{ch=sb.channel('tfx-inbox-'+cur.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'tfx_notifications'},function(p){var r=p&&p.new;if(r&&r.user_id&&r.user_id!==cur.id)return;load(true)}).subscribe()}catch(e){}}
+  if(!poll)poll=setInterval(function(){if(!document.hidden)load(true)},45000);
+  if(uid!==cur.id||known===null)load(false)
+}
+function stop(){
+  if(ch){try{sb.removeChannel(ch)}catch(e){}ch=null}
+  if(poll){clearInterval(poll);poll=null}
+  items=[];reads={};known=null;joined=null;okLoad=false;uid=null;paint()
+}
+window.tfxNotify=async function(userId,title,body,url){
+  if(!window.sb||!window.cur||cur.role!=='admin')return 'skip';
+  try{var r=await sb.from('tfx_notifications').insert({user_id:userId||null,title:String(title||'').slice(0,80),body:String(body||'').slice(0,300),url:url||null,created_by:cur.id});return r.error?(r.error.message||'error'):'ok'}catch(e){return 'error'}
+};
+$('tfxBell').onclick=openInbox;
+$('tfxMarkAll').onclick=function(){markRead(items.map(function(x){return x.id}))};
+$('tfxPushT').onclick=async function(){try{await window.togglePush()}catch(e){}setTimeout(pushLabel,600)};
+document.addEventListener('visibilitychange',function(){if(!document.hidden)load(true)});
+window.addEventListener('focus',function(){load(true)});
+var prev=window.renderAll;
+window.renderAll=renderAll=function(){prev.apply(this,arguments);try{if(ready())start();else if(uid!==null||known!==null)stop();else paint()}catch(e){}};
+try{if(ready())start()}catch(e){}
+})();
+</script>
+
 <script id="tfx-back-js">
 /* TAMINADO FX — Back-button manager.
    Back now closes the top-most popup / menu / academy page first, and only then leaves the site.
