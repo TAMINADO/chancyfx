@@ -4240,7 +4240,7 @@ async function admLoanView(a){
  box.innerHTML='<p><button class="btn g" id="ln-back">← Back</button></p><p class="note">Compare the face scan with the ID photo and the real person. '+(im.fallback?'<b style="color:#e05a5a">Camera fallback was used: photos may not be live.</b>':'Photos were captured live in the form.')+'</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px">'+(gal||'<span class="note">No photos found.</span>')+'</div><table>'+L.map(function(x){return '<tr><th style="text-align:left">'+x[0]+'</th><td>'+esc2(x[1]==null?'':x[1])+'</td></tr>'}).join('')+'</table><p class="note">Existing repayments are '+rpt+'% of declared income before this loan. Check the new repayment fits within your affordability limit.</p><div class="adm-actions" style="flex-wrap:wrap;margin:10px 0"><a class="btn g" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+esc2(d.phone)+'">WhatsApp applicant</a><a class="btn g" href="tel:+'+esc2(d.phone)+'">Call</a></div><div id="ln-extra"></div><label>Status <select id="ln-st">'+Object.keys(LN_ST).map(function(k){return '<option value="'+k+'"'+(k===a.status?' selected':'')+'>'+LN_ST[k]+'</option>'}).join('')+'</select></label><label style="display:block;margin-top:10px">Message to the applicant (they will see this in their loan status)<textarea id="ln-um" rows="3" maxlength="500" style="width:100%">'+esc2(a.admin_message||'')+'</textarea></label><label style="display:block;margin-top:10px"><input type="checkbox" id="ln-push"> Also send this applicant a notification (only works if they turned on the bell)</label><label style="display:block;margin-top:10px">Private staff note (the applicant cannot see this)<textarea id="ln-note" rows="3" style="width:100%">'+esc2(nr||'')+'</textarea></label><p><button class="btn p" id="ln-sv">Save</button></p>';
  $('ln-back').onclick=admLoans;admLoanExtra(a);
  $('ln-sv').onclick=async function(){var st=$('ln-st').value,u=await sb.from('loan_applications').update(lnSavePayload(st,d)).eq('id',a.id).select('id');if(u.error||!u.data||!u.data.length){alert('Could not save: '+(u.error?u.error.message:'no row changed')+'\n\nRun loan-dashboard.sql in Supabase first.');return}
-  if(window.tfxLog)window.tfxLog('Loan status changed','application '+a.id+' -> '+st);var pushNote='';if($('ln-push').checked&&a.user_id){try{var um=$('ln-um').value.trim();if(window.tfxNotify)await window.tfxNotify(a.user_id,'Loan application update',(um||('Your loan application is now: '+(LN_ST[st]||st)+'.')).slice(0,180),'');var pr=await sb.functions.invoke('send-push',{body:{user_id:a.user_id,title:'Loan application update',body:(um||('Your loan application is now: '+(LN_ST[st]||st)+'.')).slice(0,180),url:''}});pushNote=pr.error?'\nNotification could not be sent.':((pr.data&&pr.data.sent)?'\nNotification sent.':'\nThey have not turned on notifications, so contact them directly.')}catch(e){pushNote='\nNotification could not be sent.'}}
+  if(window.tfxLog)window.tfxLog('Loan status changed','application '+a.id+' -> '+st);var pushNote='';if($('ln-push').checked&&a.user_id){try{var um=$('ln-um').value.trim();if(window.tfxNotify)await window.tfxNotify(a.user_id,'Loan application update',(um||('Your loan application is now: '+(LN_ST[st]||st)+'.')).slice(0,180),'');var pr=await sb.functions.invoke('send-push',{body:{user_id:a.user_id,title:'Loan application update',body:(um||('Your loan application is now: '+(LN_ST[st]||st)+'.')).slice(0,180),url:window.tfxPushUrl('')}});pushNote=pr.error?'\nNotification could not be sent.':((pr.data&&pr.data.sent)?'\nNotification sent.':'\nThey have not turned on notifications, so contact them directly.')}catch(e){pushNote='\nNotification could not be sent.'}}
   var n=await sb.from('loan_notes').upsert({application_id:a.id,note:$('ln-note').value,updated_at:new Date().toISOString()},{onConflict:'application_id'});if(n.error){alert('Status saved, but the note was not saved: '+n.error.message);return}alert('Saved.'+pushNote);admLoans()}
 }
 /* ---------- loan dashboard (borrower), repayments, updates, channel links ---------- */
@@ -4259,7 +4259,7 @@ async function lnFillLinks(id){
  var box=$(id);if(!box)return;var L=await lnLinks();
  box.innerHTML=L.length?'<div style="margin:0 0 14px"><p class="note" style="margin:0 0 6px">Follow our channels</p><div style="display:flex;flex-wrap:wrap;gap:8px">'+L.map(function(x){return '<a class="btn g" target="_blank" rel="noopener noreferrer" href="'+esc2(x.url)+'">'+esc2(x.label)+'</a>'}).join('')+'</div></div>':''}
 async function lnPush(uid,title,body){
- try{if(window.tfxNotify)await window.tfxNotify(uid,title,String(body).slice(0,180),'');var pr=await sb.functions.invoke('send-push',{body:{user_id:uid,title:title,body:String(body).slice(0,180),url:''}});
+ try{if(window.tfxNotify)await window.tfxNotify(uid,title,String(body).slice(0,180),'');var pr=await sb.functions.invoke('send-push',{body:{user_id:uid,title:title,body:String(body).slice(0,180),url:window.tfxPushUrl('')}});
   return pr.error?'Notification could not be sent.':((pr.data&&pr.data.sent)?'Notification sent.':'They have not turned on notifications, so contact them directly.')}catch(e){return 'Notification could not be sent.'}}
 async function openMyLoan(){
  if(!cur){openAuth('in');return}
@@ -4786,7 +4786,7 @@ function admPush(){var box=$('abody');box.innerHTML='';var f=document.createElem
   box.appendChild(f);
   f.onsubmit=async function(e){e.preventDefault();var m=$('pt4');setMsg(m,'Sending...');
     if(window.tfxLog)window.tfxLog('Sent notification to all members',$('pt1').value.trim());var ib=window.tfxNotify?await window.tfxNotify(null,$('pt1').value.trim(),$('pt2').value.trim(),$('pt3').value.trim()):'skip';var ibt=ib==='ok'?' Also saved in every member\'s inbox (number on their bell).':(ib==='skip'?'':' Inbox NOT saved: '+ib+' (run inbox_notifications.sql in Supabase).');
-    try{var r=await sb.functions.invoke('send-push',{body:{title:$('pt1').value.trim(),body:$('pt2').value.trim(),url:$('pt3').value.trim()}});
+    try{var r=await sb.functions.invoke('send-push',{body:{title:$('pt1').value.trim(),body:$('pt2').value.trim(),url:window.tfxPushUrl($('pt3').value.trim())}});
       if(r.error){var why='';try{if(r.error.context&&r.error.context.json){var j=await r.error.context.json();why=j.error||j.message||''}}catch(z){}
         setMsg(m,'Phone push not sent: '+(why||(r.error.context&&r.error.context.status===404?'the send-push function is not deployed.':r.error.message||'unknown error'))+ibt,ib==='ok');return}
       setMsg(m,'Push sent to '+((r.data&&r.data.sent)||0)+' device(s).'+((r.data&&r.data.failed)?' ('+r.data.failed+' failed/expired).':'')+ibt,true)}catch(x){setMsg(m,GENERIC+ibt,false)}}}
@@ -6804,10 +6804,28 @@ body.tfx-inbox-on #pushBtn{display:none!important}
 .tfx-ib-item small{display:block;margin-top:5px;font-size:11px;color:var(--muted);opacity:.85}
 .tfx-ib-empty{padding:22px 8px;text-align:center;color:var(--muted);font-size:14px}
 </style>
+<script id="tfx-push-url">
+/* Full address of this site so a tapped phone notification never lands on the wrong host (GitHub 404). Empty link = open the in-app inbox. */
+window.tfxPushUrl=function(u){u=String(u||'').trim();if(/^https?:\/\//i.test(u))return u;
+  if(u==='')u='#inbox';if(u.charAt(0)!=='#')u='#'+u.replace(/^\/+/,'');
+  return location.origin+location.pathname+u};
+</script>
 <div class="modal" id="inboxm"><div class="box"><button class="x" onclick="closeM('inboxm')" aria-label="Close">×</button>
 <h3>Notifications <span class="tfx-nb" id="tfxInboxCount"></span></h3>
 <div class="tfx-ib-bar"><button type="button" class="btn g sm" id="tfxMarkAll">Mark all as read</button><button type="button" class="btn g sm" id="tfxPushT">Phone alerts</button></div>
 <div class="tfx-ib-list" id="tfxInboxList"></div></div></div>
+<style>
+.tfx-rd-back{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px}
+.tfx-rd-title{font-size:19px;line-height:1.3;margin:0 0 4px;overflow-wrap:anywhere}
+.tfx-rd-time{display:block;font-size:12px;color:var(--muted);margin:0 0 14px}
+.tfx-rd-body{font-size:15px;line-height:1.65;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere;max-height:60vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.tfx-rd-act{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
+</style>
+<div class="modal" id="inboxread"><div class="box"><button class="x" onclick="closeM('inboxread')" aria-label="Close">×</button>
+<button type="button" class="btn g sm tfx-rd-back" id="tfxRdBack">← All notifications</button>
+<h3 class="tfx-rd-title" id="tfxRdTitle"></h3><small class="tfx-rd-time" id="tfxRdTime"></small>
+<div class="tfx-rd-body" id="tfxRdBody"></div>
+<div class="tfx-rd-act" id="tfxRdAct"></div></div></div>
 <script id="tfx-inbox-js">
 /* TAMINADO FX — in-app inbox. Every message / notification you send is also stored in the site, and the member sees a
    red number on the bell (header + dashboard), on the Dashboard button, in the browser tab title and on the installed app
@@ -6843,10 +6861,30 @@ function render(){
   box.innerHTML=items.map(function(x){var un=!reads[x.id];
     return '<button type="button" class="tfx-ib-item'+(un?' un':'')+'" data-id="'+E(x.id)+'"><b>'+(un?'● ':'')+E(x.title)+'</b>'+(x.body?'<span>'+E(x.body)+'</span>':'')+'<small>'+E(ago(x.created_at))+'</small></button>'}).join('');
   box.querySelectorAll('.tfx-ib-item').forEach(function(b){b.onclick=function(){
-    var it=items.filter(function(x){return String(x.id)===b.dataset.id})[0];if(!it)return;markRead([it.id]);
-    if(safeHash(it.url)){closeM('inboxm');location.hash=it.url}
-    else if(/^https?:\/\//i.test(it.url||''))window.open(it.url,'_blank','noopener,noreferrer')}});
+    var it=items.filter(function(x){return String(x.id)===b.dataset.id})[0];if(!it)return;openMsg(it)}});
 }
+/* Read a full message inside the app (no external page, no 404) */
+function openMsg(it){
+  markRead([it.id]);
+  $('tfxRdTitle').textContent=it.title||'Message';
+  $('tfxRdTime').textContent=it.created_at?new Date(it.created_at).toLocaleString():'';
+  $('tfxRdBody').textContent=it.body||'';
+  var act=$('tfxRdAct');act.innerHTML='';
+  var u=it.url||'';
+  if(safeHash(u)&&u!=='#inbox'){var a=document.createElement('button');a.type='button';a.className='btn p sm';a.textContent='Open';a.onclick=function(){closeM('inboxread');closeM('inboxm');location.hash=u};act.appendChild(a)}
+  else if(/^https?:\/\//i.test(u)){var l=document.createElement('button');l.type='button';l.className='btn p sm';l.textContent='Open link';l.onclick=function(){window.open(u,'_blank','noopener,noreferrer')};act.appendChild(l)}
+  closeM('inboxm');openM('inboxread')}
+$('tfxRdBack').onclick=function(){closeM('inboxread');openM('inboxm');render()};
+/* Deep links: a tapped phone notification lands on #inbox or #msg-<id> and opens the message in the app */
+var deepDone=false;
+function deep(){
+  if(!ready())return;var h=location.hash||'';
+  var m=/^#msg-(.+)$/.exec(h);
+  if(h!=='#inbox'&&!m)return;
+  if(m){var id=decodeURIComponent(m[1]);var it=items.filter(function(x){return String(x.id)===id})[0];
+    if(!it){if(!items.length)return;h='#inbox'}else{clr();openMsg(it);return}}
+  clr();openInbox()}
+function clr(){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 function pushOn(){try{return 'Notification' in window&&Notification.permission==='granted'&&!localStorage.getItem('tfx_push_off_'+(window.cur&&cur.id))}catch(e){return false}}
 function pushLabel(){var b=$('tfxPushT');if(!b)return;var can=('Notification' in window)&&('PushManager' in window)&&window.VAPID_PUBLIC;b.style.display=can?'':'none';b.textContent='Phone alerts: '+(pushOn()?'ON (tap to turn off)':'OFF (tap to turn on)')}
 async function markRead(ids){
@@ -6866,7 +6904,7 @@ async function load(fromEvent){
     items=(a.data||[]).filter(function(x){return x.user_id||!joined||x.created_at>=joined});
     var fresh=[];if(known){items.forEach(function(x){if(!known[x.id]&&!reads[x.id])fresh.push(x)})}
     var first=known===null;known={};items.forEach(function(x){known[x.id]=1});
-    paint();ensureBadges();paint();if($('inboxm')&&$('inboxm').classList.contains('show'))render();
+    paint();ensureBadges();paint();if($('inboxm')&&$('inboxm').classList.contains('show'))render();deep();
     if(fresh.length){ring();if(typeof toast==='function')toast('New message: '+fresh[0].title+(fresh.length>1?' (+'+(fresh.length-1)+' more)':''))}
     else if(first&&unread()>0){ring();if(typeof toast==='function')toast('You have '+unread()+' unread notification'+(unread()===1?'':'s')+'. Tap the bell.')}
   }catch(e){}finally{busy=false}
@@ -6891,6 +6929,7 @@ $('tfxBell').onclick=openInbox;
 $('tfxMarkAll').onclick=function(){markRead(items.map(function(x){return x.id}))};
 $('tfxPushT').onclick=async function(){try{await window.togglePush()}catch(e){}setTimeout(pushLabel,600)};
 document.addEventListener('visibilitychange',function(){if(!document.hidden)load(true)});
+window.addEventListener('hashchange',function(){if(/^#(inbox|msg-)/.test(location.hash)){if(items.length)deep();else load(false)}});
 window.addEventListener('focus',function(){load(true)});
 var prev=window.renderAll;
 window.renderAll=renderAll=function(){prev.apply(this,arguments);try{if(ready())start();else if(uid!==null||known!==null)stop();else paint()}catch(e){}};
