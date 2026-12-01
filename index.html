@@ -2169,7 +2169,8 @@ html.tfx-pager .tfx-hub-cat:nth-child(1){animation-delay:.04s}html.tfx-pager .tf
 </section>
 
 <section class="p3" aria-label="What we offer"><div class="wrap"><p>Empowering traders through knowledge, technology and innovation.</p>
-<div class="p3g"><a href="#library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 10v6"/></svg><span>Trading knowledge</span></a><a href="#markets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m7 15 3.5-4 3 2.5L17 8"/></svg><span>Market intelligence</span></a><a href="#tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/><rect x="10" y="10" width="4" height="4"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></svg><span>Trading solutions</span></a><a href="#p2p-app" onclick="openP2P();return false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13l-3-3"/><path d="M17 17H4l3 3"/></svg><span>P2P trading</span></a></div></div></section>
+<div class="p3g"><a href="#library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 10v6"/></svg><span>Trading knowledge</span></a><a href="#markets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m7 15 3.5-4 3 2.5L17 8"/></svg><span>Market intelligence</span></a><a href="#tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/><rect x="10" y="10" width="4" height="4"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></svg><span>Trading solutions</span></a><a href="#p2p-app" onclick="openP2P();return false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13l-3-3"/><path d="M17 17H4l3 3"/></svg><span>P2P trading</span></a><a href="#" onclick="openBFX();return false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13l-3-3"/><path d="M17 17H4l3 3"/><circle cx="12" cy="12" r="2"/></svg><span>Broker deposit &amp; withdraw</span></a></div></div></section>
+<section class="wrap bfx-home" aria-label="Live Binance P2P rate and broker funding" style="padding-top:18px;padding-bottom:6px"><div id="bfxRatesHome"></div><p style="margin:0 0 10px"><a class="btn p" href="#" onclick="openBFX();return false">Broker Deposit &amp; Withdraw</a> <a class="btn g" href="#" onclick="openP2P();return false">Open TAMINADO P2P</a></p></section>
 <div id="tvt" class="tvt"></div><div class="ticker" id="tkw" aria-hidden="true"><div class="tk" id="tk"></div></div>
 <div class="riskbar" role="note"><b>⚠ Risk warning:</b> Trading forex and CFDs carries a high level of risk and you can lose more than you deposit. Education only, not financial advice. <a href="#" onclick="openM('priv2');return false" style="color:var(--gold);text-decoration:underline">Read more</a></div>
 
@@ -5079,15 +5080,15 @@ function render(){
   else{var tabs=[['market','Market'],['orders',admin?'All orders'+(need?'<b>'+need+'</b>':''):'My orders'+(mine?'<b>'+mine+'</b>':'')]];if(admin)tabs.push(['settings','Settings']);
     h+='<div class="px-tabs">'+tabs.map(function(t){return'<button type="button" class="'+(V.tab===t[0]?'on':'')+'" data-a="tab" data-v="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div><div id="px-main"></div>'}
   root.innerHTML=h+'</div>';if(!V.order)rMain()}
-function rMain(){var m=$('px-main');if(!m)return;if(V.tab==='settings'&&!isAdmin())V.tab='market';m.innerHTML=V.tab==='market'?rMarket():V.tab==='orders'?rOrders():rSettings()}
+function rMain(){var m=$('px-main');if(!m)return;if(V.tab==='settings'&&!isAdmin())V.tab='market';m.innerHTML=V.tab==='market'?rMarket():V.tab==='orders'?rOrders():rSettings();var bx=$('px-binance');if(bx&&window.bfxRender)window.bfxRender(bx)}
 
 function rMarket(){var en=enabled();
-  var h='<div class="px-card" style="display:flex;gap:12px;align-items:center"><div class="px-av" style="width:46px;height:46px;font-size:20px">T</div><div><b style="font-size:17px">TAMINADO P2P</b><div class="note" style="font-size:12.5px">Official TAMINADO FX desk · Buy and sell crypto in kwacha</div></div></div>';
+  var h='<div class="px-card" style="display:flex;gap:12px;align-items:center"><div class="px-av" style="width:46px;height:46px;font-size:20px">T</div><div><b style="font-size:17px">TAMINADO P2P</b><div class="note" style="font-size:12.5px">Official TAMINADO FX desk · Buy and sell crypto in kwacha</div></div></div><div id="px-binance" style="margin-top:12px"></div><button type="button" class="px-btn" style="width:100%;margin:12px 0;padding:14px;border-radius:12px;border:1px solid #d4af37;background:rgba(212,175,55,.12);color:inherit;font-weight:800;cursor:pointer" onclick="openBFX()">⇄ Broker Deposit &amp; Withdraw (Deriv · Exness · Weltrade · Crypto)</button>';
   if(!en.length)return h+'<div class="px-empty">The P2P desk is being set up. Please check back soon.</div>';
   if(en.indexOf(V.asset)<0)V.asset=en[0];var a=V.asset,c=cfg(a),pr=price(a,V.side),bad=ready(V.side,a);
   h+='<div class="px-seg"><button type="button" class="buy'+(V.side==='buy'?' on':'')+'" data-a="side" data-v="buy">Buy</button><button type="button" class="sell'+(V.side==='sell'?' on':'')+'" data-a="side" data-v="sell">Sell</button></div>';
   h+='<div class="px-chips">'+en.map(function(k){return'<button type="button" class="'+(a===k?'on':'')+'" data-a="asset" data-v="'+k+'">'+k+'</button>'}).join('')+'</div>';
-  h+='<p class="px-rate" style="margin-top:10px">Market: 1 '+a+' ≈ '+mwk(mkt(a))+(FX.live?' · live USD/MWK rate':' · approximate rate')+(a==='USDT'||a==='USDC'||FX.cg?'':' · indicative crypto price')+'</p>';
+  h+='<p class="px-rate" style="margin-top:10px">Global reference: 1 '+a+' ≈ '+mwk(mkt(a))+(FX.live?' · live USD/MWK rate':' · approximate rate')+(a==='USDT'||a==='USDC'||FX.cg?'':' · indicative crypto price')+'</p>';
   var pays=V.side==='buy'?buyMethods():PAYS;
   h+='<div class="px-ad"><div class="px-m"><div class="px-av">T</div><div><b>TAMINADO</b><small>'+(V.side==='buy'?'You buy from TAMINADO':'You sell to TAMINADO')+'</small></div></div><div class="px-pr">'+mwk(pr)+'<br><small>per '+a+'</small></div>'+
   '<div class="px-meta"><span>Limit <b>'+mwk(c.lo)+' – '+mwk(c.hi)+'</b></span><span>'+(V.side==='buy'?'Pay within <b>'+ST.win+' min</b>':'Send via <b>'+esc(depWays(a))+'</b>')+'</span></div>'+
@@ -7226,7 +7227,7 @@ window.tfxWhatsNew={evaluate:evaluate,markAll:markAll,compare:compare,state:func
 </script>
 
 <!-- ===== TAMINADO Broker Funding Desk (deposit / withdraw / send, admin-priced) ===== -->
-<style id="bfx-css">
+<style id="bfx-css">html.tfx-pager body.tfx-in-sec .bfx-home{display:none!important}.bfx-home .bfxr{margin:0 0 12px}
 .bfov{position:fixed;inset:0;z-index:60;background:var(--bg,#0b0f17);display:none;flex-direction:column;color:var(--tx,#e8ecf3);font-family:inherit}
 .bfov.show{display:flex}
 .bfov .bt{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid rgba(128,128,128,.25)}
@@ -7347,7 +7348,7 @@ window.bfxRender=async function(el){if(!el)return;el.className='bfxr';el.innerHT
  if(!d){el.innerHTML='<small>Live Binance rates are not available right now.</small>';return}
  var age=Math.max(0,Math.round((Date.now()-d.t)/60000));
  el.innerHTML='<h4><b>USDT / MWK · Binance P2P</b><small>updated '+(age<1?'just now':age+' min ago')+'</small></h4><table><tr><th>Method</th><th>You buy USDT</th><th>You sell USDT</th></tr><tr><td>Best price</td><td><b>'+N(d.buy)+'</b></td><td><b>'+N(d.sell)+'</b></td></tr><tr><td>Bank</td><td>'+N(d.buy_bank)+'</td><td>'+N(d.sell_bank)+'</td></tr><tr><td>Airtel Money</td><td>'+N(d.buy_airtel)+'</td><td>'+N(d.sell_airtel)+'</td></tr><tr><td>Top-5 average</td><td>'+N(d.avg5_buy)+'</td><td>'+N(d.avg5_sell)+'</td></tr></table><small>MWK per 1 USDT. Source: Binance P2P only. Rates move constantly; your order shows the final rate before you pay.</small>'};
-document.addEventListener('DOMContentLoaded',function(){var h=document.getElementById('bfxRates');if(h)window.bfxRender(h)});
+function go(){['bfxRates','bfxRatesHome'].forEach(function(i){var h=document.getElementById(i);if(h)window.bfxRender(h)})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();
 </script>
 
