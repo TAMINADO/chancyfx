@@ -2830,9 +2830,9 @@ html.tfx-pager .tfx-hub-cat:nth-child(1){animation-delay:.04s}html.tfx-pager .tf
 
 <!-- legal modals: have these reviewed by a qualified person for your country before launch -->
 <div class="modal" id="priv"><div class="box wide legal"><button class="x" onclick="closeM('priv')" aria-label="Close">×</button>
-<h3>Privacy Policy</h3><span class="note">Last updated: November 2026</span>
+<h3>Privacy Policy</h3><span class="note">Last updated: December 2026</span>
 <h4>What we collect</h4><p>When you create an account we collect your name, email address and a password (stored securely by our authentication provider). We also store your lesson progress. If you use the contact form, waitlist or email signup, we store the details you submit.</p>
-<h4>How we use it</h4><p>To run your account and library, track your progress, reply to your messages, and send updates you asked for. We do not sell your personal information.</p>
+<h4>ID verification and loans</h4><p>If you verify your account or apply for a loan, we collect your full name, date of birth, ID number and photos of your ID, plus loan details such as income, payout account and guarantor. These are stored privately, are seen only by authorised staff, and are used only to confirm your identity, assess your application and prevent fraud. We do not sell them or use them for marketing. You can ask us to delete them using the contact form, except where we must keep records by law.</p><h4>How we use it</h4><p>To run your account and library, track your progress, reply to your messages, and send updates you asked for. We do not sell your personal information.</p>
 <h4>Service providers</h4><p>Our database and sign-in are provided by Supabase. Fonts load from Google Fonts, charts and the economic calendar from TradingView, and exchange rates from open.er-api.com. Telegram and WhatsApp links open those services, which have their own privacy policies.</p>
 <h4>Storage on your device</h4><p>We save your light/dark theme choice and, if you are logged in, your session in your browser's local storage.</p>
 <h4>Your choices</h4><p>You can ask us to access, correct or delete your data, or unsubscribe from emails, using the contact form on this site.</p>
@@ -6772,6 +6772,185 @@ window.addEventListener('popstate',function(e){
 });
 })();
 
+</script>
+
+<!-- ===== ACCOUNT VERIFICATION (ID photos only, no selfie / face scan) ===== -->
+<style id="tfx-kyc-css">
+.kv-card{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:0 0 14px;background:var(--surface2,rgba(255,255,255,.04));color:var(--text);cursor:pointer;font:inherit}
+.kv-card:hover{border-color:var(--gold,#d4af37)}
+.kv-ic{flex:0 0 46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(128,128,128,.16);color:#8a8a93;font-weight:800;font-size:20px}
+.kv-card.pending .kv-ic{background:rgba(224,162,58,.18);color:#e0a23a}
+.kv-card.approved .kv-ic{background:rgba(63,185,122,.18);color:#3fb97a}
+.kv-card.rejected .kv-ic{background:rgba(224,90,90,.18);color:#e05a5a}
+.kv-tx{flex:1;min-width:0}.kv-tx b{display:block;font-size:16px;margin:0}.kv-tx small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.kv-ch{font-size:26px;color:var(--muted);line-height:1}
+.kv-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;font-weight:700;font-size:13px;background:rgba(128,128,128,.16);color:#8a8a93}
+.kv-badge.pending{background:rgba(224,162,58,.18);color:#e0a23a}.kv-badge.approved{background:rgba(63,185,122,.18);color:#3fb97a}.kv-badge.rejected{background:rgba(224,90,90,.18);color:#e05a5a}
+.kv-tile{border:1px solid var(--line);border-radius:16px;padding:12px;margin:0 0 12px;background:var(--surface2,rgba(255,255,255,.03))}
+.kv-tile.done{border-color:#3fb97a}
+.kv-tile .kv-pv{height:150px;border-radius:12px;background:rgba(128,128,128,.12);display:flex;align-items:center;justify-content:center;overflow:hidden;margin:8px 0;color:var(--muted);font-size:13px}
+.kv-tile .kv-pv img{width:100%;height:100%;object-fit:contain}
+.kv-tile .kv-ac{display:flex;gap:8px;flex-wrap:wrap}
+.kv-tile .kv-ac .btn{flex:1 1 120px;text-align:center;cursor:pointer}
+#kycm .fld{display:block;margin:0 0 10px}#kycm .fld span{display:block;font-size:13px;margin:0 0 4px;color:var(--muted)}
+#kycm input[type=text],#kycm input[type=date],#kycm select{width:100%}
+.kv-steps{display:flex;gap:6px;margin:0 0 14px}.kv-steps i{flex:1;height:5px;border-radius:5px;background:rgba(128,128,128,.25)}.kv-steps i.on{background:#3fb97a}
+</style>
+<div class="modal" id="kycm"><div class="box"><button class="x" onclick="closeM('kycm')" aria-label="Close">×</button>
+<h3>Account Verification</h3><div id="kycb"></div></div></div>
+<script id="tfx-kyc-js">
+(function(){
+'use strict';
+function $(i){return document.getElementById(i)}
+function E(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function say(t){try{toast(t)}catch(e){alert(t)}}
+function ok(){return !!(window.sb&&window.cur&&window.cur.id)}
+var K={uid:null,row:undefined},IMG={front:null,back:null};
+var LAB={none:'Not Started',pending:'Under review',approved:'Verified',rejected:'Rejected: tap to try again'};
+var BAD={none:'Unverified',pending:'Pending review',approved:'Verified',rejected:'Rejected'};
+function st(){return K.row?K.row.status:'none'}
+async function load(force){
+  if(!ok())return;
+  if(!force&&K.uid===cur.id&&K.row!==undefined)return;
+  K.uid=cur.id;
+  try{var r=await sb.from('kyc_verifications').select('*').eq('user_id',cur.id).maybeSingle();K.row=r.error?null:(r.data||null);K.err=r.error?r.error.message:null}catch(e){K.row=null}
+  paint();
+}
+function paint(){
+  var s=st();
+  document.querySelectorAll('.kv-card').forEach(function(c){c.className='kv-card '+s;var t=c.querySelector('small');if(t)t.textContent='Status: '+LAB[s];var i=c.querySelector('.kv-ic');if(i)i.textContent=s==='approved'?'✓':'!'});
+  document.querySelectorAll('.kv-badge').forEach(function(b){b.className='kv-badge '+s;b.textContent=(s==='approved'?'✓ ':'! ')+BAD[s]});
+}
+function cardHTML(){return '<button type="button" class="kv-card none" data-kv="open"><span class="kv-ic">!</span><span class="kv-tx"><b>Account Verification</b><small>Status: Not Started</small></span><span class="kv-ch">›</span></button>'}
+function inject(){
+  if(!ok())return;
+  var dv=$('dview'),tt=$('dtitle');
+  if(dv&&tt&&tt.textContent==='Account'&&!dv.querySelector('.kv-card')){
+    var w=document.createElement('div');w.style.cssText='max-width:640px;margin-top:18px';w.innerHTML=cardHTML()+'<span class="kv-badge none"></span>';
+    var first=dv.querySelector('.card');if(first)dv.insertBefore(w,first);else dv.appendChild(w);
+    paint();load();
+  }
+  var sbody=$('setBody');
+  if(sbody&&!sbody.querySelector('.kv-card')){
+    var s=document.createElement('div');s.className='tfx-sec';s.innerHTML='<h4>Verification</h4>'+cardHTML();sbody.insertBefore(s,sbody.firstChild);paint();load();
+  }
+}
+['dview','setBody'].forEach(function(id){var n=$(id);if(n)new MutationObserver(inject).observe(n,{childList:true})});
+var dt=$('dtitle');if(dt)new MutationObserver(inject).observe(dt,{childList:true,characterData:true,subtree:true});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-kv="open"]');if(b){if(typeof closeM==='function'&&$('setm')&&$('setm').classList.contains('show'))closeM('setm');open()}});
+
+/* ---- image helpers: camera (reuses the site's camera screen) or upload, resized to JPEG ---- */
+function shrink(file){return new Promise(function(res){
+  var im=new Image();im.onload=function(){var k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(function(b){res(b)},'image/jpeg',.78)};
+  im.onerror=function(){res(null)};im.src=URL.createObjectURL(file)})}
+function setImg(k,blob){
+  IMG[k]=blob;var p=$('kvp-'+k);p.innerHTML='<img alt="">';p.firstChild.src=URL.createObjectURL(blob);
+  $('kvt-'+k).classList.add('done');$('kvs-'+k).textContent='Added ✓';steps();
+}
+function steps(){var n=(IMG.front?1:0)+(IMG.back||($('kv-type')&&$('kv-type').value==='Passport')?1:0);var s=document.querySelectorAll('.kv-steps i');s.forEach(function(x,i){x.classList.toggle('on',i<n)})}
+async function cam(k){
+  if(typeof lnCam!=='function'){$('kvf-'+k).click();return}
+  var r=await lnCam('id');
+  if(r&&r.err){say('Camera could not start. Use Upload photo instead.');return}
+  if(r&&r.blobs&&r.blobs[0])setImg(k,r.blobs[0]);
+}
+function tile(k,title,hint){
+  return '<div class="kv-tile" id="kvt-'+k+'"><b>'+title+'</b> <small class="note" id="kvs-'+k+'">Not added yet</small><div class="note" style="margin:2px 0 0">'+hint+'</div><div class="kv-pv" id="kvp-'+k+'">No photo yet</div><div class="kv-ac"><button type="button" class="btn p sm" data-kvcam="'+k+'">Take photo</button><label class="btn g sm">Upload photo<input id="kvf-'+k+'" type="file" accept="image/*" data-kvup="'+k+'" style="display:none"></label></div></div>'}
+
+/* ---- the member form ---- */
+async function open(){
+  if(!ok()){if(typeof openAuth==='function')openAuth('in');return}
+  openM('kycm');var b=$('kycb');b.textContent='Loading…';await load(true);
+  var s=st(),r=K.row,d=(r&&r.data)||{};
+  if(s==='pending'){b.innerHTML='<p><b>Your documents are under review.</b></p><p class="note">We received them on '+E(new Date(r.created_at).toLocaleDateString())+'. You will get a notification on your bell once we have checked them.</p>';return}
+  if(s==='approved'){b.innerHTML='<p style="color:#3fb97a"><b>✓ Your account is verified.</b></p><p class="note">Verified as '+E(d.name||'')+'. Nothing more to do.</p>';return}
+  IMG={front:null,back:null};
+  var types=['National ID','Passport',"Driver's licence"];
+  b.innerHTML=(s==='rejected'?'<p class="note" style="color:#e05a5a"><b>Your last submission was rejected.</b> '+E(r.admin_message||'Please send clearer photos.')+'</p>':'')
+   +'<p class="note">Verify your account with a government ID. Photos are stored privately and only used to confirm who you are.</p><div class="kv-steps"><i></i><i></i></div>'
+   +'<label class="fld"><span>Full name (as on your ID)</span><input id="kv-name" type="text" maxlength="80" value="'+E(d.name||cur.name||'')+'" autocomplete="name"></label>'
+   +'<label class="fld"><span>ID type</span><select id="kv-type">'+types.map(function(t){return '<option>'+t+'</option>'}).join('')+'</select></label>'
+   +'<label class="fld"><span>ID number</span><input id="kv-num" type="text" maxlength="24" value="'+E(d.id_number||'')+'" autocomplete="off"></label>'
+   +'<label class="fld"><span>Date of birth</span><input id="kv-dob" type="date" value="'+E(d.dob||'')+'"></label>'
+   +tile('front','ID: FRONT','Photo, name and number must be readable.')+'<div id="kv-backwrap">'+tile('back','ID: BACK','Not needed for a passport.')+'</div>'
+   +'<label class="ln-chk" style="display:flex;gap:8px;align-items:flex-start;margin:8px 0"><input type="checkbox" id="kv-ok" style="width:auto;margin-top:3px"><span class="note" style="margin:0">I confirm this is my own ID and I allow Taminado FX to store and check it to verify my account.</span></label>'
+   +'<p class="note" id="kv-err" style="color:#e05a5a;min-height:18px"></p><button type="button" class="btn p" id="kv-go" style="width:100%">Submit for verification</button>';
+  b.querySelectorAll('[data-kvcam]').forEach(function(x){x.onclick=function(){cam(x.dataset.kvcam)}});
+  b.querySelectorAll('[data-kvup]').forEach(function(x){x.onchange=async function(){var f=x.files&&x.files[0];x.value='';if(!f)return;var bl=await shrink(f);if(!bl){say('That file is not a usable image.');return}setImg(x.dataset.kvup,bl)}});
+  $('kv-type').onchange=function(){$('kv-backwrap').style.display=$('kv-type').value==='Passport'?'none':'';steps()};
+  $('kv-go').onclick=submit;
+}
+async function submit(){
+  var e=$('kv-err'),bad=function(m){e.textContent=m;e.scrollIntoView({block:'center'})},v=function(i){return $(i).value.trim()};
+  var d={name:v('kv-name'),id_type:v('kv-type'),id_number:v('kv-num').toUpperCase().replace(/\s+/g,''),dob:v('kv-dob')};
+  if(d.name.length<4||d.name.indexOf(' ')<0)return bad('Enter your full name as on your ID.');
+  if(!/^[A-Z0-9\-\/]{5,24}$/.test(d.id_number))return bad('Enter your ID number (letters and numbers only).');
+  if(!d.dob)return bad('Enter your date of birth.');
+  if(!((Date.now()-new Date(d.dob).getTime())/31557600000>=18))return bad('You must be at least 18 to verify your account.');
+  if(!IMG.front)return bad('Add a photo of the FRONT of your ID.');
+  if(d.id_type!=='Passport'&&!IMG.back)return bad('Add a photo of the BACK of your ID.');
+  if(!$('kv-ok').checked)return bad('Please tick the confirmation box.');
+  var btn=$('kv-go');btn.disabled=true;e.textContent='Uploading your photos... please wait.';
+  var base=cur.id+'/'+Date.now(),img={};
+  try{
+    var jobs=[['front',IMG.front]];if(d.id_type!=='Passport')jobs.push(['back',IMG.back]);
+    for(var i=0;i<jobs.length;i++){
+      var p=base+'-'+jobs[i][0]+'.jpg',u=await tmo(sb.storage.from('kyc-docs').upload(p,jobs[i][1],{contentType:'image/jpeg'}),45000);
+      if(u.error)throw u.error;img[jobs[i][0]]=p}
+  }catch(x){btn.disabled=false;return bad('Could not upload ('+String((x&&x.message)||'error').slice(0,80)+'). Check your connection and try again.')}
+  d.img=img;
+  var row={user_id:cur.id,email:cur.email||'',status:'pending',data:d,admin_message:null,reviewed_at:null,updated_at:new Date().toISOString()};
+  var q=await sb.from('kyc_verifications').upsert(row,{onConflict:'user_id'});
+  if(q.error){btn.disabled=false;return bad(q.error.code==='23505'?'This ID number is already used on another account. Contact support if this is a mistake.':'Could not send ('+q.error.message.slice(0,80)+'). Please try again.')}
+  await load(true);
+  $('kycb').innerHTML='<div style="text-align:center;padding:10px 0"><div style="font-size:40px;color:#3fb97a">✓</div><p><b>Documents received</b></p><p class="note">We will check them and notify you here. Never pay anyone to speed this up.</p></div>';
+}
+
+/* ---- admin: "ID verification" tab ---- */
+var KF='pending';
+async function admKyc(){
+  var box=$('abody');
+  var r=await sb.from('kyc_verifications').select('*').order('created_at',{ascending:false}).limit(300);
+  if(r.error){box.innerHTML='<p>Could not load. Run <b>verification.sql</b> in Supabase, then reopen this tab.</p>';return}
+  var all=r.data||[],rows=KF==='all'?all:all.filter(function(x){return x.status===KF});
+  var cnt=function(k){return k==='all'?all.length:all.filter(function(x){return x.status===k}).length};
+  box.innerHTML='<div class="adm-actions" style="flex-wrap:wrap;margin:0 0 10px">'+['pending','approved','rejected','all'].map(function(k){return '<button class="btn '+(KF===k?'p':'g')+'" data-kf="'+k+'">'+(k==='all'?'All':k.charAt(0).toUpperCase()+k.slice(1))+' ('+cnt(k)+')</button>'}).join('')+'</div>'
+   +(rows.length?'<table><tr><th>Date</th><th>Name</th><th>ID type</th><th>Status</th><th></th></tr>'+rows.map(function(x){var d=x.data||{};return '<tr><td>'+E(new Date(x.created_at).toLocaleDateString())+'</td><td>'+E(d.name||x.email)+'</td><td>'+E(d.id_type||'')+'</td><td><b>'+E(x.status)+'</b></td><td><button class="btn p" data-kv-v="'+E(x.user_id)+'">Review</button></td></tr>'}).join('')+'</table>':'<p class="note">Nothing in this view.</p>');
+  box.querySelectorAll('[data-kf]').forEach(function(b){b.onclick=function(){KF=b.dataset.kf;admKyc()}});
+  box.querySelectorAll('[data-kv-v]').forEach(function(b){b.onclick=function(){admKycView(all.filter(function(x){return x.user_id===b.dataset.kvV})[0])}});
+}
+async function admKycView(a){
+  var box=$('abody'),d=a.data||{},im=d.img||{},urls={};
+  await Promise.all(['front','back'].filter(function(k){return im[k]}).map(async function(k){try{var g=await sb.storage.from('kyc-docs').createSignedUrl(im[k],900);if(g.data)urls[k]=g.data.signedUrl}catch(x){}}));
+  var L=[['Account email',a.email],['Submitted',new Date(a.created_at).toLocaleString()],['Full name',d.name],['ID type',d.id_type],['ID number',d.id_number],['Date of birth',d.dob],['Status',a.status]];
+  var gal=['front','back'].filter(function(k){return urls[k]}).map(function(k){return '<div style="flex:1 1 220px;max-width:340px"><a href="'+E(urls[k])+'" target="_blank" rel="noopener noreferrer"><img src="'+E(urls[k])+'" alt="ID '+k+'" style="width:100%;border-radius:10px"></a><small class="note">ID '+k+'</small></div>'}).join('');
+  box.innerHTML='<p><button class="btn g" id="kv-bk">← Back</button></p><p class="note">Check the name, number and date of birth on the photos match what the member typed, and that the ID looks genuine and not edited.</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px">'+(gal||'<span class="note">No photos found.</span>')+'</div><table>'+L.map(function(x){return '<tr><th style="text-align:left">'+x[0]+'</th><td>'+E(x[1]==null?'':x[1])+'</td></tr>'}).join('')+'</table>'
+   +'<label style="display:block;margin-top:10px">Message to the member (shown if rejected)<textarea id="kv-msg" rows="3" maxlength="300" style="width:100%">'+E(a.admin_message||'')+'</textarea></label><div class="adm-actions" style="margin:10px 0;flex-wrap:wrap"><button class="btn p" id="kv-ap">Approve</button><button class="btn g" id="kv-rj">Reject</button></div>';
+  $('kv-bk').onclick=admKyc;
+  async function decide(s){
+    var m=$('kv-msg').value.trim();if(s==='rejected'&&!m){alert('Write a short reason so the member knows what to fix.');return}
+    var u=await sb.from('kyc_verifications').update({status:s,admin_message:m||null,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('user_id',a.user_id).select('user_id');
+    if(u.error||!u.data||!u.data.length){alert('Could not save: '+(u.error?u.error.message:'no row changed')+'\nRun verification.sql in Supabase first.');return}
+    if(window.tfxLog)window.tfxLog('ID verification '+s,d.name||a.email);
+    if(window.tfxNotify)window.tfxNotify(a.user_id,s==='approved'?'Account verified':'Verification rejected',s==='approved'?'Your account is now verified.':('Your ID was not accepted: '+m).slice(0,180),'');
+    admKyc()}
+  $('kv-ap').onclick=function(){decide('approved')};$('kv-rj').onclick=function(){decide('rejected')};
+}
+if(window.AT)window.AT.kyc='ID verification';
+var og=window.admTab;
+window.admTab=admTab=async function(t){
+  if(t==='kyc'){var tb=$('atabs');if(tb)tb.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.t==='kyc')});var bx=$('abody');if(bx)bx.textContent='Loading…';if(!window.sb){if(bx)bx.textContent='Connect Supabase first.';return}return admKyc()}
+  return og.apply(this,arguments)};
+window.tfxVerify=open;
+/* Loans need a verified account (skipped for admins; if the table is not set up yet, loans stay open) */
+var ol=window.openLoan;
+window.openLoan=openLoan=async function(){
+  if(window.cur&&cur.role!=='admin'&&window.sb){
+    var s2=null;try{var r=await sb.from('kyc_verifications').select('status').eq('user_id',cur.id).maybeSingle();if(!r.error)s2=r.data?r.data.status:'none'}catch(e){}
+    if(s2!==null&&s2!=='approved'){say(s2==='pending'?'Your ID is still under review. You can apply once it is verified.':'Please verify your account with your ID before applying for a loan.');open();return}
+  }
+  return ol.apply(this,arguments)};
+})();
 </script>
 </body>
 </html>
