@@ -7,7 +7,7 @@
 <meta name="description" content="TAMINADO FX — professional market education, research, live learning events and practical tools.">
 <meta name="theme-color" content="#0B1630">
 <!-- Security (in-page layer; the server headers in .htaccess / nginx.conf add the rest) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://s3.tradingview.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' https: blob: mediastream:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://open.er-api.com https://api.coingecko.com; frame-src 'self' https://www.youtube-nocookie.com https://www.tradingview-widget.com https://s.tradingview.com https://widget.myfxbook.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://s3.tradingview.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' https: blob: mediastream:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://open.er-api.com https://api.coingecko.com https://cdn.jsdelivr.net https://storage.googleapis.com; frame-src 'self' https://www.youtube-nocookie.com https://www.tradingview-widget.com https://s.tradingview.com https://widget.myfxbook.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; worker-src 'self' blob:; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <style id="antiframe">html{display:none!important}
 
@@ -73,7 +73,7 @@ img,svg{max-width:100%}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
 
 /* ---------- header ---------- */
-header{position:fixed;left:0;right:0;top:var(--promo-offset,0px);z-index:90;background:color-mix(in srgb,var(--surface) 96%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+header{position:fixed;left:0;right:0;top:var(--promo-offset,0px);z-index:40;background:color-mix(in srgb,var(--surface) 96%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px);box-shadow:0 8px 24px rgba(0,0,0,.18)}
 body{padding-top:calc(66px + env(safe-area-inset-top,0px) + var(--promo-offset,0px))}
 .annc{position:fixed;left:0;right:0;top:0;z-index:100;display:none;background:linear-gradient(105deg,#17243D 0%,#0B1630 58%,#091226 100%);color:#fff;text-align:center;padding:10px 12px 12px;font-size:14px;font-weight:700;border-bottom:3px solid var(--gold);box-shadow:0 8px 28px rgba(0,0,0,.35)}
 .annc .promo-inner{max-width:1120px;margin:auto;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
@@ -1678,6 +1678,11 @@ input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;paddi
 .lc-scan[hidden]{display:none}
 @keyframes lcscan{0%{top:5%}50%{top:95%}100%{top:5%}}
 .lncam #lc-app{margin-top:2px;font-size:13px}
+
+.lc-g.ok{border-style:solid;border-color:#3fe0b0;box-shadow:0 0 24px rgba(63,224,176,.6)}
+.lv-hud{display:flex;gap:8px;justify-content:center;min-height:6px}.lv-hud span{width:38px;height:6px;border-radius:6px;background:rgba(255,255,255,.2)}.lv-hud span.d{background:#3fe0b0}.lv-hud span.n{background:#d4af37;animation:lvp 1s ease-in-out infinite}
+@keyframes lvp{50%{opacity:.35}}
+.ln-tile .lt-ac .btn{flex:1 1 100%}
 .lc-b{display:flex;gap:10px}
 .lr{width:100%;border-collapse:collapse}
 .lr th,.lr td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
@@ -2088,6 +2093,46 @@ html.tfx-pager .tfx-hub-cat:nth-child(1){animation-delay:.04s}html.tfx-pager .tf
 @media(prefers-reduced-motion:reduce){
   html.tfx-pager main>section[id].tfx-on,html.tfx-pager .tfx-stage .wrap,html.tfx-pager .tfx-pager-nav .wrap,html.tfx-pager .tfx-hub-cat{animation:none!important}
   .tfx-hub-links a:hover:before{animation:none}.tfx-prog,.tfx-totop{transition:none}
+}
+</style>
+<style id="tfx-layer-fix">
+/* Layer order: page < header(40) < offer banner(39 stays with page) < dashboards/dialogs(45+).
+   The header must never sit on top of any dialog, payment list, dashboard or overlay. */
+header{z-index:40!important}
+.annc,#annc{z-index:39!important}
+.modal{z-index:200!important}
+.dash{z-index:190!important}
+.p2pov{z-index:195!important}
+.bfov{z-index:196!important}
+.toast{z-index:260!important}
+.ckb{z-index:250!important}
+/* hide floating buttons behind open dialogs */
+body:has(.modal.show) .wa,body:has(.modal.show) .demo,body:has(.modal.show) .tfx-totop{visibility:hidden}
+</style>
+<style id="tfx-contacts-css">
+.tfx-contacts{margin:6px 0 24px;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.tfx-contacts[hidden]{display:none}
+.tfx-contacts-head{display:flex;flex-direction:column;gap:2px;margin-bottom:12px}
+.tfx-contacts-head strong{color:var(--text);font-size:15px}
+.tfx-contacts-head span{font-size:12.5px;color:var(--muted)}
+.tfx-contacts-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.tfx-ct{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg2)}
+.tfx-ct small{color:var(--muted);font-size:11.5px;letter-spacing:.04em;text-transform:uppercase}
+footer .tfx-ct a{margin:0}
+.tfx-ct-call{color:var(--text);font-weight:700;font-size:16px;text-decoration:none}
+.tfx-ct-call:hover{color:var(--gold)}
+.tfx-ct-wa{display:inline-block;padding:6px 12px;border-radius:999px;background:#25d366;color:#111!important;font-weight:700;font-size:12px;text-decoration:none}
+</style>
+<style id="tfx-search-center-fix">
+/* Phone search fix: bars are centred, full width, text never clipped, 16px stops iOS zoom-shift */
+input[type="search"]{-webkit-appearance:none;appearance:none;text-align:left;text-indent:0;font-size:16px!important;box-sizing:border-box;min-width:0}
+input[type="search"]::-webkit-search-decoration,input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none}
+.tfx-find{width:100%;box-sizing:border-box;margin-left:auto;margin-right:auto}
+.tfx-find input{width:100%!important;box-sizing:border-box;padding:13px 16px 13px 46px!important;text-indent:0!important;text-align:left}
+#tfxSiteSearch{width:100%!important;box-sizing:border-box;padding:12px 14px!important;text-indent:0!important}
+@media(max-width:700px){
+  header .nav .tfx-search-panel,.tfx-search-panel{position:fixed!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(92vw,440px)!important;max-width:92vw;box-sizing:border-box;top:70px;z-index:2000!important}
+  .tfx-find{max-width:100%}
 }
 </style>
 </head>
@@ -2838,6 +2883,34 @@ html.tfx-pager .tfx-hub-cat:nth-child(1){animation-delay:.04s}html.tfx-pager .tf
 <footer><div class="wrap">
 <div class="cols"><div><a class="logo tfx-footer-brand" href="#top" aria-label="TAMINADO FX home"><img src="taminado-logo.png" alt="TAMINADO FX — Trade, Learn, Grow"></a><p>Forex markets company: education, research and mentorship.</p><p id="coleg" style="margin-top:6px"></p></div>
 <div><a href="#about">Company</a><a href="#services">Services</a><a href="#group">Group</a><a href="#leadership">Leadership</a><a href="#courses">Courses</a><a href="#p2p-app" onclick="openP2P();return false">P2P Trading</a><a href="#loans">Loans</a><a href="#partners">Partners</a><a href="#team">Team</a><a href="#competitions">Competitions</a><a href="#resources">Glossary</a><a href="#investors">Investors</a><a href="#careers">Careers</a><a href="#press">Press</a><a href="#help">Help</a><a href="#compliance">Compliance</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></div></div>
+<section class="tfx-contacts" id="tfxContacts" aria-label="Contact TAMINADO FX" hidden>
+  <div class="tfx-contacts-head"><strong>Contact us</strong><span>Call or WhatsApp us directly</span></div>
+  <div class="tfx-contacts-list" id="tfxContactsList"></div>
+</section>
+<script id="tfx-contacts-config">
+/* ===== PUT YOUR PHONE NUMBERS HERE =====
+   One line per number. Use the international format with no spaces in "phone" (e.g. 265999123456).
+   label = text shown above the number, show = how the number is displayed.
+   Set whatsapp:true to also show a WhatsApp button. Leave the list empty to hide this block. */
+(function(){
+  var CONTACTS=[
+    // {label:'Customer Support', show:'+265 999 123 456', phone:'265999123456', whatsapp:true},
+    // {label:'Payments & P2P',   show:'+265 888 123 456', phone:'265888123456', whatsapp:true},
+  ];
+  var box=document.getElementById('tfxContacts'),list=document.getElementById('tfxContactsList');
+  if(!box||!list)return;
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  /* Admin Panel > Learning & Tools > Phone Numbers calls this with the saved list */
+  window.tfxRenderContacts=function(arr){
+    var L=(arr&&arr.length)?arr:CONTACTS;
+    list.innerHTML=L.map(function(c){var d=String(c.phone||'').replace(/\D/g,'');if(!d)return'';
+      return'<div class="tfx-ct"><small>'+esc(c.label||'Phone')+'</small><a class="tfx-ct-call" href="tel:+'+d+'">'+esc(c.show||('+'+d))+'</a>'+
+      (c.whatsapp&&c.whatsapp!=='no'?'<a class="tfx-ct-wa" href="https://wa.me/'+d+'" target="_blank" rel="noopener noreferrer">WhatsApp</a>':'')+'</div>'}).join('');
+    box.hidden=!list.innerHTML.trim();
+  };
+  window.tfxRenderContacts(null);
+})();
+</script>
 <section class="social-follow" id="social-follow" aria-label="Follow TAMINADO FX" hidden>
   <div class="social-follow-head"><strong>Follow TAMINADO FX</strong><span>Connect with the community</span></div>
   <div class="soc" id="cosoc" aria-label="TAMINADO FX social media links"></div>
@@ -3235,7 +3308,17 @@ async function setUser(u){
   if(seq!==setSeq)return;
   renderAll()}
 
-async function logout(){if(sb){await sb.auth.signOut()}store('tfx_user',null);await setUser(null)}
+async function logout(){
+  window.__tfxLogout=true; /* history helpers must not go back while logging out (that was exiting the site) */
+  try{if(sb){await sb.auth.signOut()}}catch(e){}
+  store('tfx_user',null);
+  try{if(navigator.clearAppBadge)navigator.clearAppBadge()}catch(e){}
+  try{await setUser(null)}catch(e){}
+  try{if(typeof window.closeDash==='function')window.closeDash()}catch(e){}
+  try{if(typeof window.closeP2P==='function')window.closeP2P()}catch(e){}
+  try{var _m=document.getElementById('mnav'),_b=document.getElementById('mb');if(_m&&_m.classList.contains('open')){_m.classList.remove('open');if(_b)_b.setAttribute('aria-expanded','false')}}catch(e){}
+  document.body.style.overflow='';
+  setTimeout(function(){window.__tfxLogout=false;try{if(typeof openAuth==='function'&&!cur)openAuth('in')}catch(e){}},450)}
 
 $('af').addEventListener('submit',async function(e){
   e.preventDefault();var em=clean($('ae').value,200).toLowerCase(),pw=$('ap').value,nm=clean($('an').value,120),msg=$('am2'),btn=$('ab');
@@ -3865,9 +3948,9 @@ async function openLoan2(){
  var sec=function(n,t,sub){return '<div class="ln-sec"><div class="ln-sh"><span class="n">'+n+'</span><div><h4>'+t+'</h4><small>'+sub+'</small></div></div>'};
  var chk=function(id,t){return '<label class="ln-chk"><input type="checkbox" id="'+id+'"><span>'+t+'</span></label>'};
  var KI={"front": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2.5\" y=\"5\" width=\"19\" height=\"14\" rx=\"2.5\"/><circle cx=\"8.5\" cy=\"11\" r=\"2.3\"/><path d=\"M5 16c.8-1.8 2.2-2.6 3.5-2.6S11.2 14.2 12 16M14 9.5h5M14 12.5h5\"/></svg>", "back": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2.5\" y=\"5\" width=\"19\" height=\"14\" rx=\"2.5\"/><path d=\"M2.5 9.5h19M6 15h5M15 15h3\"/></svg>", "face": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2\"/><circle cx=\"12\" cy=\"10.5\" r=\"3\"/><path d=\"M6.8 18c.9-2.4 2.9-3.5 5.2-3.5s4.3 1.1 5.2 3.5\"/></svg>"};
- var KS={front:['1','Front side of your National ID','Photo, name and ID number must be readable'],back:['2','Back side of your National ID','Barcode and address side'],face:['3','Live face scan','Look straight at the camera, no hat or glasses']};
+ var KS={front:['1','Front side of your National ID','Photo, name and ID number must be readable'],back:['2','Back side of your National ID','Barcode and address side'],face:['3','Live face scan','Live check: you will be asked to move your head and blink. Photos and screens are rejected']};
  var CAMI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',UPI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>';
- var tile=function(k,t,btn){var m=KS[k];return '<div class="ln-tile" id="ltl-'+k+'"><div class="lt-top"><span class="lt-ic">'+m[0]+'</span><div class="lt-tt"><strong>'+t+'</strong><em>'+m[2]+'</em></div><span class="lt-st" id="lts-'+k+'">Not taken yet</span></div><div class="lt-pv'+(k==='face'?' face':'')+'">'+KI[k]+'<img id="lti-'+k+'" alt="" style="display:none"></div><div class="lt-ac"><button type="button" class="btn p" data-cap="'+k+'">'+CAMI+'<span>'+btn+'</span></button><label class="btn g">'+UPI+'<span>Upload</span><input type="file" accept="image/*" data-up="'+k+'" style="display:none"></label></div></div>'};
+ var tile=function(k,t,btn){var m=KS[k];return '<div class="ln-tile" id="ltl-'+k+'"><div class="lt-top"><span class="lt-ic">'+m[0]+'</span><div class="lt-tt"><strong>'+t+'</strong><em>'+m[2]+'</em></div><span class="lt-st" id="lts-'+k+'">Not taken yet</span></div><div class="lt-pv'+(k==='face'?' face':'')+'">'+KI[k]+'<img id="lti-'+k+'" alt="" style="display:none"></div><div class="lt-ac"><button type="button" class="btn p" data-cap="'+k+'">'+CAMI+'<span>'+btn+'</span></button></div></div>'};
  var SHI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>';
  var lim=(+C.min?'min "'+(+C.min)+'" ':'')+(+C.max?'max="'+(+C.max)+'"':'');
  b.innerHTML='<div id="ln-links"></div><div class="ln-top"><p>For people in Malawi only. Fill in everything honestly: we verify your documents before any decision.</p><div class="kyc-pg" style="margin:0"><div class="kyc-pgt"><span>Application completion</span><b id="ln-pgn">0%</b></div><div class="kyc-bar"><i id="ln-pgb"></i></div></div><div class="ln-sv" id="ln-sv"><span class="dot"></span><span id="ln-svt">Auto-save is on. Your answers are kept on this device.</span><button type="button" id="ln-clr">Clear draft</button></div><div class="ln-leg" style="margin-top:8px"><i>*</i> Required field. ID photos are not saved in the draft.</div></div>'+
@@ -3879,12 +3962,12 @@ async function openLoan2(){
  '<div id="ln-sum" style="margin:0 0 4px"></div>'+
  '</div>'+sec(4,'Payout account','Where we send the money')+sel('Receive money through','ln-pm',['Airtel Money','TNM Mpamba','National Bank of Malawi','Standard Bank','FDH Bank','NBS Bank','First Capital Bank','Centenary Bank','Other bank'])+inp('Account / phone number','ln-acct','text','maxlength="30"')+
  '</div>'+sec(5,'Guarantor','Someone who can vouch for you')+inp('Guarantor full name','ln-gn','text','maxlength="80"')+inp('Guarantor phone number','ln-gp','tel','maxlength="20"')+inp('Relationship to you','ln-gr','text','maxlength="40"')+
- '</div><div class="kyc"><div class="kyc-h"><span class="kyc-sh">'+SHI+'</span><div><h4>Identity verification</h4><small>Encrypted, stored privately, used only to verify you</small></div></div><div class="kyc-pg"><div class="kyc-pgt"><span>Verification progress</span><b id="kyc-n">0 of 3 captured</b></div><div class="kyc-bar"><i id="kyc-b"></i></div></div><ul class="kyc-tips"><li>Good lighting</li><li>ID flat on a plain surface</li><li>All 4 corners in frame</li><li>No glare or blur</li></ul>'+tile('front','National ID: FRONT','Take photo')+tile('back','National ID: BACK','Take photo')+tile('face','Live face scan','Start scan')+'</div>'+
+ '</div><div class="kyc"><div class="kyc-h"><span class="kyc-sh">'+SHI+'</span><div><h4>Identity verification</h4><small>Encrypted, stored privately, used only to verify you</small></div></div><div class="kyc-pg"><div class="kyc-pgt"><span>Verification progress</span><b id="kyc-n">0 of 3 captured</b></div><div class="kyc-bar"><i id="kyc-b"></i></div></div><ul class="kyc-tips"><li>Good lighting</li><li>ID flat on a plain surface</li><li>All 4 corners in frame</li><li>No glare or blur</li></ul>'+tile('front','National ID: FRONT','Scan ID front')+tile('back','National ID: BACK','Scan ID back')+tile('face','Live face scan','Start live face scan')+'</div>'+
  sec(7,'Confirm &amp; submit','Tick every box to continue')+chk('ln-c1','I am a Malawian citizen or permanent resident and my National ID is valid.')+chk('ln-c2','All the information I gave is true. I understand false information will cancel my application.')+chk('ln-c3','I allow TAMINADO to verify my documents and check my credit record with licensed credit reference services.')+chk('ln-c4','I allow TAMINADO to store and use my personal data, ID photos and face scan to process this application.')+chk('ln-c5','I will not use this loan for forex, crypto or other trading.')+chk('ln-c6','I have read the interest, repayment period and late charges shown above and I accept them.')+
  '</div><p class="note" id="ln-err" style="color:#e05a5a;min-height:18px"></p><button class="btn p" id="ln-go" style="width:100%">Submit application</button>';
  var upd=function(){var a=+$('ln-amt').value,p=P[+$('ln-plan').value];$('ln-sum').innerHTML=a>0?window.loanSummary(a,p):'<p class="note" style="margin:0">Enter the amount to see what you will repay.</p>'};
  lnRestore();$('ln-amt').oninput=upd;$('ln-plan').onchange=upd;upd();lnAuto(upd);
- b.querySelectorAll('[data-cap]').forEach(function(x){x.onclick=function(){lnTake(x.dataset.cap)}});b.querySelectorAll('[data-up]').forEach(function(x){x.onchange=function(){var f=x.files&&x.files[0];x.value='';if(f)lnUse(x.dataset.up,f)}});
+ b.querySelectorAll('[data-cap]').forEach(function(x){x.onclick=function(){lnTake(x.dataset.cap)}});
  $('ln-go').onclick=loanSubmit;lnFillLinks('ln-links');
  try{var q=await tmo(sb.from('loan_applications').select('*').eq('user_id',cur.id).order('created_at',{ascending:false}).limit(1),6000);
   var ex=!q.error&&q.data&&q.data[0];
@@ -3892,16 +3975,97 @@ async function openLoan2(){
    b.innerHTML=lnStatusCard(ex)}
  }catch(e){}
 }
+
+/* ---------- live person check (face landmarks + blendshapes, runs on the device) ---------- */
+var LV={p:null};
+function lvLoad(){
+ if(LV.p)return LV.p;
+ var base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+ LV.p=(async function(){
+  var m=await import(base+'/vision_bundle.mjs');
+  var fs=await m.FilesetResolver.forVisionTasks(base+'/wasm');
+  var mk=function(d){return m.FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',delegate:d},runningMode:'VIDEO',numFaces:2,outputFaceBlendshapes:true})};
+  try{return await mk('GPU')}catch(e){return await mk('CPU')}
+ })();
+ LV.p.catch(function(){LV.p=null});
+ return LV.p;
+}
+async function lnLive(v,ov,t){
+ var g=ov.querySelector('.lc-g'),hud=ov.querySelector('#lv-hud'),sc=ov.querySelector('#lc-s');
+ var fail=function(m){t.textContent=m;g.classList.remove('ok');sc.hidden=true;return null};
+ t.textContent='Loading secure face check…';
+ var lm;
+ try{lm=await Promise.race([lvLoad(),new Promise(function(_,r){setTimeout(function(){r(new Error('timeout'))},30000)})])}
+ catch(e){return fail('The face check could not load. Check your internet connection, then tap Try again.')}
+ var steps=[
+  {k:'center',t:'Look straight at the camera and hold still'},
+  {k:'turn1',t:'Slowly turn your head to ONE side'},
+  {k:'turn2',t:'Now slowly turn to the OTHER side'},
+  {k:'blink',t:'Blink your eyes twice'},
+  Math.random()<.5?{k:'mouth',t:'Open your mouth wide, then close it'}:{k:'smile',t:'Give a big smile'}
+ ];
+ var st={i:0,hold:0,t0:performance.now(),pause:0,r0:0.5,rs:0,dir:0,bs:0,blinks:0,closed:false,mo:0,mopen:false},shots=[];
+ var paint=function(){hud.innerHTML=steps.map(function(s,j){return '<span class="'+(j<st.i?'d':j===st.i?'n':'')+'"></span>'}).join('')};
+ hud.hidden=false;sc.hidden=false;g.classList.remove('ok');paint();t.textContent=steps[0].t;
+ return new Promise(function(done){
+  var last=0;
+  var next=function(now){
+   shots.push(lnShot(v));st.i++;st.t0=now;st.hold=0;st.pause=now+700;g.classList.add('ok');paint();
+   setTimeout(function(){g.classList.remove('ok')},600);
+   if(st.i>=steps.length){
+    sc.hidden=true;t.textContent='Live person confirmed ✓';
+    Promise.all(shots).then(function(bl){done({blobs:[bl[0],bl[bl.length-1]],challenge:'turned head both ways, blinked twice, '+(steps[4].k==='mouth'?'opened mouth':'smiled')})});
+   }else t.textContent=steps[st.i].t;
+  };
+  var tick=function(now){
+   if(!document.body.contains(ov)){done(null);return}
+   if(now-last<66){requestAnimationFrame(tick);return}last=now;
+   try{
+    var s=steps[st.i];
+    if(now<st.pause){requestAnimationFrame(tick);return}
+    if(now-st.t0>(s.k==='center'?25000:20000)){done(fail('Time ran out. Tap Try again and follow the steps.'));return}
+    var res=lm.detectForVideo(v,now),f=res&&res.faceLandmarks;
+    if(!f||!f.length){st.hold=0;t.textContent='We cannot see your face. Look at the camera.';requestAnimationFrame(tick);return}
+    if(f.length>1){st.hold=0;t.textContent='Only one person in the frame, please.';requestAnimationFrame(tick);return}
+    var p=f[0],a=p[234],b=p[454],n=p[1],w=b.x-a.x;
+    if(w<.01){requestAnimationFrame(tick);return}
+    var r=(n.x-a.x)/w,cx=(a.x+b.x)/2;
+    var bs={};((res.faceBlendshapes&&res.faceBlendshapes[0]&&res.faceBlendshapes[0].categories)||[]).forEach(function(c){bs[c.categoryName]=c.score});
+    var blink=((bs.eyeBlinkLeft||0)+(bs.eyeBlinkRight||0))/2,jaw=bs.jawOpen||0,smile=((bs.mouthSmileLeft||0)+(bs.mouthSmileRight||0))/2;
+    var sizeOk=w>.2&&w<.8;
+    if(!sizeOk){st.hold=0;t.textContent=w<=.2?'Move a little closer.':'Move a little back.';requestAnimationFrame(tick);return}
+    if(s.k==='center'){
+     var ok1=Math.abs(cx-.5)<.2&&Math.abs(n.y-.5)<.22&&Math.abs(r-.5)<.1&&blink<.35&&jaw<.3;
+     if(ok1){st.hold++;st.rs+=r;if(st.hold>=12){st.r0=st.rs/st.hold;next(now);requestAnimationFrame(tick);return}}else{st.hold=0;st.rs=0;t.textContent='Centre your face in the oval and look straight ahead.'}
+    }else if(s.k==='turn1'||s.k==='turn2'){
+     var d=r-st.r0,dir=d>.12?1:d<-.12?-1:0;
+     if(dir&&(s.k==='turn1'||dir===-st.dir)){st.hold++;if(st.hold>=4){if(s.k==='turn1')st.dir=dir;next(now);requestAnimationFrame(tick);return}}else st.hold=0;
+    }else if(s.k==='blink'){
+     if(Math.abs(r-st.r0)<.2){
+      if(blink>.5)st.closed=true;
+      else if(blink<.28&&st.closed){st.closed=false;st.blinks++;if(st.blinks>=2){next(now);requestAnimationFrame(tick);return}}
+     }
+    }else if(s.k==='mouth'){
+     if(jaw>.5)st.mopen=true;else if(jaw<.2&&st.mopen){next(now);requestAnimationFrame(tick);return}
+    }else if(s.k==='smile'){
+     if(smile>.55){st.hold++;if(st.hold>=5){next(now);requestAnimationFrame(tick);return}}else st.hold=0;
+    }
+   }catch(e){}
+   requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+ });
+}
 function lnShot(v){var w=v.videoWidth,h=v.videoHeight,k=Math.min(1,1100/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);var x=c.getContext('2d');x.drawImage(v,0,0,c.width,c.height);x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,c.height-22,c.width,22);x.fillStyle='#fff';x.font='13px sans-serif';x.fillText('TAMINADO '+new Date().toLocaleString(),8,c.height-7);return new Promise(function(r){c.toBlob(r,'image/jpeg',.72)})}
 function lnCam(mode){
  return new Promise(async function(done){
   var face=mode==='selfie',ov=document.createElement('div'),stream=null,gone=false;ov.className='lncam';
-  ov.innerHTML='<p class="lc-t" id="lc-t">Starting camera... tap Allow if your browser asks.</p><div class="lc-box"><video id="lc-v" playsinline muted autoplay'+(face?' style="transform:scaleX(-1)"':'')+'></video><div class="lc-g '+(face?'face':'card')+'"></div><div class="lc-scan" id="lc-s" hidden></div></div><div class="lc-b"><button type="button" class="btn p" id="lc-ok" disabled>'+(face?'Start face scan':'Capture')+'</button><button type="button" class="btn g" id="lc-x">Cancel</button></div><button type="button" class="btn g" id="lc-app">Camera not showing? Use phone camera app</button>';
+  ov.innerHTML='<p class="lc-t" id="lc-t">Starting camera... tap Allow if your browser asks.</p><div class="lc-box"><video id="lc-v" playsinline muted autoplay'+(face?' style="transform:scaleX(-1)"':'')+'></video><div class="lc-g '+(face?'face':'card')+'"></div><div class="lc-scan" id="lc-s" hidden></div></div><div class="lc-b"><button type="button" class="btn p" id="lc-ok" disabled>'+(face?'Start live check':'Scan ID')+'</button><button type="button" class="btn g" id="lc-x">Cancel</button></div><div class="lv-hud" id="lv-hud" hidden></div>';
   document.body.appendChild(ov);
   var fin=function(r){gone=true;try{stream&&stream.getTracks().forEach(function(t){t.stop()})}catch(e){}ov.remove();done(r)};
   var tt=ov.querySelector('#lc-t'),v=ov.querySelector('#lc-v'),ok=ov.querySelector('#lc-ok');
   ov.querySelector('#lc-x').onclick=function(){fin(null)};
-  ov.querySelector('#lc-app').onclick=async function(){var r=await lnFile(face?'face':'id');if(r)fin(r)};
+  if(face){lvLoad().catch(function(){})}
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ov.remove();done({err:'NoApi'});return}
   /* No timeout here: the browser permission popup can stay open as long as the person needs. */
   var tries=[{video:{facingMode:face?'user':{ideal:'environment'}},audio:false},{video:true,audio:false}],err=null;
@@ -3912,23 +4076,20 @@ function lnCam(mode){
   if(gone)return;
   if(!stream){ov.remove();gone=true;done({err:(err&&err.name)||'Error'});return}
   v.muted=true;v.defaultMuted=true;v.autoplay=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.setAttribute('muted','');v.srcObject=stream;
-  tt.textContent=face?'Position your face inside the oval':'Fit the ID card inside the frame';
+  tt.textContent=face?'Put your face inside the oval, then tap Start live check':'Fit the ID card inside the frame';
   var ready=function(){if(v.videoWidth&&!gone)ok.disabled=false};
   v.onloadedmetadata=function(){try{v.play()}catch(e){}ready()};v.onplaying=ready;v.onresize=ready;
   v.onclick=function(){try{v.play()}catch(e){}ready()};
   try{await v.play()}catch(e){}
   ready();
-  setTimeout(function(){if(!gone&&!v.videoWidth)tt.textContent='The picture is not showing yet. Tap the black box once, or use the phone camera app button below.'},5000);
+  setTimeout(function(){if(!gone&&!v.videoWidth)tt.textContent='The picture is not showing yet. Tap the black box once. If it stays black, open the site in Chrome.'},5000);
   ok.onclick=async function(){
    var t=tt;ok.disabled=true;
    if(!v.videoWidth){t.textContent='Camera is not ready yet. Try again.';ok.disabled=false;return}
    if(!face){fin({blobs:[await lnShot(v)]});return}
-   var cs=['Turn your head slowly to the LEFT','Turn your head slowly to the RIGHT','SMILE at the camera','Look UP, then back at the camera','Blink twice slowly'],ch=cs[Math.floor(Math.random()*cs.length)],sc=ov.querySelector('#lc-s');
-   sc.hidden=false;
-   var seq=async function(m,n){for(var k=n;k>0;k--){t.textContent=m+' ('+k+')';await new Promise(function(r){setTimeout(r,1000)})}};
-   await seq('Look straight at the camera. Scanning...',3);var b1=await lnShot(v);
-   await seq(ch+'. Keep scanning...',3);var b2=await lnShot(v);
-   sc.hidden=true;fin({blobs:[b1,b2],challenge:ch})
+   var res=await lnLive(v,ov,t);
+   if(!res){ok.disabled=false;ok.textContent='Try again';return}
+   fin({blobs:res.blobs,challenge:res.challenge,live:true})
   }
  })
 }
@@ -3945,9 +4106,9 @@ function lnUse(kind,f){
 function lnSet(kind,r){
  window.LNIMG[kind]=r;
  var im=$('lti-'+kind);im.src=URL.createObjectURL(r.blobs[0]);im.style.display='block';
- $('lts-'+kind).textContent=r.fallback?'Uploaded ✓':'Captured ✓';
+ $('lts-'+kind).textContent=r.live?'Live person verified ✓':'Scanned ✓';
  var tl=$('ltl-'+kind);if(tl)tl.classList.add('done');
- var bt=$('loanb').querySelector('[data-cap="'+kind+'"]');if(bt){var sp=bt.querySelector('span');(sp||bt).textContent='Retake'}
+ var bt=$('loanb').querySelector('[data-cap="'+kind+'"]');if(bt){var sp=bt.querySelector('span');(sp||bt).textContent='Scan again'}
  var n=['front','back','face'].filter(function(k){return window.LNIMG[k]}).length;
  var nn=$('kyc-n'),bb=$('kyc-b');if(nn)nn.textContent=n+' of 3 captured';if(bb)bb.style.width=(n/3*100)+'%';try{lnProg()}catch(e){}
 }
@@ -3986,7 +4147,7 @@ function lnAuto(upd){
 }
 async function lnTake(kind){
  var r=await lnCam(kind==='face'?'selfie':'id');
- if(r&&r.err){var m={NotAllowedError:'Camera permission is blocked. Allow camera for this site in your browser settings, or tap Upload photo.',SecurityError:'The camera needs a secure (https) page. Tap Upload photo instead.',NotFoundError:'No camera was found on this device. Tap Upload photo instead.',NotReadableError:'The camera is being used by another app. Close it and try again, or tap Upload photo.',Timeout:'The camera did not start. If you opened this inside WhatsApp or Facebook, open the site in Chrome. Or tap Upload photo.',NoApi:'This browser cannot open the camera here. Open the site in Chrome, or tap Upload photo.'};toast(m[r.err]||'Camera could not start. Tap Upload photo instead.');return}
+ if(r&&r.err){var m={NotAllowedError:'Camera permission is blocked. Allow camera for this site in your browser settings, then scan again.',SecurityError:'The camera needs a secure (https) page.',NotFoundError:'No camera was found on this device. Scanning needs a working camera.',NotReadableError:'The camera is being used by another app. Close it and try again.',Timeout:'The camera did not start. If you opened this inside WhatsApp or Facebook, open the site in Chrome.',NoApi:'This browser cannot open the camera here. Open the site in Chrome.'};toast(m[r.err]||'Camera could not start. Please try again.');return}
  if(!r||!r.blobs||!r.blobs[0])return;
  lnSet(kind,r)
 }
@@ -4013,7 +4174,7 @@ async function loanSubmit(){
  var L=window.LNIMG||{};
  if(!L.front)return bad('Please take a photo of the FRONT of your National ID.');
  if(!L.back)return bad('Please take a photo of the BACK of your National ID.');
- if(!L.face)return bad('Please complete the live face scan.');
+ if(!L.face||!L.face.live)return bad('Please complete the live face scan.');
  for(var i=1;i<=6;i++)if(!$('ln-c'+i).checked)return bad('Please tick every confirmation box.');
  d.phone=mwPhone(d.phone);d.gphone=mwPhone(d.gphone);
  var calc=window.loanCalc(d.amount,plan);
@@ -4836,11 +4997,23 @@ loadLive();loadPosts();renderJournal();
     if(cur.plan==='free')a.appendChild(btn('Upgrade to Mastery','btn p sm',function(){openPay()}));
     a.appendChild(btn('My payments','btn g sm',function(){openMyPay()}));a.appendChild(btn('My loan','btn g sm',function(){openMyLoan()}));
     if(cur.role==='admin')a.appendChild(btn('Admin panel','btn g sm',function(){openAdmin()}));
-    a.appendChild(btn('Log out','btn g sm',function(){closeDash();logout()}));c.appendChild(a);b.appendChild(c)}
+    a.appendChild(btn('Log out','btn g sm',function(){logout()}));c.appendChild(a);b.appendChild(c)}
 
   var VIEWS={dash:vDash,edu:vEdu,tools:vTools,com:vCom,ref:vRef,lb:vLb,jr:vJr,live:vLive,news:vNews,acct:vAcct};
+  function renderLoggedOut(){
+    var b=$('dview');b.innerHTML='';$('dtitle').textContent='Logged out';
+    document.querySelectorAll('#dside .dn').forEach(function(x){x.classList.remove('on')});
+    var c=card();c.style.marginTop='18px';c.style.maxWidth='640px';c.style.textAlign='center';
+    var h=el('h3');h.textContent='You are logged out';c.appendChild(h);
+    var t=el('p','note');t.textContent='Your account is safe. Sign in again to continue, or leave whenever you are ready.';c.appendChild(t);
+    var a=el('div','shopact');a.style.marginTop='14px';a.style.justifyContent='center';
+    a.appendChild(btn('Sign in','btn p sm',function(){openAuth('in')}));
+    a.appendChild(btn('Create account','btn g sm',function(){openAuth('up')}));
+    a.appendChild(btn('Back to site','btn g sm',function(){closeDash()}));
+    c.appendChild(a);b.appendChild(c)}
   function renderDash(){
-    if(!isOpen||!cur)return;
+    if(!isOpen)return;
+    if(!cur){renderLoggedOut();return}
     var b=$('dview');b.innerHTML='';
     document.querySelectorAll('#dside .dn').forEach(function(x){x.classList.toggle('on',x.dataset.v===dv)});
     DV.forEach(function(x){if(x[0]===dv)$('dtitle').textContent=x[1]});
@@ -4868,12 +5041,13 @@ loadLive();loadPosts();renderJournal();
     if(!isOpen)return;
     isOpen=false;$('dash').classList.remove('show');$('dside').classList.remove('open');
     document.body.style.overflow='';
-    if(dashHistory&&!closingDashFromPop){
+    if(dashHistory&&!closingDashFromPop&&!window.__tfxLogout){
       dashHistory=false;
       try{history.back()}catch(e){}
     }else{dashHistory=false}
   };
   window.addEventListener('popstate',function(){
+    if(window.__bfxOpen)return;
     if(isOpen){
       closingDashFromPop=true;
       closeDash();
@@ -4882,7 +5056,7 @@ loadLive();loadPosts();renderJournal();
   });
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&isOpen&&!document.querySelector('.modal.show'))closeDash()},true);
   var _rd=renderAll;
-  renderAll=function(){_rd();if(isOpen){if(!cur)closeDash();else renderDash()}};
+  renderAll=function(){_rd();if(isOpen)renderDash()};
 })();
 /* ---------- competitions, leaderboard, glossary, downloads, cookie notice ---------- */
 (function(){
@@ -5223,7 +5397,7 @@ window.openP2PSettings=async function(){await window.openP2P();V.order=null;V.ta
 window.closeP2P=function(){
   if(!ov.classList.contains('show'))return;
   stopP2P();
-  if(p2pHistory&&!p2pClosingFromPop){
+  if(p2pHistory&&!p2pClosingFromPop&&!window.__tfxLogout){
     p2pHistory=false;
     try{history.back()}catch(e){}
   }else{
@@ -5242,7 +5416,13 @@ window.returnToP2PHome=function(){
   return false;
 };
 window.addEventListener('popstate',function(){
+  if(window.__bfxOpen)return;
   if(ov.classList.contains('show')){
+    /* Back inside P2P: first close the trade sheet, then leave an order, only then leave P2P */
+    var stay=false;
+    if(sheet.classList.contains('show')){closeTrade();stay=true}
+    else if(V.order){V.order=null;V.tab='orders';try{render()}catch(e){}stay=true}
+    if(stay){try{history.pushState({taminadoP2P:true},'','#p2p-app');p2pHistory=true}catch(e){}return}
     p2pClosingFromPop=true;
     stopP2P();
     p2pHistory=false;
@@ -6035,7 +6215,9 @@ function applyProp(p){
   var d=ce('p','risk',(p.disclosure||DEF.prop.disclosure));d.style.marginTop='14px';host.appendChild(d);
 }
 function applyAll(){
-  if(PF&&PF.step===0)pfRender();
+  try{if(window.tfxRenderContacts)window.tfxRenderContacts(CMS.contacts&&CMS.contacts.length?CMS.contacts:null)}catch(e){}
+  try{pfApplySettings()}catch(e){}
+  try{if(PF&&PF.step===0)pfRender()}catch(e){}
   if(CMS.prop){if(CMS.prop.cards&&CMS.prop.cards.length)fill('#propfirm .grid',CMS.prop.cards);applyProp(CMS.prop);touched.prop=1}else if(touched.prop){fill('#propfirm .grid',DEF.propcards);applyProp(null);touched.prop=0}
   if(CMS.tools&&CMS.tools.length){fill('#premiumtools .grid',CMS.tools);touched.tools=1}else if(touched.tools){fill('#premiumtools .grid',DEF.tools);touched.tools=0}
   if(CMS.modules&&CMS.modules.length){fill('#courses .wrap > .grid:not(#courseList)',CMS.modules);touched.modules=1}else if(touched.modules){fill('#courses .wrap > .grid:not(#courseList)',DEF.modules);touched.modules=0}
@@ -6061,6 +6243,16 @@ pull();
 /* ---------- Prop Firm Finder (public tool) ---------- */
 var COUNTRIES=['Malawi','Zambia','Zimbabwe','Tanzania','Uganda','Kenya','Nigeria','Ghana','Cameroon','South Africa','Ethiopia','Egypt','Morocco','India','Pakistan','United Arab Emirates','United Kingdom','United States','Canada','Other'];
 var PF={step:0,a:{}};
+var PFS_DEF={enabled:'yes',heading:'Prop Firm Finder.',sub:'Answer 8 quick questions and see which prop firms fit your budget, country, trading style and rules.',maxResults:5,disclaimer:'',emptyMsg:'The firm database is being updated. Please check back soon.'};
+function pfSet(){return Object.assign({},PFS_DEF,CMS.finder||{})}
+function pfApplySettings(){
+  var sec=$('propfinder');if(!sec)return;var S=pfSet();
+  sec.style.display=(S.enabled==='no'&&!isAdminUser())?'none':'';
+  var h=sec.querySelector('h2'),sb2=sec.querySelector('.sub');
+  if(h)h.textContent=S.heading||PFS_DEF.heading;if(sb2)sb2.textContent=S.sub||PFS_DEF.sub;
+  var rk=sec.querySelector('p.risk');if(rk&&S.disclaimer&&String(S.disclaimer).trim()){rk.textContent=S.disclaimer}
+  if(S.enabled==='no'&&isAdminUser()&&h&&h.textContent.indexOf('(hidden')<0)h.textContent+=' (hidden from visitors)';
+}
 var PFQ=[
  {k:'market',q:'What do you trade?',o:[['forex','Forex / CFDs'],['futures','Futures']]},
  {k:'budget',q:'What is your budget for the evaluation fee?',o:[['50','Up to $50'],['100','Up to $100'],['250','Up to $250'],['500','Up to $500'],['1000000','More than $500']]},
@@ -6075,7 +6267,8 @@ var DDL={static:'Static drawdown',eod:'End-of-day trailing drawdown',balance:'Ba
 var STL={'1':'1-step','2':'2-step',instant:'Instant funding',mixed:'Several challenge types'};
 function pfFirms(){return (CMS.firms||[]).filter(function(f){return f&&f.name})}
 function isAdminUser(){try{return typeof cur!=='undefined'&&cur&&cur.role==='admin'}catch(e){return false}}
-function pfScore(f,a){
+function pfScore(f,a){try{return pfScore0(f,a)}catch(e){return null}}
+function pfScore0(f,a){
   var r=[],w=[],t=50,budget=+a.budget||1e6;
   if(f.market!=='both'&&f.market!==a.market)return null;
   var rs=String(f.restricted||'').toLowerCase().split(/[,;\n]/).map(function(x){return x.trim()}).filter(Boolean);
@@ -6100,7 +6293,7 @@ function pfScore(f,a){
 function pfRender(){
   var h=$('pfWizard');if(!h)return;h.textContent='';
   var firms=pfFirms();
-  if(!firms.length){h.appendChild(ce('p','','The firm database is being updated. Please check back soon.'));if(isAdminUser())h.appendChild(ce('p','note','Admin: add firms in Admin → Learning & Tools → Prop Firm Finder.'));return}
+  if(!firms.length){h.appendChild(ce('p','',pfSet().emptyMsg||PFS_DEF.emptyMsg));if(isAdminUser())h.appendChild(ce('p','note','Admin: add firms in Admin → Learning & Tools → Prop Firm Finder.'));return}
   if(PF.step>=PFQ.length)return pfResults(h,firms);
   var q=PFQ[PF.step];
   h.appendChild(ce('span','k','QUESTION '+(PF.step+1)+' OF '+PFQ.length));
@@ -6113,7 +6306,7 @@ function pfRender(){
   if(PF.step>0){var bk=ce('button','btn g sm','← Back');bk.type='button';bk.style.marginTop='14px';bk.onclick=function(){PF.step--;pfRender()};h.appendChild(bk)}
 }
 function pfResults(h,firms){
-  var out=firms.map(function(f){return pfScore(f,PF.a)}),ok=out.filter(function(x){return x&&x.f}).sort(function(a,b){return b.pct-a.pct}).slice(0,5);
+  var out=firms.map(function(f){return pfScore(f,PF.a)}),ok=out.filter(function(x){return x&&x.f}).sort(function(a,b){return b.pct-a.pct}).slice(0,Math.max(1,Math.min(20,+pfSet().maxResults||5)));
   var ex={country:0,bots:0,budget:0};out.forEach(function(x){if(x&&x.excluded)ex[x.excluded]++});
   h.appendChild(ce('span','k','YOUR RESULTS'));
   h.appendChild(ce('h3','',ok.length?'Your best-fit prop firms':'No firm matches every answer'));
@@ -6148,7 +6341,8 @@ function pfResults(h,firms){
   em.appendChild(inp);em.appendChild(jb);em.appendChild(jm);h.appendChild(em);
   var rt=ce('button','btn g sm','↻ Retake the quiz');rt.type='button';rt.style.marginTop='14px';rt.onclick=function(){PF.step=0;PF.a={};pfRender()};h.appendChild(rt);
 }
-pfRender();
+try{pfRender()}catch(e){var _w=$('pfWizard');if(_w)_w.textContent='The finder could not start. Please refresh the page.'}
+try{pfApplySettings()}catch(e){}
 
 /* ---------- admin editor ---------- */
 async function save(key,val){
@@ -6252,14 +6446,20 @@ var CFG={
   toFlat:function(x){var o=x.opts||[];return{q:x.q,o0:o[0]||'',o1:o[1]||'',o2:o[2]||'',o3:o[3]||'',ans:String(x.ans||0),exp:x.exp||''}},
   fromFlat:function(f){var o=[f.o0,f.o1,f.o2,f.o3].map(function(s){return String(s||'').trim()}),map=[],ans=+f.ans||0;o.forEach(function(s,i){if(s)map.push(i)});var idx=map.indexOf(ans);return{q:String(f.q||'').trim(),opts:o.filter(Boolean),ans:idx<0?-1:idx,exp:String(f.exp||'').trim(),_n:o.filter(Boolean).length}},
   clean:function(a){a=a.filter(function(x){return x.q});if(!a.length)throw new Error('Add at least one question.');a.forEach(function(x,i){if(x._n<2)throw new Error('Question '+(i+1)+' needs at least two options.');if(x.ans<0)throw new Error('Question '+(i+1)+': the correct answer points to an empty option.')});return a.map(function(x){return{q:x.q,opts:x.opts,ans:x.ans,exp:x.exp}})}},
+ contacts:{key:'contacts',label:'phone number',titleKey:'label',title:function(i){return (i.label||'')+(i.show?' · '+i.show:'')},
+  fields:[{k:'label',l:'Label (e.g. Customer Support, Payments & P2P)'},{k:'show',l:'Number as shown to visitors (e.g. +265 999 123 456)'},{k:'phone',l:'Number for the call/WhatsApp link, digits only with country code (e.g. 265999123456)'},{k:'whatsapp',l:'Show a WhatsApp button?',t:'sel',o:[['yes','Yes'],['no','No']]}],
+  blank:{label:'',show:'',phone:'',whatsapp:'yes'},
+  clean:function(a){a=a.filter(function(x){return String(x.phone||'').replace(/\D/g,'').length>=7});return a.map(function(x){var d=String(x.phone).replace(/\D/g,'');return{label:String(x.label||'Phone').trim(),show:String(x.show||('+'+d)).trim(),phone:d,whatsapp:x.whatsapp==='no'?'no':'yes'}})}},
  issues:{key:'issues',label:'newsletter issue',titleKey:'title',title:function(i){return i.title},
   fields:[{k:'title',l:'Issue title'},{k:'date',l:'Date (e.g. 30 Nov 2026)'},{k:'summary',l:'Short summary',t:'area'},{k:'url',l:'Read-more link (optional)'}],
   blank:{title:'',date:'',summary:'',url:''},source:function(){return (CMS.news&&CMS.news.issues)||[]},
   clean:function(a){a=need(a,'title');return a.map(function(x){return{title:String(x.title).trim(),date:String(x.date||'').trim(),summary:String(x.summary||'').trim(),url:safeUrl(x.url)}})}}
 };
 
-var SUBS=[['prop','Prop Firm'],['firms','Prop Firm Finder'],['modules','Course modules'],['tools','Advanced Trader Tools'],['news','Newsletter'],['terms','Forexpedia'],['quiz','Quizzes'],['kinds','Chart Lab']];
+var SUBS=[['contacts','Phone Numbers'],['prop','Prop Firm'],['firms','Prop Firm Finder'],['finder','Finder Settings'],['modules','Course modules'],['tools','Advanced Trader Tools'],['news','Newsletter'],['terms','Forexpedia'],['quiz','Quizzes'],['kinds','Chart Lab']];
 var HELP={
+ contacts:'Phone numbers shown in the “Contact us” box in the website footer. Add, edit, reorder or delete numbers, then press Save. Use digits with the country code for the link (Malawi: 265…). Delete every number and save to hide the box.',
+ finder:'Control the public Prop Firm Finder: switch it on or off, change its heading and text, how many firms are shown in the results, and the disclaimer. Add or edit the firms themselves under “Prop Firm Finder”.',
  firms:'The firm database behind the public Prop Firm Finder (Markets &amp; Tools). Copy each firm\'s rules from its OFFICIAL website, keep the verified date current, and only add firms you have checked. Wrong rules can cost traders money.',
  prop:'The Prop Firm page under Markets &amp; Tools. Set the featured prop firm and its founder, add your partner link, and edit the guide cards. A risk and commission disclosure is always shown.',
  modules:'These are the “Mastery Courses” cards on the public Courses page. Course prices, lessons and videos for students are managed in <b>Courses</b>, <b>Lessons</b> and the Academy admin (Course Management).',
@@ -6281,6 +6481,7 @@ window.admCMS=async function(){
   if(sub==='kinds')return kindsEditor(host);
   if(sub==='news')return newsEditor(host);
   if(sub==='prop')return propEditor(host);
+  if(sub==='finder')return finderEditor(host);
   if(sub==='firms')return firmsEditor(host);
   listEditor(host,CFG[sub]);
 };
@@ -6291,6 +6492,20 @@ function kindsEditor(host){
   sv.onclick=async function(){try{if(cur.some(function(x){return !String(x||'').trim()}))throw new Error('Fill in all three explanations.');await save('kinds',cur.map(function(x){return String(x).trim()}));setMsg2(msg,'Saved. Live on the site now.',true)}catch(e){setMsg2(msg,e.message||'Could not save.',false)}};
   var rs=ce('button','btn g sm','Restore built-in');rs.type='button';rs.onclick=async function(){if(!confirm('Restore the built-in explanations?'))return;try{await restore('kinds');window.admCMS()}catch(e){setMsg2(msg,'Could not restore.',false)}};
   row.appendChild(sv);row.appendChild(rs);row.appendChild(msg);host.appendChild(row);
+}
+function finderEditor(host){
+  var S=pfSet(),msg=ce('span','msg');
+  host.appendChild(field({l:'Show the finder to visitors?',t:'sel',o:[['yes','Yes, show it'],['no','No, hide it']]},S.enabled,function(v){S.enabled=v}));
+  host.appendChild(field({l:'Heading'},S.heading,function(v){S.heading=v}));
+  host.appendChild(field({l:'Text under the heading',t:'area'},S.sub,function(v){S.sub=v}));
+  host.appendChild(field({l:'How many firms to show in the results (1 to 20)'},String(S.maxResults),function(v){S.maxResults=v}));
+  host.appendChild(field({l:'Message when there are no firms yet'},S.emptyMsg,function(v){S.emptyMsg=v}));
+  host.appendChild(field({l:'Disclaimer under the tool (leave empty to keep the default)',t:'area'},S.disclaimer,function(v){S.disclaimer=v}));
+  var row=ce('div','cms-row'),sv=ce('button','btn p sm','Save finder settings');sv.type='button';
+  sv.onclick=async function(){try{var n=parseInt(S.maxResults,10);if(!isFinite(n)||n<1||n>20)throw new Error('Results must be a number from 1 to 20.');S.maxResults=n;await save('finder',S);PF.step=0;PF.a={};pfRender();setMsg2(msg,'Saved. Live on the site now.',true)}catch(e){setMsg2(msg,e.message||'Could not save.',false)}};
+  var rs=ce('button','btn g sm','Restore defaults');rs.type='button';rs.onclick=async function(){if(!confirm('Restore the default finder settings?'))return;try{await restore('finder');window.admCMS()}catch(e){setMsg2(msg,'Could not restore.',false)}};
+  var rt=ce('button','btn g sm','Preview: restart the quiz');rt.type='button';rt.onclick=function(){PF.step=0;PF.a={};pfRender();var el=$('propfinder');if(el)el.scrollIntoView()};
+  row.appendChild(sv);row.appendChild(rs);row.appendChild(rt);row.appendChild(msg);host.appendChild(row);
 }
 function firmsEditor(host){
   var ih=ce('div');host.appendChild(ih);listEditor(ih,CFG.firms);
@@ -6406,7 +6621,8 @@ function paint(){
   ['tfxBell','tfxBell2'].forEach(function(id){var b=$(id);if(!b)return;b.classList.toggle('on',ready()&&okLoad);b.classList.toggle('has',n>0);b.setAttribute('aria-label',n?('Notifications, '+n+' unread'):'Notifications')});
   document.body.classList.toggle('tfx-inbox-on',ready()&&okLoad);
   if(n!==lastN){lastN=n;document.title=(n>0?'('+n+') ':'')+baseTitle;
-    try{if(n>0&&navigator.setAppBadge)navigator.setAppBadge(n);else if(navigator.clearAppBadge)navigator.clearAppBadge()}catch(e){}}
+    try{if(n>0&&navigator.setAppBadge)navigator.setAppBadge(n);else if(navigator.clearAppBadge)navigator.clearAppBadge()}catch(e){}
+    try{if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.controller.postMessage({type:'tfx-badge',n:n})}catch(e){}}
 }
 function ensureBadges(){
   var d=$('dashBtn');if(d&&!d.querySelector('.tfx-nb')){var s=document.createElement('span');s.className='tfx-nb';s.setAttribute('aria-hidden','true');d.appendChild(s)}
@@ -6894,7 +7110,7 @@ if(typeof ot==='function')window.admTab=admTab=function(t){if(t==='qa')return ad
    On the home page a first Back shows "Press back again to exit" instead of closing the app. */
 (function(){
 'use strict';
-var order=[],pushed=0,ignore=0,tmr=null,guardOn=false,exitArmed=false,exitTmr=null,acFromPop=false,curV='home';
+var order=[],pushed=0,pushHash=null,ignore=0,tmr=null,guardOn=false,exitArmed=false,exitTmr=null,acFromPop=false,curV='home';
 function $(i){return document.getElementById(i)}
 var nav=document.querySelector('header nav'),mb=$('mb');
 function now(){var a=[].slice.call(document.querySelectorAll('.modal.show'));if(nav&&nav.classList.contains('open'))a.push(nav);return a}
@@ -6903,8 +7119,12 @@ function refresh(){
   order=order.filter(function(e){return n.indexOf(e)>-1});
   n.forEach(function(e){if(order.indexOf(e)<0)order.push(e)});
   var need=order.length;
-  if(pushed<need){while(pushed<need){try{history.pushState({tfxL:1},'',location.href)}catch(e){break}pushed++}}
-  else if(pushed>need){var k=pushed-need;pushed=need;ignore++;try{history.go(-k)}catch(e){ignore=0}}
+  if(pushed<need){while(pushed<need){try{history.pushState({tfxL:1},'',location.href)}catch(e){break}if(!pushed)pushHash=location.hash;pushed++}}
+  else if(pushed>need){var k=pushed-need;pushed=need;
+    if(window.__tfxLogout){return}
+    /* FIX: if a menu link already navigated (hash changed), going back would undo that navigation and bounce to Home */
+    if(location.hash!==pushHash){return}
+    ignore++;try{history.go(-k)}catch(e){ignore=0}}
 }
 function queue(){clearTimeout(tmr);tmr=setTimeout(refresh,30)}
 function closeEl(el){
@@ -6940,6 +7160,7 @@ function armGuard(){
 function say(t){if(typeof window.toast==='function'){window.toast(t)}else{var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:999px;z-index:99999;font:600 14px system-ui';document.body.appendChild(d);setTimeout(function(){d.remove()},2000)}}
 
 window.addEventListener('popstate',function(e){
+  if(window.__bfxOpen)return;
   if(ignore>0){ignore--;return}
   if(order.length){var top=order.pop();pushed=Math.max(0,pushed-1);closeEl(top);return}
   var st=e.state;
@@ -6950,14 +7171,14 @@ window.addEventListener('popstate',function(e){
       exitArmed=true;say('Press back again to exit');
       try{history.pushState({tfxGuard:1},'',location.href)}catch(x){}
       clearTimeout(exitTmr);exitTmr=setTimeout(function(){exitArmed=false},2200);
-    }else{guardOn=false;exitArmed=false;try{history.back()}catch(x){}}
+    }else{guardOn=false;exitArmed=false;if(!window.__tfxLogout){try{history.back()}catch(x){}}}
   }
 });
 })();
 
 </script>
 
-<!-- ===== ACCOUNT VERIFICATION (ID photos only, no selfie / face scan) ===== -->
+<!-- ===== ACCOUNT VERIFICATION (ID photos + live face scan) ===== -->
 <style id="tfx-kyc-css">
 .kv-card{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:0 0 14px;background:var(--surface2,rgba(255,255,255,.04));color:var(--text);cursor:pointer;font:inherit}
 .kv-card:hover{border-color:var(--gold,#d4af37)}
@@ -7030,15 +7251,16 @@ function setImg(k,blob){
   IMG[k]=blob;var p=$('kvp-'+k);p.innerHTML='<img alt="">';p.firstChild.src=URL.createObjectURL(blob);
   $('kvt-'+k).classList.add('done');$('kvs-'+k).textContent='Added ✓';steps();
 }
-function steps(){var n=(IMG.front?1:0)+(IMG.back||($('kv-type')&&$('kv-type').value==='Passport')?1:0);var s=document.querySelectorAll('.kv-steps i');s.forEach(function(x,i){x.classList.toggle('on',i<n)})}
+function steps(){var n=(IMG.front?1:0)+(IMG.back||($('kv-type')&&$('kv-type').value==='Passport')?1:0)+(IMG.face&&IMG.face.live?1:0);var s=document.querySelectorAll('.kv-steps i');s.forEach(function(x,i){x.classList.toggle('on',i<n)})}
 async function cam(k){
-  if(typeof lnCam!=='function'){$('kvf-'+k).click();return}
-  var r=await lnCam('id');
-  if(r&&r.err){say('Camera could not start. Use Upload photo instead.');return}
+  if(typeof lnCam!=='function'){say('The camera is not available here. Open the site in Chrome.');return}
+  var fc=k==='face',r=await lnCam(fc?'selfie':'id');
+  if(r&&r.err){say('Camera could not start. Allow camera access and try again.');return}
+  if(fc){if(r&&r.live&&r.blobs&&r.blobs[0]){setImg('face',r.blobs[0]);IMG.face=r;$('kvs-face').textContent='Live person verified ✓';steps()}return}
   if(r&&r.blobs&&r.blobs[0])setImg(k,r.blobs[0]);
 }
 function tile(k,title,hint){
-  return '<div class="kv-tile" id="kvt-'+k+'"><b>'+title+'</b> <small class="note" id="kvs-'+k+'">Not added yet</small><div class="note" style="margin:2px 0 0">'+hint+'</div><div class="kv-pv" id="kvp-'+k+'">No photo yet</div><div class="kv-ac"><button type="button" class="btn p sm" data-kvcam="'+k+'">Take photo</button><label class="btn g sm">Upload photo<input id="kvf-'+k+'" type="file" accept="image/*" data-kvup="'+k+'" style="display:none"></label></div></div>'}
+  return '<div class="kv-tile" id="kvt-'+k+'"><b>'+title+'</b> <small class="note" id="kvs-'+k+'">Not added yet</small><div class="note" style="margin:2px 0 0">'+hint+'</div><div class="kv-pv" id="kvp-'+k+'">No photo yet</div><div class="kv-ac"><button type="button" class="btn p sm" data-kvcam="'+k+'">'+(k==='face'?'Start live face scan':'Scan ID')+'</button></div></div>'}
 
 /* ---- the member form ---- */
 async function open(){
@@ -7047,15 +7269,15 @@ async function open(){
   var s=st(),r=K.row,d=(r&&r.data)||{};
   if(s==='pending'){b.innerHTML='<p><b>Your documents are under review.</b></p><p class="note">We received them on '+E(new Date(r.created_at).toLocaleDateString())+'. You will get a notification on your bell once we have checked them.</p>';return}
   if(s==='approved'){b.innerHTML='<p style="color:#3fb97a"><b>✓ Your account is verified.</b></p><p class="note">Verified as '+E(d.name||'')+'. Nothing more to do.</p>';return}
-  IMG={front:null,back:null};
+  IMG={front:null,back:null,face:null};
   var types=['National ID','Passport',"Driver's licence"];
   b.innerHTML=(s==='rejected'?'<p class="note" style="color:#e05a5a"><b>Your last submission was rejected.</b> '+E(r.admin_message||'Please send clearer photos.')+'</p>':'')
-   +'<p class="note">Verify your account with a government ID. Photos are stored privately and only used to confirm who you are.</p><div class="kv-steps"><i></i><i></i></div>'
+   +'<p class="note">Verify your account with a government ID. Photos are stored privately and only used to confirm who you are.</p><div class="kv-steps"><i></i><i></i><i></i></div>'
    +'<label class="fld"><span>Full name (as on your ID)</span><input id="kv-name" type="text" maxlength="80" value="'+E(d.name||cur.name||'')+'" autocomplete="name"></label>'
    +'<label class="fld"><span>ID type</span><select id="kv-type">'+types.map(function(t){return '<option>'+t+'</option>'}).join('')+'</select></label>'
    +'<label class="fld"><span>ID number</span><input id="kv-num" type="text" maxlength="24" value="'+E(d.id_number||'')+'" autocomplete="off"></label>'
    +'<label class="fld"><span>Date of birth</span><input id="kv-dob" type="date" value="'+E(d.dob||'')+'"></label>'
-   +tile('front','ID: FRONT','Photo, name and number must be readable.')+'<div id="kv-backwrap">'+tile('back','ID: BACK','Not needed for a passport.')+'</div>'
+   +tile('front','ID: FRONT','Photo, name and number must be readable.')+'<div id="kv-backwrap">'+tile('back','ID: BACK','Not needed for a passport.')+'</div>'+tile('face','LIVE FACE SCAN','You will be asked to move your head and blink. Photos and screens are rejected.')
    +'<label class="ln-chk" style="display:flex;gap:8px;align-items:flex-start;margin:8px 0"><input type="checkbox" id="kv-ok" style="width:auto;margin-top:3px"><span class="note" style="margin:0">I confirm this is my own ID and I allow Taminado FX to store and check it to verify my account.</span></label>'
    +'<p class="note" id="kv-err" style="color:#e05a5a;min-height:18px"></p><button type="button" class="btn p" id="kv-go" style="width:100%">Submit for verification</button>';
   b.querySelectorAll('[data-kvcam]').forEach(function(x){x.onclick=function(){cam(x.dataset.kvcam)}});
@@ -7072,16 +7294,17 @@ async function submit(){
   if(!((Date.now()-new Date(d.dob).getTime())/31557600000>=18))return bad('You must be at least 18 to verify your account.');
   if(!IMG.front)return bad('Add a photo of the FRONT of your ID.');
   if(d.id_type!=='Passport'&&!IMG.back)return bad('Add a photo of the BACK of your ID.');
+  if(!IMG.face||!IMG.face.live)return bad('Please complete the live face scan.');
   if(!$('kv-ok').checked)return bad('Please tick the confirmation box.');
   var btn=$('kv-go');btn.disabled=true;e.textContent='Uploading your photos... please wait.';
   var base=cur.id+'/'+Date.now(),img={};
   try{
-    var jobs=[['front',IMG.front]];if(d.id_type!=='Passport')jobs.push(['back',IMG.back]);
+    var jobs=[['front',IMG.front]];if(d.id_type!=='Passport')jobs.push(['back',IMG.back]);jobs.push(['face1',IMG.face.blobs[0]]);if(IMG.face.blobs[1])jobs.push(['face2',IMG.face.blobs[1]]);
     for(var i=0;i<jobs.length;i++){
       var p=base+'-'+jobs[i][0]+'.jpg',u=await tmo(sb.storage.from('kyc-docs').upload(p,jobs[i][1],{contentType:'image/jpeg'}),45000);
       if(u.error)throw u.error;img[jobs[i][0]]=p}
   }catch(x){btn.disabled=false;return bad('Could not upload ('+String((x&&x.message)||'error').slice(0,80)+'). Check your connection and try again.')}
-  d.img=img;
+  img.challenge=IMG.face.challenge||'';d.img=img;
   var row={user_id:cur.id,email:cur.email||'',status:'pending',data:d,admin_message:null,reviewed_at:null,updated_at:new Date().toISOString()};
   var q=await sb.from('kyc_verifications').upsert(row,{onConflict:'user_id'});
   if(q.error){btn.disabled=false;return bad(q.error.code==='23505'?'This ID number is already used on another account. Contact support if this is a mistake.':'Could not send ('+q.error.message.slice(0,80)+'). Please try again.')}
@@ -7104,9 +7327,9 @@ async function admKyc(){
 }
 async function admKycView(a){
   var box=$('abody'),d=a.data||{},im=d.img||{},urls={};
-  await Promise.all(['front','back'].filter(function(k){return im[k]}).map(async function(k){try{var g=await sb.storage.from('kyc-docs').createSignedUrl(im[k],900);if(g.data)urls[k]=g.data.signedUrl}catch(x){}}));
+  await Promise.all(['front','back','face1','face2'].filter(function(k){return im[k]}).map(async function(k){try{var g=await sb.storage.from('kyc-docs').createSignedUrl(im[k],900);if(g.data)urls[k]=g.data.signedUrl}catch(x){}}));
   var L=[['Account email',a.email],['Submitted',new Date(a.created_at).toLocaleString()],['Full name',d.name],['ID type',d.id_type],['ID number',d.id_number],['Date of birth',d.dob],['Status',a.status]];
-  var gal=['front','back'].filter(function(k){return urls[k]}).map(function(k){return '<div style="flex:1 1 220px;max-width:340px"><a href="'+E(urls[k])+'" target="_blank" rel="noopener noreferrer"><img src="'+E(urls[k])+'" alt="ID '+k+'" style="width:100%;border-radius:10px"></a><small class="note">ID '+k+'</small></div>'}).join('');
+  var LBK={front:'ID front',back:'ID back',face1:'Face: looking straight',face2:'Face: live check ('+(im.challenge||'actions')+')'};var gal=['front','back','face1','face2'].filter(function(k){return urls[k]}).map(function(k){return '<div style="flex:1 1 220px;max-width:340px"><a href="'+E(urls[k])+'" target="_blank" rel="noopener noreferrer"><img src="'+E(urls[k])+'" alt="'+E(LBK[k])+'" style="width:100%;border-radius:10px"></a><small class="note">'+E(LBK[k])+'</small></div>'}).join('');
   box.innerHTML='<p><button class="btn g" id="kv-bk">← Back</button></p><p class="note">Check the name, number and date of birth on the photos match what the member typed, and that the ID looks genuine and not edited.</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px">'+(gal||'<span class="note">No photos found.</span>')+'</div><table>'+L.map(function(x){return '<tr><th style="text-align:left">'+x[0]+'</th><td>'+E(x[1]==null?'':x[1])+'</td></tr>'}).join('')+'</table>'
    +'<label style="display:block;margin-top:10px">Message to the member (shown if rejected)<textarea id="kv-msg" rows="3" maxlength="300" style="width:100%">'+E(a.admin_message||'')+'</textarea></label><div class="adm-actions" style="margin:10px 0;flex-wrap:wrap"><button class="btn p" id="kv-ap">Approve</button><button class="btn g" id="kv-rj">Reject</button></div>';
   $('kv-bk').onclick=admKyc;
@@ -7280,7 +7503,7 @@ function view(v){var V=$('bfV');document.querySelectorAll('#bfB .tabs button').f
 async function mine(){var V=$('bfV');if(!window.cur){V.innerHTML='<p>Please log in to see your orders.</p>';return}V.textContent='Loading…';
  try{var r=await sb.from('tfx_funding').select('*').eq('user_id',cur.id).order('created_at',{ascending:false}).limit(50);if(r.error)throw r.error;
  V.innerHTML=(r.data||[]).map(function(o){return'<div class="ord"><b>'+esc(o.ref)+'</b> · <span class="st">'+esc(o.status)+'</span><br>'+esc(o.kind)+' · '+esc(o.broker)+' · $'+N(o.usd)+' · MWK '+N(o.mwk)+'<br><small>'+esc((o.created_at||'').slice(0,16).replace('T',' '))+'</small></div>'}).join('')||'No orders yet.'}catch(e){V.innerHTML='No orders yet (or the database is not set up).'}}
-async function vstat(){if(cur.role==='admin')return{status:'approved'};try{var r=await sb.from('tfx_verification').select('status,note').eq('user_id',cur.id).maybeSingle();return r.data||{status:'none'}}catch(e){return{status:'none'}}}
+async function vstat(){if(cur.role==='admin')return{status:'approved'};try{var kr=await sb.from('kyc_verifications').select('status').eq('user_id',cur.id).maybeSingle();if(kr&&kr.data&&kr.data.status==='approved')return{status:'approved'}}catch(e){}try{var r=await sb.from('tfx_verification').select('status,note').eq('user_id',cur.id).maybeSingle();return r.data||{status:'none'}}catch(e){return{status:'none'}}}
 function vview(v){S={step:0};$('bfT').textContent='Verify your identity';bar(0,0);var st=v.status;
  if(st==='pending'){$('bfB').innerHTML='<div style="text-align:center;padding:24px 0"><div style="font-size:46px">⏳</div><h3>Verification under review</h3><p class="hint">We are checking your documents. This usually takes up to 24 hours. You will be notified once you are approved.</p></div><button class="go alt" id="bfVh">Back</button>';$('bfVh').onclick=home;return}
  $('bfB').innerHTML=(st==='rejected'?'<div class="warn"><b>Verification was not approved.</b> '+esc(v.note||'Please check your details and photos, then submit again.')+'</div>':'<div class="info">For your security, we verify every customer once before deposits, withdrawals and transfers. Your documents are private and used only for verification.</div>')
@@ -7288,7 +7511,7 @@ function vview(v){S={step:0};$('bfT').textContent='Verify your identity';bar(0,0
  $('vg').onclick=async function(){var n=$('vn').value.trim(),ph=$('vp').value.trim(),id=$('vi').value.trim(),f=$('vf').files[0],sf=$('vs').files[0];if(!n||!ph||!id||!f||!sf)return alert('Please fill in every field and add both photos.');$('vg').disabled=true;
   var row={user_id:cur.id,full_name:n,phone:ph,id_type:$('vt').value,id_number:id,id_photo:await shrink(f),selfie:await shrink(sf),status:'pending',note:null,updated_at:new Date().toISOString()};
   var q=await sb.from('tfx_verification').upsert(row,{onConflict:'user_id'});if(q.error){$('vg').disabled=false;return alert('Could not submit: '+q.error.message+' (run verification-setup.sql in Supabase)')}vview({status:'pending'})}}
-async function step1(k){if(!window.cur){close();if(window.openAuth)openAuth('in');return}
+async function step1(k){if(!window.cur){close();setTimeout(function(){if(window.openAuth)openAuth('in')},250);return}
  var v=await vstat();if(v.status!=='approved')return vview(v);
  S={k:k,step:1,b:br()[0]&&br()[0].id,usd:'',acct:'',name:(cur.full_name||cur.name||'')};var T={dep:'Deposit Details',wd:'Withdrawal Details',send:'Send Funds'}[k];$('bfT').textContent=T;
  if(k==='wd')return instr();form()}
@@ -7322,9 +7545,29 @@ async function submit(){var c=calc(),t=$('bft').value.trim();if(!t)return alert(
  S.step=3;bar(S.k==='wd'?4:3,S.k==='wd'?4:3);
  var msg='TAMINADO order '+ref+': '+S.k+' '+c.b.name+' $'+c.u+' (MWK '+c.mwk+') acct '+S.acct;
  $('bfB').innerHTML='<div style="text-align:center;padding:20px 0"><div style="font-size:48px">'+(ok?'✅':'⚠️')+'</div><h3>'+(ok?'Order submitted':'Saved offline — please confirm on WhatsApp')+'</h3><p>Reference: <b>'+esc(ref)+'</b></p><p class="hint">'+(ok?'Track it under My orders. We will notify you when it is completed.':'The database is not set up yet. Send this order to support so it is processed.')+'</p></div>'+(CFG.wa?'<a class="go" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box" target="_blank" rel="noopener" href="https://wa.me/'+esc(CFG.wa)+'?text='+encodeURIComponent(msg)+'">Send proof on WhatsApp</a>':'')+'<button class="go alt" id="bfH">Done</button>';$('bfH').onclick=home}
-function open(){$('bfov').classList.add('show');document.body.style.overflow='hidden';load().then(home)}
-function close(){$('bfov').classList.remove('show');document.body.style.overflow=''}
-$('bfX').onclick=close;$('bfBack').onclick=function(){S.step===2?form():(S.step===1&&S.k==='wd'?instr():(S.step?home():close()))};
+var bfHist=false,bfSkip=false,bfTm=null;
+function bfShown(){return $('bfov').classList.contains('show')}
+function bfLock(){var p=document.getElementById('p2pov'),d=document.getElementById('dash');return !!((p&&p.classList.contains('show'))||(d&&d.classList.contains('show')))}
+function open(){
+ if(!bfShown()){try{history.pushState({tfxBfx:1},'',location.href);bfHist=true}catch(e){bfHist=false}}
+ window.__bfxOpen=true;
+ $('bfov').classList.add('show');document.body.style.overflow='hidden';load().then(home)}
+function close(){
+ if(!bfShown())return;
+ $('bfov').classList.remove('show');
+ document.body.style.overflow=bfLock()?'hidden':'';
+ if(bfHist&&!window.__tfxLogout){bfHist=false;bfSkip=true;try{history.back()}catch(e){bfSkip=false;window.__bfxOpen=false}
+  clearTimeout(bfTm);bfTm=setTimeout(function(){if(bfSkip){bfSkip=false;window.__bfxOpen=false}},600)}
+ else window.__bfxOpen=false}
+function goBack(){var s=S.step,k=S.k;if(s===2){form();return true}if(s===1&&k==='wd'){instr();return true}if(s){home();return true}if(k){home();return true}return false}
+$('bfX').onclick=close;$('bfBack').onclick=function(){if(!goBack())close()};
+/* Phone/browser Back: go one step back inside the desk, then close it and return to P2P (never exit the app) */
+window.addEventListener('popstate',function(){
+ if(bfSkip){bfSkip=false;clearTimeout(bfTm);window.__bfxOpen=false;return}
+ if(!window.__bfxOpen||!bfShown())return;
+ if(goBack()){try{history.pushState({tfxBfx:1},'',location.href);bfHist=true}catch(e){bfHist=false}}
+ else{$('bfov').classList.remove('show');document.body.style.overflow=bfLock()?'hidden':'';bfHist=false;window.__bfxOpen=false}
+});
 $('bfB').addEventListener('click',function(e){var c=e.target.closest('.bfc'),t=e.target.closest('.tabs button');if(c)step1(c.dataset.k);if(t)view(t.dataset.v)});
 window.openBFX=open;
 /* ---------- Admin ---------- */
@@ -7375,5 +7618,112 @@ html body .btn.p:hover,html body .btn.g:hover{transform:none;filter:brightness(1
 html body .p2pcta,html body .bfx-actions{gap:12px}
 html body .p2pcta .btn,html body .bfx-actions .btn{flex:1 1 220px;margin:0!important}
 </style>
+
+<style id="tfx-pin-css">
+/* Menu target spotlight: gold corner brackets + ring + label tag (fallback colours so it works even if --gold vars are missing) */
+.tfx-spot{--g:var(--gold,#d4af37);--g2:var(--gold2,#f1d77a);position:fixed;z-index:80;pointer-events:none;border-radius:20px;opacity:0;transition:opacity .18s ease;
+  box-shadow:0 0 0 2px var(--g),0 0 0 8px rgba(212,175,55,.16),0 18px 50px rgba(212,175,55,.22);animation:tfxRing 1.5s ease-in-out infinite}
+.tfx-spot.on{opacity:1}
+.tfx-spot i{position:absolute;width:26px;height:26px;border:4px solid var(--g2)}
+.tfx-spot i:nth-of-type(1){left:-6px;top:-6px;border-right:0;border-bottom:0;border-radius:12px 0 0 0}
+.tfx-spot i:nth-of-type(2){right:-6px;top:-6px;border-left:0;border-bottom:0;border-radius:0 12px 0 0}
+.tfx-spot i:nth-of-type(3){left:-6px;bottom:-6px;border-right:0;border-top:0;border-radius:0 0 0 12px}
+.tfx-spot i:nth-of-type(4){right:-6px;bottom:-6px;border-left:0;border-top:0;border-radius:0 0 12px 0}
+.tfx-spot b{position:absolute;left:18px;top:-17px;max-width:calc(100% - 36px);overflow:hidden;text-overflow:ellipsis;padding:7px 13px;border-radius:999px;white-space:nowrap;
+  background:linear-gradient(135deg,var(--g),var(--g2));color:var(--onGold,#0b1630);
+  font:800 11px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.tfx-spot.in b{top:14px;left:auto;right:16px}
+.tfx-spot b:after{content:" \25BE";display:inline-block;animation:tfxBob .9s ease-in-out infinite}
+@keyframes tfxRing{50%{box-shadow:0 0 0 2px var(--g2),0 0 0 16px rgba(212,175,55,0),0 18px 50px rgba(212,175,55,.32)}}
+@keyframes tfxBob{50%{transform:translateY(3px)}}
+@media(prefers-reduced-motion:reduce){.tfx-spot,.tfx-spot b:after{animation:none}}
+</style>
+<script id="tfx-menu-target-js">
+(function(){
+'use strict';
+if(window.__tfxSpotLoaded)return;window.__tfxSpotLoaded=true;   /* never run twice */
+/* Which card/block each menu item lands on. Anything not listed lands on the first card/panel of its section. */
+var MAP={
+ '#competitions':'#compGrid .panel',
+ '#markets':'#mkw',
+ '#tools':'#tools .toolkit-grid .toolkit-card',
+ '#loans':'#loan-rates',
+ '#library':'#lessons .card',
+ '#books':'#bookList .card,#bookEmpty',
+ '#blog':'#blogGrid .card,#blogEmpty',
+ '#academy':'#academy .acapp',
+ '#services':'#services .svc',
+ '#team':'#teamGrid .card',
+ '#live':'#liveGrid .card,#liveEmpty',
+ '#school':'#school .school-hero',
+ '#journal':'#jOut,#jIn .j-toolbar',
+ '#community':'#community .panel',
+ '#about':'#about .panel',
+ '#group':function(){var c=document.querySelectorAll('#group .card');for(var i=0;i<c.length;i++){var h=c[i].querySelector('h3');if(h&&/technology/i.test(h.textContent))return c[i]}return c[0]||null}
+};
+var DEF='.grid>.card,.panel,.calcbox,.sess,.calw,.card,.split>*';
+var ov=null,tgt=null,tm=0,raf=0;
+
+function vis(e){return !!(e&&(e.offsetWidth||e.offsetHeight||e.getClientRects().length))}
+function hdr(){var h=document.querySelector('header');return h?Math.max(0,h.getBoundingClientRect().bottom):70}
+function build(){if(ov)return;ov=document.createElement('div');ov.className='tfx-spot';ov.setAttribute('aria-hidden','true');ov.innerHTML='<i></i><i></i><i></i><i></i><b></b>';document.body.appendChild(ov)}
+function place(){
+  if(!tgt)return;
+  if(!vis(tgt)){clear();return}                      /* section changed or card removed */
+  var r=tgt.getBoundingClientRect(),s=ov.style;
+  ov.classList.toggle('in',r.top-8<hdr()+24);
+  s.left=(r.left-8)+'px';s.top=(r.top-8)+'px';s.width=(r.width+16)+'px';s.height=(r.height+16)+'px';
+  raf=requestAnimationFrame(place)
+}
+function clear(){clearTimeout(tm);cancelAnimationFrame(raf);tgt=null;if(ov)ov.classList.remove('on')}
+function find(href,id){
+  var sec=document.getElementById(id);
+  if(!sec||sec.tagName!=='SECTION'||!vis(sec))return null;                    /* FIX: no longer requires the section to sit inside #top */
+  var m=MAP[href],el=null;
+  if(m)el=typeof m==='function'?m():sec.querySelector(m)||document.querySelector(m);
+  if(!el||!vis(el))el=sec.querySelector(DEF);
+  if(!el||!vis(el))el=sec.querySelector('.wrap>:nth-child(2)');
+  if(!el||!vis(el))el=sec;
+  return el
+}
+function show(el,label){
+  build();clear();tgt=el;
+  ov.querySelector('b').textContent=label;
+  var y=el.getBoundingClientRect().top+window.pageYOffset-hdr()-46;
+  window.scrollTo({top:Math.max(0,y),left:0,behavior:'instant'});
+  ov.classList.add('on');place();
+  tm=setTimeout(clear,7000)
+}
+function run(href,id,label,n){
+  var el=find(href,id);
+  if(el&&vis(el)){requestAnimationFrame(function(){show(el,label)});return}
+  if(n<90)requestAnimationFrame(function(){run(href,id,label,n+1)})   /* ~1.5s wait for the site to reveal the section */
+}
+document.addEventListener('click',function(e){
+  var a=e.target.closest&&e.target.closest('header nav a[href^="#"],.tfx-hub a[href^="#"],.tfx-chips a[href^="#"],.tfx-pager-nav a[href^="#"]');
+  if(!a)return;
+  var href=a.getAttribute('href'),id=href.slice(1);
+  if(!id||id==='top')return;
+  var s0=document.getElementById(id);if(!s0||s0.tagName!=='SECTION')return;   /* e.g. #p2p-app opens its own popup */
+  var b=a.querySelector('.tx b,b'),label=((b?b.textContent:a.textContent)||'').trim()||'Here';
+  run(href,id,label,0)
+});
+document.addEventListener('pointerdown',function(e){if(tgt&&!(e.target.closest&&e.target.closest('header')))clear()},true);
+document.addEventListener('keydown',function(e){if(e.key==='Escape')clear()});
+window.addEventListener('resize',function(){if(tgt){cancelAnimationFrame(raf);place()}});
+})();
+</script>
+<script id="tfx-search-center-js">
+(function(){
+  var t=document.getElementById('tfxSearchToggle'),p=document.getElementById('tfxSearchPanel'),i=document.getElementById('tfxSiteSearch');
+  function place(){if(!t||!p)return;var r=t.getBoundingClientRect();p.style.top=Math.max(56,Math.round(r.bottom+10))+'px'}
+  if(t){t.addEventListener('click',function(){setTimeout(place,0);setTimeout(function(){if(i&&!p.hidden)i.focus()},60)})}
+  window.addEventListener('resize',place);
+  /* keep whichever search box is being typed in centred on screen when the keyboard opens */
+  document.addEventListener('focusin',function(e){var el=e.target;if(!el||el.type!=='search')return;
+    if(el.id==='tfxSiteSearch')return;
+    setTimeout(function(){try{el.scrollIntoView({block:'center',inline:'nearest',behavior:'smooth'})}catch(x){}},320)});
+})();
+</script>
 </body>
 </html>

@@ -1,53 +1,46 @@
-/* TAMINADO FX service worker: keeps the app shell available offline.
-   Only same-origin GET requests are handled. Supabase, fonts and other
-   cross-origin calls always go straight to the network. */
-var CACHE = 'tfx-v3';
-var SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+// TAMINADO FX service worker: push notifications + red number on the app icon
 
-self.addEventListener('install', function (e) {
-  e.waitUntil(
-    caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); })
-  );
+// Let a new version of this file take over quickly after you deploy it
+self.addEventListener('install', function () { self.skipWaiting(); });
+self.addEventListener('activate', function (event) { event.waitUntil(self.clients.claim()); });
+
+var tfxUnread = 0;
+
+self.addEventListener('push', function (event) {
+  var d = {};
+  try { d = event.data ? event.data.json() : {}; } catch (e) {}
+
+  // Use the exact unread total if the server sends d.badge, otherwise count up by 1
+  tfxUnread = (typeof d.badge === 'number') ? d.badge : tfxUnread + 1;
+
+  event.waitUntil(Promise.all([
+    self.registration.showNotification(d.title || 'TAMINADO FX', {
+      body: d.body || '',
+      icon: 'icon-192.png',
+      badge: 'icon-192.png',
+      data: { url: d.url || '/' }
+    }),
+    (self.navigator && self.navigator.setAppBadge)
+      ? self.navigator.setAppBadge(tfxUnread).catch(function () {})
+      : Promise.resolve()
+  ]));
 });
 
-self.addEventListener('activate', function (e) {
-  e.waitUntil(
-    caches.keys().then(function (keys) {
-      return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
-    }).then(function () { return self.clients.claim(); })
-  );
+self.addEventListener('notificationclick', function (event) {
+  event.notification.close();
+  var u = (event.notification.data && event.notification.data.url) || '/';
+  event.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+    for (var i = 0; i < list.length; i++) { if ('focus' in list[i]) { list[i].navigate(u); return list[i].focus(); } }
+    return clients.openWindow(u);
+  }));
 });
 
-self.addEventListener('fetch', function (e) {
-  var req = e.request;
-  if (req.method !== 'GET') return;
-  var url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
-
-  /* Pages: network first so updates show up, cache as offline fallback */
-  if (req.mode === 'navigate') {
-    e.respondWith(
-      fetch(req).then(function (res) {
-        var copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put('index.html', copy); });
-        return res;
-      }).catch(function () {
-        return caches.match('index.html').then(function (r) { return r || caches.match('./'); });
-      })
-    );
-    return;
+// The page sends the real unread count, so the icon number stays correct
+self.addEventListener('message', function (e) {
+  if (e.data && e.data.type === 'tfx-badge') {
+    tfxUnread = e.data.n || 0;
+    if (self.navigator && self.navigator.setAppBadge) {
+      (tfxUnread > 0 ? self.navigator.setAppBadge(tfxUnread) : self.navigator.clearAppBadge()).catch(function () {});
+    }
   }
-
-  /* Static files: cache first, then network */
-  e.respondWith(
-    caches.match(req).then(function (hit) {
-      return hit || fetch(req).then(function (res) {
-        if (res && res.status === 200) {
-          var copy = res.clone();
-          caches.open(CACHE).then(function (c) { c.put(req, copy); });
-        }
-        return res;
-      });
-    })
-  );
 });
