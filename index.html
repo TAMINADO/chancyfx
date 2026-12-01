@@ -6265,7 +6265,210 @@ var PFQ=[
 ];
 var DDL={static:'Static drawdown',eod:'End-of-day trailing drawdown',balance:'Balance-based trailing drawdown',intraday:'Intraday trailing drawdown'};
 var STL={'1':'1-step','2':'2-step',instant:'Instant funding',mixed:'Several challenge types'};
-function pfFirms(){return (CMS.firms||[]).filter(function(f){return f&&f.name})}
+var PF_DEFAULT_FIRMS=[
+{
+"name": "FundedNext",
+"steps": "mixed",
+"feeFrom": 0,
+"sizes": "",
+"split": 80,
+"drawdown": "static",
+"daily": "yes",
+"consistency": "none",
+"payoutDays": 21,
+"ea": "conditional",
+"news": "allowed",
+"platforms": "",
+"restricted": "",
+"binancePay": "confirmed",
+"notes": "Stellar 1-step, 2-step and Lite plus Instant. Challenge drawdown is 10% static with a 5% daily limit. Split starts at 80% (up to 95% with add-on). News trading allowed, but on funded accounts only 40% of profit made within 5 minutes of high-impact news counts. EAs need the EA add-on; HFT, grid and tick scalping are banned. Accepts Binance Pay.",
+"verified": "2026-12-01",
+"link": "",
+"code": ""
+},
+{
+"name": "FTMO",
+"steps": "mixed",
+"feeFrom": 0,
+"sizes": "$10K-$200K",
+"split": 80,
+"drawdown": "static",
+"daily": "yes",
+"consistency": "none",
+"payoutDays": 14,
+"ea": "conditional",
+"news": "restricted",
+"platforms": "MT4, MT5, cTrader",
+"restricted": "",
+"binancePay": "not_confirmed",
+"notes": "2-step (10% then 5% targets, 5% daily, 10% max) and 1-step (3% daily, trailing). Split 80%, up to 90% with scaling. News trading free in the challenge but restricted around key releases on funded accounts. EAs allowed with restrictions. Fee is refunded with your first profit split. Binance Pay not confirmed.",
+"verified": "2026-12-01",
+"link": "",
+"code": ""
+},
+{
+"name": "The5ers",
+"steps": "mixed",
+"feeFrom": 0,
+"sizes": "Up to $250K",
+"split": 80,
+"drawdown": "balance",
+"daily": "yes",
+"consistency": "none",
+"payoutDays": 14,
+"ea": "conditional",
+"news": "restricted",
+"platforms": "",
+"restricted": "",
+"binancePay": "not_confirmed",
+"notes": "Programs: Hyper Growth (1-step, 6% static, starts 50% split), Pro Growth, High Stakes (2-step, 80% split, trailing) and Bootcamp (3-step). High Stakes bans orders 2 minutes around high-impact news. Scales up to 100% split. Hyper Growth is the news-friendly path. Binance Pay not confirmed.",
+"verified": "2026-12-01",
+"link": "",
+"code": ""
+},
+{
+"name": "FundingPips",
+"steps": "mixed",
+"feeFrom": 29,
+"sizes": "From $5K",
+"split": 80,
+"drawdown": "static",
+"daily": "yes",
+"consistency": "yes",
+"payoutDays": 0,
+"ea": "allowed",
+"news": "restricted",
+"platforms": "Match-Trader, MT5, cTrader",
+"restricted": "",
+"binancePay": "not_confirmed",
+"notes": "Low entry fee ($29 for 5K). 1-step, 2-step, 2-step Pro and Zero (instant). No time limit. News is free in evaluation but restricted on funded Master accounts. Consistency rule on funded and Zero. EAs allowed. Binance Pay not confirmed.",
+"verified": "2026-12-01",
+"link": "",
+"code": ""
+},
+{
+"name": "GOAT Funded Trader",
+"steps": "mixed",
+"feeFrom": 48,
+"sizes": "$5K-$400K",
+"split": 80,
+"drawdown": "static",
+"daily": "yes",
+"consistency": "yes",
+"payoutDays": 14,
+"ea": "conditional",
+"news": "allowed",
+"platforms": "",
+"restricted": "",
+"binancePay": "not_confirmed",
+"notes": "1-step, 2-step, 3-step and Instant models. 6% static max loss, 3-4% daily limit depending on date of purchase. Bi-weekly payouts, add-on for 100% split. Funded consistency rule around 15%. News trading allowed but profit within a few minutes of high-impact news is capped. EAs only if you own the code. Hedging and copy trading prohibited. Binance Pay not confirmed.",
+"verified": "2026-12-01",
+"link": "",
+"code": ""
+},
+{
+"name": "Alpha Capital Group",
+"steps": "mixed",
+"feeFrom": 40,
+"sizes": "",
+"split": 80,
+"drawdown": "static",
+"daily": "yes",
+"consistency": "yes",
+"payoutDays": 14,
+"ea": "conditional",
+"news": "restricted",
+"platforms": "MT5, cTrader, DXTrade, TradeLocker",
+"restricted": "",
+"binancePay": "not_confirmed",
+"notes": "Alpha Pro (2-step, 5% daily, 10% static), Alpha One (1-step, 6% trailing), Alpha Swing and Alpha Three. News free in evaluation, restricted on funded accounts. 15% best-day consistency rule. EAs on MT5 only and need prior approval. No instant funding. Binance Pay not confirmed.",
+"verified": "2026-12-01",
+"link": "",
+"code": ""
+},
+{
+"name": "Maven Trading",
+"steps": "mixed",
+"feeFrom": 13,
+"sizes": "",
+"split": 80,
+"drawdown": "static",
+"daily": "yes",
+"consistency": "yes",
+"payoutDays": 14,
+"ea": "banned",
+"news": "restricted",
+"platforms": "MT5",
+"restricted": "",
+"binancePay": "not_confirmed",
+"notes": "Very cheap entry. Evaluation uses static drawdown; funded accounts are tighter (daily and trailing limits) with a 20% consistency score. News allowed in evaluation, profit per news event capped when funded. Reports say EAs are not allowed, so confirm before buying. Binance Pay not confirmed.",
+"verified": "2026-12-01",
+"link": "",
+"code": ""
+},
+{
+"name": "Blue Guardian",
+"steps": "mixed",
+"feeFrom": 32,
+"sizes": "$5K-$200K",
+"split": 85,
+"drawdown": "balance",
+"daily": "yes",
+"consistency": "yes",
+"payoutDays": 14,
+"ea": "allowed",
+"news": "restricted",
+"platforms": "MT4, MT5",
+"restricted": "",
+"binancePay": "not_confirmed",
+"notes": "1-step, 2-step, 3-step and Instant (Instant Starter from $10 entry). Default funded split 85%, 90% with add-on. Weekend holding allowed, EAs allowed. Challenge consistency rule (none on funded). Some funded accounts restrict the news window. Bi-weekly payouts. Binance Pay not confirmed.",
+"verified": "2026-12-01",
+"link": "",
+"code": ""
+},
+{
+"name": "Funded Trading Plus",
+"steps": "mixed",
+"feeFrom": 89,
+"sizes": "$12.5K-$200K",
+"split": 80,
+"drawdown": "static",
+"daily": "yes",
+"consistency": "none",
+"payoutDays": 7,
+"ea": "allowed",
+"news": "allowed",
+"platforms": "",
+"restricted": "",
+"binancePay": "not_confirmed",
+"notes": "Experienced (1-phase, 10% target, 4% daily, 6% max), Premium and Advanced (2-phase), Prestige Lite and Master (instant). Split starts 80%, 90% after 20% profit, up to 100%. First payout from day 1 once in profit (min $50), every 7 days. News and EAs allowed. Master and Advanced do not allow weekend holding. Binance Pay not confirmed.",
+"verified": "2026-12-01",
+"link": "",
+"code": ""
+},
+{
+"name": "FXIFY",
+"steps": "mixed",
+"feeFrom": 59,
+"sizes": "$5K-$400K",
+"split": 75,
+"drawdown": "balance",
+"daily": "yes",
+"consistency": "none",
+"payoutDays": 0,
+"ea": "conditional",
+"news": "allowed",
+"platforms": "MT4, MT5, DXtrade",
+"restricted": "United States, Kenya, Ghana, Zimbabwe",
+"binancePay": "not_confirmed",
+"notes": "1, 2 and 3-phase evaluations plus Lightning and Instant. Default split 75%, up to 90% with add-on. News and EAs allowed on standard evaluations; Instant and Lightning do not allow EAs or news. Not open to Kenya, Ghana, Zimbabwe and the United States. Binance Pay not confirmed.",
+"verified": "2026-12-01",
+"link": "",
+"code": ""
+}
+];
+try{DEF.firms=PF_DEFAULT_FIRMS}catch(e){}
+function pfFirms(){var a=(CMS.firms||[]).filter(function(f){return f&&f.name});return a.length?a:PF_DEFAULT_FIRMS}
 function isAdminUser(){try{return typeof cur!=='undefined'&&cur&&cur.role==='admin'}catch(e){return false}}
 function pfScore(f,a){try{return pfScore0(f,a)}catch(e){return null}}
 function pfScore0(f,a){
@@ -6322,6 +6525,7 @@ function pfResults(h,firms){
     c.appendChild(ce('p','note',tg.join(' · ')));
     if(x.reasons.length){var u=ce('ul');x.reasons.forEach(function(t){u.appendChild(ce('li','','✓ '+t))});u.style.cssText='margin:8px 0;padding-left:18px';c.appendChild(u)}
     if(x.warns.length){var u2=ce('ul');x.warns.forEach(function(t){u2.appendChild(ce('li','','⚠ '+t))});u2.style.cssText='margin:8px 0;padding-left:18px';c.appendChild(u2)}
+    if(f.binancePay){var bp=ce('p','note',f.binancePay==='confirmed'?'Binance Pay: Confirmed \u2713':'Binance Pay: Not confirmed');if(f.binancePay==='confirmed')bp.style.cssText='color:#36b981;font-weight:700';c.appendChild(bp)}
     if(f.notes)c.appendChild(ce('p','',f.notes));
     var lu=safeUrl(f.link);if(lu&&/^https?:/i.test(lu)){anyLink=true;var a=ce('a','btn p sm','Visit '+f.name+' →');a.href=lu;a.target='_blank';a.rel='noopener noreferrer sponsored';c.appendChild(a)}
     if(f.code)c.appendChild(ce('p','note','Discount code: '+f.code));
@@ -6416,13 +6620,14 @@ var CFG={
    {k:'ea',l:'Trading robots (EAs)',t:'sel',o:[['allowed','Allowed'],['conditional','Only with conditions'],['banned','Banned']]},
    {k:'news',l:'News trading',t:'sel',o:[['allowed','Allowed'],['restricted','Restricted']]},
    {k:'platforms',l:'Platforms (e.g. MT5, cTrader)'},
+   {k:'binancePay',l:'Binance Pay status',t:'sel',o:[['not_confirmed','Not confirmed'],['confirmed','Confirmed']]},
    {k:'restricted',l:'Restricted countries (comma-separated, use the names in the quiz list)',t:'area',rows:2},
    {k:'link',l:'Firm or affiliate link (https://…)'},
    {k:'code',l:'Discount code (optional)'},
    {k:'verified',l:'Rules verified on (date)'},
    {k:'notes',l:'Notes shown to traders (optional)',t:'area'}],
-  blank:{name:'',market:'forex',steps:'2',feeFrom:'',sizes:'',split:'',drawdown:'static',daily:'yes',consistency:'none',payoutDays:'',ea:'conditional',news:'allowed',platforms:'',restricted:'',link:'',code:'',verified:'',notes:''},
-  clean:function(a){a=need(a,'name');if(!a.length)throw new Error('Add at least one firm.');return a.map(function(x){var n=function(v){var k=parseFloat(v);return isFinite(k)&&k>0?k:0};return{name:String(x.name).trim(),market:x.market||'forex',steps:x.steps||'2',feeFrom:n(x.feeFrom),sizes:String(x.sizes||'').trim(),split:n(x.split),drawdown:x.drawdown||'static',daily:x.daily||'yes',consistency:x.consistency||'none',payoutDays:n(x.payoutDays),ea:x.ea||'conditional',news:x.news||'allowed',platforms:String(x.platforms||'').trim(),restricted:String(x.restricted||'').trim(),link:safeUrl(x.link),code:String(x.code||'').trim(),verified:String(x.verified||'').trim(),notes:String(x.notes||'').trim()}})}},
+  blank:{name:'',market:'forex',steps:'2',feeFrom:'',sizes:'',split:'',drawdown:'static',daily:'yes',consistency:'none',payoutDays:'',ea:'conditional',news:'allowed',platforms:'',binancePay:'not_confirmed',restricted:'',link:'',code:'',verified:'',notes:''},
+  clean:function(a){a=need(a,'name');if(!a.length)throw new Error('Add at least one firm.');return a.map(function(x){var n=function(v){var k=parseFloat(v);return isFinite(k)&&k>0?k:0};return{name:String(x.name).trim(),market:x.market||'forex',steps:x.steps||'2',feeFrom:n(x.feeFrom),sizes:String(x.sizes||'').trim(),split:n(x.split),drawdown:x.drawdown||'static',daily:x.daily||'yes',consistency:x.consistency||'none',payoutDays:n(x.payoutDays),ea:x.ea||'conditional',news:x.news||'allowed',platforms:String(x.platforms||'').trim(),binancePay:x.binancePay==='confirmed'?'confirmed':'not_confirmed',restricted:String(x.restricted||'').trim(),link:safeUrl(x.link),code:String(x.code||'').trim(),verified:String(x.verified||'').trim(),notes:String(x.notes||'').trim()}})}},
  propcards:{key:'propcards',label:'guide card',titleKey:'title',title:function(i){return i.title},
   source:function(){return (CMS.prop&&CMS.prop.cards&&CMS.prop.cards.length)?CMS.prop.cards:DEF.propcards},
   fields:[{k:'tag',l:'Label (e.g. RULES, RISK)'},{k:'title',l:'Title'},{k:'text',l:'Description',t:'area'}],
@@ -7122,6 +7327,8 @@ function refresh(){
   if(pushed<need){while(pushed<need){try{history.pushState({tfxL:1},'',location.href)}catch(e){break}if(!pushed)pushHash=location.hash;pushed++}}
   else if(pushed>need){var k=pushed-need;pushed=need;
     if(window.__tfxLogout){return}
+    /* FIX: a full-screen page (Dashboard / P2P) was just opened from the menu; going back here would close it again */
+    if(document.querySelector('#dash.show,#p2pov.show')){return}
     /* FIX: if a menu link already navigated (hash changed), going back would undo that navigation and bounce to Home */
     if(location.hash!==pushHash){return}
     ignore++;try{history.go(-k)}catch(e){ignore=0}}
