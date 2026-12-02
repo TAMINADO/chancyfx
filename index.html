@@ -2109,7 +2109,7 @@ header{z-index:40!important}
 .toast{z-index:260!important}
 .ckb{z-index:250!important}
 /* hide floating buttons behind open dialogs */
-body:has(.modal.show) .wa,body:has(.modal.show) .demo,body:has(.modal.show) .tfx-totop{visibility:hidden}
+body:has(.modal.show) #aiFab,body:has(.modal.show) .wa,body:has(.modal.show) .demo,body:has(.modal.show) .tfx-totop{visibility:hidden}
 </style>
 <style id="tfx-contacts-css">
 .tfx-contacts{margin:6px 0 24px;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
@@ -2974,6 +2974,32 @@ input[type="search"]::-webkit-search-decoration,input[type="search"]::-webkit-se
 </form></div></section>
 </main>
 
+<style id="tfx-wa-card-css">
+.tfx-wa-card{display:flex;align-items:center;gap:16px;margin:26px 0 0;padding:18px 22px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(135deg,rgba(37,211,102,.10),rgba(255,255,255,.02));color:var(--text);text-decoration:none;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+footer .tfx-wa-card{margin-right:0}
+.tfx-wa-card:hover{transform:translateY(-2px);border-color:#25d366;box-shadow:0 12px 30px rgba(0,0,0,.22);color:var(--text)}
+.tfx-wa-ico{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:14px;background:#25d366}
+.tfx-wa-ico svg{width:26px;height:26px;fill:#0b1f12}
+.tfx-wa-txt{flex:1 1 auto;display:flex;flex-direction:column;gap:2px;min-width:0}
+.tfx-wa-txt small{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#25d366;font-weight:700}
+.tfx-wa-txt strong{font-size:16px;color:var(--text);font-weight:700}
+.tfx-wa-txt em{font-style:normal;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.tfx-wa-cta{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:#25d366;color:#0b1f12;font-weight:800;font-size:13px;white-space:nowrap}
+.tfx-wa-cta b{transition:transform .2s ease}
+.tfx-wa-card:hover .tfx-wa-cta b{transform:translateX(3px)}
+.tfx-wa-card:focus-visible{outline:2px solid #25d366;outline-offset:3px}
+.tfx-chan-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin:26px 0 0}
+.tfx-chan-row .tfx-wa-card{margin:0}
+.tfx-tg-card{background:linear-gradient(135deg,rgba(42,171,238,.10),rgba(255,255,255,.02))}
+.tfx-tg-card:hover{border-color:#2aabee}
+.tfx-tg-card .tfx-wa-ico,.tfx-tg-card .tfx-wa-cta{background:#2aabee}
+.tfx-tg-card .tfx-wa-ico svg{fill:#fff}
+.tfx-tg-card .tfx-wa-txt small{color:#2aabee}
+.tfx-tg-card .tfx-wa-cta{color:#06202e}
+.tfx-tg-card:focus-visible{outline-color:#2aabee}
+@media(max-width:600px){.tfx-chan-row{grid-template-columns:1fr}.tfx-wa-card{flex-wrap:wrap;padding:16px}.tfx-wa-cta{width:100%;justify-content:center}}
+@media(prefers-reduced-motion:reduce){.tfx-wa-card,.tfx-wa-cta b{transition:none}}
+</style>
 <footer><div class="wrap">
 <div class="cols"><div><a class="logo tfx-footer-brand" href="#top" aria-label="TAMINADO FX home"><img src="taminado-logo.png" alt="TAMINADO FX — Trade, Learn, Grow"></a><p>Forex markets company: education, research and mentorship.</p><p id="coleg" style="margin-top:6px"></p></div>
 <div><a href="#about">Company</a><a href="#services">Services</a><a href="#group">Group</a><a href="#leadership">Leadership</a><a href="#courses">Courses</a><a href="#p2p-app" onclick="openP2P();return false">P2P Trading</a><a href="#loans">Loans</a><a href="#partners">Partners</a><a href="#team">Team</a><a href="#competitions">Competitions</a><a href="#resources">Glossary</a><a href="#investors">Investors</a><a href="#careers">Careers</a><a href="#press">Press</a><a href="#help">Help</a><a href="#compliance">Compliance</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></div></div>
@@ -3005,6 +3031,18 @@ input[type="search"]::-webkit-search-decoration,input[type="search"]::-webkit-se
   window.tfxRenderContacts(null);
 })();
 </script>
+<div class="tfx-chan-row">
+<a class="tfx-wa-card" id="wa" href="https://whatsapp.com/channel/0029Vb8x5JZ3wtbAJbSzhY0m" target="_blank" rel="noopener noreferrer" aria-label="Join the TAMINADO FX WhatsApp Channel">
+  <span class="tfx-wa-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.2a9.8 9.8 0 0 0-8.4 14.8L2.3 21.8l4.9-1.3A9.8 9.8 0 1 0 12 2.2zm0 1.8a8 8 0 1 1-4.2 14.8l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 0 1 12 4zm-3.1 4c-.2 0-.5.1-.7.4-.3.3-.9.9-.9 2.1s.9 2.4 1 2.6c.1.2 1.8 2.8 4.4 3.8 2.2.9 2.6.7 3.1.7.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.6-.4l-1.8-.9c-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.3-.1-1.1-.4-2-1.3-.8-.7-1.3-1.5-1.4-1.8-.2-.3 0-.4.1-.5l.4-.5c.1-.1.2-.3.3-.4.1-.2 0-.3 0-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4z"/></svg></span>
+  <span class="tfx-wa-txt"><small>Official channel</small><strong>TAMINADO FX on WhatsApp</strong><em>Market updates, new lessons and announcements, straight to your phone.</em></span>
+  <span class="tfx-wa-cta">Join channel <b aria-hidden="true">→</b></span>
+</a>
+<a class="tfx-wa-card tfx-tg-card" id="tgf" href="https://t.me/+hVx5qFHp41g1MmQ0" target="_blank" rel="noopener noreferrer" aria-label="Join the TAMINADO FX Telegram Channel">
+  <span class="tfx-wa-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21.6 3.4 2.9 10.6c-1.3.5-1.3 1.2-.2 1.5l4.8 1.5 1.8 5.6c.2.6.1.8.7.8.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.8c.3-1.2-.5-1.8-1.3-1.4zM8.6 13.3l9.9-6.2c.5-.3.9-.1.5.2l-8.1 7.3-.3 3.3z"/></svg></span>
+  <span class="tfx-wa-txt"><small>Free community</small><strong>TAMINADO FX on Telegram</strong><em>Daily analysis and discussion with other traders.</em></span>
+  <span class="tfx-wa-cta">Join channel <b aria-hidden="true">→</b></span>
+</a>
+</div>
 <section class="social-follow" id="social-follow" aria-label="Follow TAMINADO FX" hidden>
   <div class="social-follow-head"><strong>Follow TAMINADO FX</strong><span>Connect with the community</span></div>
   <div class="soc" id="cosoc" aria-label="TAMINADO FX social media links"></div>
@@ -3014,7 +3052,6 @@ input[type="search"]::-webkit-search-decoration,input[type="search"]::-webkit-se
 <p>© 2026 <span class="coname">TAMINADO FX</span>. All rights reserved. <a href="#" onclick="openM('priv');return false">Privacy</a><a href="#" onclick="openM('terms');return false">Terms</a><a href="#" onclick="openM('priv2');return false">Risk Disclosure</a><a href="#" onclick="openM('refund');return false">Refunds</a><a href="#" onclick="openM('complaints');return false">Complaints</a><a href="#" onclick="openM('aml');return false">AML Policy</a><a href="#" onclick="openM('crules');return false">Competition Rules</a></p>
 </div></footer>
 
-<a class="wa" href="https://whatsapp.com/channel/0029Vb8x5JZ3wtbAJbSzhY0m" id="wa" target="_blank" rel="noopener noreferrer" title="WhatsApp" aria-label="Chat on WhatsApp">WA</a>
 <div class="demo" id="demo">Demo mode: Supabase not connected</div>
 <button class="btn p" id="inst" type="button" style="display:none;position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:16">Install App</button>
 <div class="modal" id="ios"><div class="box"><button class="x" onclick="closeM('ios')" aria-label="Close">×</button>
@@ -3834,8 +3871,8 @@ $('nf').addEventListener('submit',async function(e){
 
 
 /* ---------- links + boot ---------- */
-if(WHATSAPP){$('wa').href=WHATSAPP;$('wch').href=WHATSAPP}else{$('wa').style.display='none';$('wch').style.display='none'}
-if(TELEGRAM)$('tg').href=TELEGRAM;
+var waC=$('wa'),wchC=$('wch');if(WHATSAPP){if(waC)waC.href=WHATSAPP;if(wchC)wchC.href=WHATSAPP}else{if(waC)waC.style.display='none';if(wchC)wchC.style.display='none'}
+if(TELEGRAM){$('tg').href=TELEGRAM;var tgf=$('tgf');if(tgf)tgf.href=TELEGRAM}else{var tgf2=$('tgf');if(tgf2)tgf2.style.display='none'}
 if(!sb)$('demo').style.display='block';
 loadShop();
 
