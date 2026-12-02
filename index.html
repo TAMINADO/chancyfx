@@ -4784,12 +4784,47 @@ async function enablePush(){
 function admPush(){var box=$('abody');box.innerHTML='';var f=document.createElement('form');f.style.maxWidth='none';
   f.innerHTML='<input id="pt1" placeholder="Title" maxlength="80" required><textarea id="pt2" rows="3" placeholder="Message" maxlength="200" required></textarea><input id="pt3" placeholder="Link (optional, e.g. #live)" maxlength="200"><div><button class="btn p sm" type="submit">Send to all members</button> <span class="msg" id="pt4"></span></div>';
   box.appendChild(f);
+  var pl=document.createElement('div');pl.id='ptList';pl.style.marginTop='22px';box.appendChild(pl);admPushList();
   f.onsubmit=async function(e){e.preventDefault();var m=$('pt4');setMsg(m,'Sending...');
     if(window.tfxLog)window.tfxLog('Sent notification to all members',$('pt1').value.trim());var ib=window.tfxNotify?await window.tfxNotify(null,$('pt1').value.trim(),$('pt2').value.trim(),$('pt3').value.trim()):'skip';var ibt=ib==='ok'?' Also saved in every member\'s inbox (number on their bell).':(ib==='skip'?'':' Inbox NOT saved: '+ib+' (run inbox_notifications.sql in Supabase).');
     try{var r=await sb.functions.invoke('send-push',{body:{title:$('pt1').value.trim(),body:$('pt2').value.trim(),url:window.tfxPushUrl($('pt3').value.trim())}});
       if(r.error){var why='';try{if(r.error.context&&r.error.context.json){var j=await r.error.context.json();why=j.error||j.message||''}}catch(z){}
-        setMsg(m,'Phone push not sent: '+(why||(r.error.context&&r.error.context.status===404?'the send-push function is not deployed.':r.error.message||'unknown error'))+ibt,ib==='ok');return}
-      setMsg(m,'Push sent to '+((r.data&&r.data.sent)||0)+' device(s).'+((r.data&&r.data.failed)?' ('+r.data.failed+' failed/expired).':'')+ibt,true)}catch(x){setMsg(m,GENERIC+ibt,false)}}}
+        setTimeout(admPushList,400);setMsg(m,'Phone push not sent: '+(why||(r.error.context&&r.error.context.status===404?'the send-push function is not deployed.':r.error.message||'unknown error'))+ibt,ib==='ok');return}
+      setTimeout(admPushList,400);setMsg(m,'Push sent to '+((r.data&&r.data.sent)||0)+' device(s).'+((r.data&&r.data.failed)?' ('+r.data.failed+' failed/expired).':'')+ibt,true)}catch(x){setMsg(m,GENERIC+ibt,false)}}}
+
+/* ---------- admin: sent notifications — view & delete ---------- */
+async function admPushList(){
+  var box=$('ptList');if(!box||!sb)return;box.textContent='Loading sent notifications…';
+  var r=await sb.from('tfx_notifications').select('id,user_id,title,body,created_at').order('created_at',{ascending:false}).limit(100);
+  if(r.error){box.innerHTML='';var p0=document.createElement('p');p0.className='note';p0.textContent='Could not load sent notifications: '+(r.error.message||'error')+' (run inbox_notifications.sql in Supabase).';box.appendChild(p0);return}
+  var rows=r.data||[];box.innerHTML='';
+  var h=document.createElement('div');h.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px';
+  var t=document.createElement('h3');t.style.margin='0';t.textContent='Sent notifications ('+rows.length+')';h.appendChild(t);
+  if(rows.length){var da=document.createElement('button');da.type='button';da.className='btn g sm';da.textContent='Delete all';da.onclick=function(){delPush(rows.map(function(x){return x.id}),'Delete ALL '+rows.length+' notifications? Members will no longer see them.')};h.appendChild(da)}
+  box.appendChild(h);
+  var hint=document.createElement('p');hint.className='note';hint.textContent='Deleting removes the message from every member\u2019s in-app inbox. A phone alert that was already delivered stays on their phone.';box.appendChild(hint);
+  var msg=document.createElement('p');msg.className='msg';msg.id='ptDelMsg';box.appendChild(msg);
+  if(!rows.length){var e0=document.createElement('p');e0.className='note';e0.textContent='No notifications sent yet.';box.appendChild(e0);return}
+  rows.forEach(function(x){
+    var d=document.createElement('div');d.style.cssText='border:1px solid var(--line);border-radius:12px;background:var(--surface2);padding:11px 14px;margin:0 0 8px;display:flex;gap:12px;align-items:flex-start;justify-content:space-between';
+    var l=document.createElement('div');l.style.cssText='min-width:0;flex:1';
+    var b=document.createElement('b');b.style.cssText='display:block;font-size:14px;overflow-wrap:anywhere';b.textContent=x.title||'(no title)';
+    var sp=document.createElement('span');sp.style.cssText='display:block;font-size:13px;color:var(--muted);line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere';sp.textContent=x.body||'';
+    var sm=document.createElement('small');sm.style.cssText='display:block;margin-top:5px;font-size:11px;color:var(--muted)';sm.textContent=(x.user_id?'To one member':'To all members')+' · '+new Date(x.created_at).toLocaleString();
+    l.appendChild(b);if(x.body)l.appendChild(sp);l.appendChild(sm);
+    var bt=document.createElement('button');bt.type='button';bt.className='btn g sm';bt.textContent='Delete';bt.onclick=function(){delPush([x.id],'Delete this notification? Members will no longer see it.')};
+    d.appendChild(l);d.appendChild(bt);box.appendChild(d)})}
+async function delPush(ids,q){
+  if(!ids.length||!confirm(q))return;var m=$('ptDelMsg');if(m)setMsg(m,'Deleting…');
+  try{
+    try{await sb.from('tfx_notification_reads').delete().in('notification_id',ids)}catch(e){}
+    var r=await sb.from('tfx_notifications').delete().in('id',ids).select('id');
+    if(r.error){if(m)setMsg(m,'Could not delete: '+(r.error.message||'error'),false);return}
+    if(!r.data||!r.data.length){if(m)setMsg(m,'Nothing was deleted. Supabase is blocking it: run the delete-permission SQL (admin_delete_notifications.sql) once, then try again.',false);return}
+    toast(r.data.length+' notification'+(r.data.length===1?'':'s')+' deleted','ok');
+    if(window.tfxInboxRefresh)try{window.tfxInboxRefresh()}catch(e){}
+    admPushList()
+  }catch(e){if(m)setMsg(m,GENERIC,false)}}
 
 /* ---------- plan expiry, payment status alerts, after-login hook ---------- */
 async function checkPays(){
@@ -6925,6 +6960,7 @@ window.tfxNotify=async function(userId,title,body,url){
   if(!window.sb||!window.cur||cur.role!=='admin')return 'skip';
   try{var r=await sb.from('tfx_notifications').insert({user_id:userId||null,title:String(title||'').slice(0,80),body:String(body||'').slice(0,300),url:url||null,created_by:cur.id});return r.error?(r.error.message||'error'):'ok'}catch(e){return 'error'}
 };
+window.tfxInboxRefresh=function(){load(true)};
 $('tfxBell').onclick=openInbox;
 $('tfxMarkAll').onclick=function(){markRead(items.map(function(x){return x.id}))};
 $('tfxPushT').onclick=async function(){try{await window.togglePush()}catch(e){}setTimeout(pushLabel,600)};
