@@ -3751,13 +3751,29 @@ loadShop();
   if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
     window.addEventListener('load',function(){navigator.serviceWorker.register('service-worker.js').catch(function(){})})}
   if(standalone)return;
-  var dp=null,b=$('inst');
+  var dp=null,b=$('inst'),ua=navigator.userAgent||'';
+  var ios=/iphone|ipad|ipod/i.test(ua)&&!window.MSStream;
+  var inApp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|MicroMessenger|; wv\)|GSA\/|Snapchat|TikTok|musical_ly/i.test(ua);
+  function help(title,steps){
+    var m=$('instm');if(!m){m=document.createElement('div');m.className='modal';m.id='instm';
+      m.innerHTML='<div class="box"><button class="x" onclick="closeM(\'instm\')" aria-label="Close">\u00d7</button><h3 id="instT"></h3><ol id="instS" style="line-height:1.7;padding-left:20px;margin:10px 0 16px"></ol><p class="note" id="instN" style="margin-bottom:14px"></p><button class="btn p" type="button" onclick="closeM(\'instm\')">Got it</button></div>';
+      document.body.appendChild(m)}
+    $('instT').textContent=title;var ol=$('instS');ol.innerHTML='';
+    steps.forEach(function(t){var li=document.createElement('li');li.textContent=t;ol.appendChild(li)});
+    $('instN').textContent='Only install from this official address ('+location.host+'). The app is the same website: it does not need any special phone permissions.';
+    openM('instm')}
   window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;b.style.display='inline-block'});
+  window.addEventListener('appinstalled',function(){dp=null;b.style.display='none';try{toast('App installed. Open it from your home screen or apps list.','ok')}catch(x){}});
   b.addEventListener('click',async function(){
-    if(!dp)return;dp.prompt();try{await dp.userChoice}catch(e){}dp=null;b.style.display='none'});
-  window.addEventListener('appinstalled',function(){b.style.display='none'});
-  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
-  if(ios){b.style.display='inline-block';b.addEventListener('click',function(){openM('ios')})}
+    if(inApp){help('Open in your browser first',['Tap the menu (\u22ee or \u2026) at the top or bottom of this screen.','Choose "Open in Chrome" (Android) or "Open in Safari" (iPhone).','Then tap Install App again.']);return}
+    if(dp){dp.prompt();try{await dp.userChoice}catch(e){}dp=null;b.style.display='none';return}
+    if(ios){openM('ios');return}
+    if(/firefox/i.test(ua)&&!/android/i.test(ua))help('Install on this computer',['Firefox on computers cannot install web apps. Open this site in Chrome or Edge.','Then use Install App, or the install icon in the address bar.']);
+    else if(/safari/i.test(ua)&&!/chrome|chromium|crios|edg/i.test(ua))help('Install on Mac',['In Safari, open the Share menu.','Choose "Add to Dock".']);
+    else help('Install this app',['Open the browser menu (\u22ee).','Choose "Install app" or "Add to Home screen".','If you do not see it, update Chrome/Edge and reload this page.'])});
+  /* always offer the button when the browser cannot show its own prompt (iPhone, in-app browsers, Mac Safari) */
+  if(ios||inApp)b.style.display='inline-block';
+  else setTimeout(function(){if(!dp&&!standalone&&('serviceWorker' in navigator))b.style.display='inline-block'},6000);
 })();
 
 if(sb){
