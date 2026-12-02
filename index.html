@@ -2226,9 +2226,95 @@ input[type="search"]::-webkit-search-decoration,input[type="search"]::-webkit-se
 
 @media(max-width:760px){.tfx-prof{margin-left:8px;width:40px;height:40px;flex-basis:40px}#tfxPanel{width:100%}}
 </style>
+<style id="tfx-light-executive">
+/* ===== Executive light theme: institutional, calm, high-contrast ===== */
+html[data-theme="light"]{--bg:#f5f7fb;--bg2:#edf1f7;--surface:#fff;--surface2:#fbfcfe;--line:#dfe6f0;--text:#0e1d36;--muted:#55627a;--gold:#946f14;--gold2:#c4a042;--onGold:#fff;--glow:rgba(148,111,20,.10);--ink:#0e1d36;--ink2:#1b3a66;--shadow-sm:0 1px 2px rgba(14,29,54,.05),0 6px 18px rgba(14,29,54,.05);--shadow-md:0 2px 4px rgba(14,29,54,.05),0 18px 40px rgba(14,29,54,.09)}
+html[data-theme="light"] ::selection{background:rgba(196,160,66,.28);color:var(--ink)}
+html[data-theme="light"] body{background:radial-gradient(1100px 520px at 10% -8%,rgba(196,160,66,.10),transparent 60%),radial-gradient(900px 480px at 100% 0%,rgba(27,58,102,.06),transparent 62%),var(--bg);letter-spacing:.002em}
+
+/* header */
+html[data-theme="light"] header{background:rgba(255,255,255,.86);-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px);border-bottom:1px solid rgba(14,29,54,.08);box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 10px 30px rgba(14,29,54,.05)}
+html[data-theme="light"] .logo{color:var(--ink)}
+html[data-theme="light"] nav a.l{color:#34445f;font-weight:550;position:relative}
+html[data-theme="light"] nav a.l:after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:2px;border-radius:2px;background:linear-gradient(90deg,#c4a042,#946f14);transform:scaleX(0);transform-origin:left;transition:transform .25s ease}
+html[data-theme="light"] nav a.l:hover{color:var(--ink)}
+html[data-theme="light"] nav a.l:hover:after{transform:scaleX(1)}
+
+/* hero */
+html[data-theme="light"] .heroS{background:linear-gradient(rgba(14,29,54,.035) 1px,transparent 1px) 0 0/56px 56px,linear-gradient(90deg,rgba(14,29,54,.035) 1px,transparent 1px) 0 0/56px 56px,linear-gradient(180deg,#fff 0%,#f7f9fd 70%,var(--bg) 100%);border-bottom:1px solid #e1e8f1}
+html[data-theme="light"] .heroS:before{background:radial-gradient(52% 70% at 50% 0%,rgba(196,160,66,.20),transparent 72%)}
+html[data-theme="light"] .hero h1{color:var(--ink);letter-spacing:-.025em}
+html[data-theme="light"] .hero h1 em{background:linear-gradient(135deg,#7d5c0e,#c4a042 55%,#8f6a14);-webkit-background-clip:text;background-clip:text;color:transparent}
+html[data-theme="light"] .hero p.lead{color:#4a5873}
+html[data-theme="light"] .eyebrow{color:#7d5c0e;background:#fff;border-color:#e6d9ae;box-shadow:var(--shadow-sm)}
+html[data-theme="light"] .stat{background:#fff;border:1px solid #e3e9f2;box-shadow:var(--shadow-sm),inset 0 2px 0 rgba(196,160,66,.75)}
+html[data-theme="light"] .stat b{color:var(--ink)}
+html[data-theme="light"] .stat:hover{border-color:#d8c487;box-shadow:var(--shadow-md),inset 0 2px 0 #c4a042}
+
+/* ticker */
+html[data-theme="light"] .ticker{background:linear-gradient(180deg,#0e1d36,#14284a);border-bottom:1px solid #0a1527}
+html[data-theme="light"] .tk{color:#c7d3e6}
+html[data-theme="light"] .tk i{color:#d9bd62}
+
+/* sections and headings */
+html[data-theme="light"] h2{color:var(--ink);letter-spacing:-.018em}
+html[data-theme="light"] .tag{color:#7d5c0e;display:inline-flex;align-items:center;gap:10px}
+html[data-theme="light"] .tag:before{content:"";width:22px;height:2px;border-radius:2px;background:linear-gradient(90deg,#c4a042,#946f14)}
+html[data-theme="light"] .sub{color:#4f5d76}
+html[data-theme="light"] .alt{background:#fff;border-top:1px solid #e6ecf4;border-bottom:1px solid #e6ecf4}
+html[data-theme="light"] .alt .card{background:#fbfcfe}
+
+/* cards and panels */
+html[data-theme="light"] .card{background:#fff;border:1px solid #e3e9f2;border-radius:18px;box-shadow:var(--shadow-sm)}
+html[data-theme="light"] .card h3{color:var(--ink)}
+html[data-theme="light"] .card .k{color:#7d5c0e}
+@media(hover:hover){html[data-theme="light"] .card:hover{border-color:#d8c487;box-shadow:var(--shadow-md),inset 0 2px 0 #c4a042;transform:translateY(-4px)}}
+html[data-theme="light"] .panel{background:linear-gradient(150deg,#fff,#f6f8fc);border:1px solid #e0d2a2;border-radius:22px;box-shadow:var(--shadow-md)}
+html[data-theme="light"] .price.f{background:linear-gradient(160deg,#fff,#fbf6e6);border-color:#d8c487;box-shadow:0 24px 54px rgba(91,72,28,.13)}
+html[data-theme="light"] .risk{background:#fff;border-color:#e3e9f2;border-left-color:#c4a042;box-shadow:var(--shadow-sm)}
+html[data-theme="light"] .calcbox,html[data-theme="light"] .dc,html[data-theme="light"] .acbox{border-color:#e3e9f2;box-shadow:var(--shadow-sm)}
+html[data-theme="light"] .res div{background:#fbfcfe;border-color:#e3e9f2}
+html[data-theme="light"] .res b{color:var(--ink)}
+html[data-theme="light"] details{border-bottom-color:#e3e9f2}
+html[data-theme="light"] summary{color:var(--ink)}
+
+/* buttons: deeper gold with real contrast, navy outline secondary */
+html[data-theme="light"] .btn.p{background:linear-gradient(135deg,#7d5c0e 0%,#a47c1c 55%,#b8912e 100%);color:#fff;border-color:#7d5c0e;text-shadow:0 1px 0 rgba(0,0,0,.18);box-shadow:0 1px 0 rgba(255,255,255,.28) inset,0 10px 24px rgba(125,92,14,.24)}
+html[data-theme="light"] .btn.p:hover{box-shadow:0 1px 0 rgba(255,255,255,.28) inset,0 14px 30px rgba(125,92,14,.32)}
+html[data-theme="light"] .btn.g{color:var(--ink);border-color:#c7d1e0;background:#fff;box-shadow:var(--shadow-sm)}
+html[data-theme="light"] .btn.g:hover{border-color:#c4a042;background:#fffdf6;color:#5c430a}
+
+/* forms */
+html[data-theme="light"] input,html[data-theme="light"] select,html[data-theme="light"] textarea{border-color:#d3dce9;background:#fff}
+html[data-theme="light"] input:focus,html[data-theme="light"] select:focus,html[data-theme="light"] textarea:focus{border-color:#a47c1c;box-shadow:0 0 0 4px rgba(164,124,28,.14)}
+
+/* footer */
+html[data-theme="light"] footer{background:linear-gradient(180deg,#eef2f8,#e7edf5);border-top:1px solid #d5deea;position:relative}
+html[data-theme="light"] footer:before{content:"";position:absolute;left:0;right:0;top:-1px;height:2px;background:linear-gradient(90deg,transparent,#c4a042 30%,#946f14 70%,transparent)}
+html[data-theme="light"] .social-follow,html[data-theme="light"] .tfx-contacts{background:#fff;border-color:#dfe6f0;box-shadow:var(--shadow-sm)}
+html[data-theme="light"] .tfx-ct{background:#f7f9fd;border-color:#e3e9f2}
+html[data-theme="light"] .tfx-wa-card{background:linear-gradient(135deg,rgba(37,211,102,.10),#fff 60%);border-color:#dfe6f0;box-shadow:var(--shadow-sm)}
+html[data-theme="light"] .tfx-wa-card:hover{box-shadow:var(--shadow-md)}
+html[data-theme="light"] .tfx-wa-txt small{color:#128c4a}
+html[data-theme="light"] .tfx-tg-card{background:linear-gradient(135deg,rgba(42,171,238,.10),#fff 60%)}
+html[data-theme="light"] .tfx-tg-card .tfx-wa-txt small{color:#1b7fb8}
+
+/* Ask AI */
+html[data-theme="light"] #aiFab{background:linear-gradient(135deg,#0e1d36,#1b3a66);color:#fff;border:1px solid #c4a042;box-shadow:0 14px 34px rgba(14,29,54,.30),0 0 0 4px rgba(196,160,66,.14)}
+html[data-theme="light"] #aiBox{box-shadow:0 30px 80px rgba(14,29,54,.24);border:1px solid #e0d2a2}
+
+@media(prefers-reduced-motion:reduce){html[data-theme="light"] nav a.l:after{transition:none}}
+</style>
+<style id="tfx-maillink">
+.tp-si .tp-mlink{display:block;width:100%;margin:2px 0 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--text);font:700 14px Inter,Arial,sans-serif;cursor:pointer;transition:border-color .15s,background .15s}
+.tp-si .tp-mlink:hover{border-color:var(--gold);background:var(--glow)}
+.tp-si .tp-mlink:disabled{opacity:.55;cursor:wait}
+.tp-si .tp-sent{margin:6px 0 0;font:600 13px/1.5 Inter,Arial,sans-serif;color:var(--ok)}
+.tp-si .tp-sent:empty{display:none}
+</style>
 </head>
 <body>
-<script>document.documentElement.classList.add('js','tfx-pager');try{var t=localStorage.getItem('tfx_theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script>document.documentElement.classList.add('js','tfx-pager');var t='light';try{t=localStorage.getItem('tfx_theme_v2')||'light'}catch(e){}document.documentElement.setAttribute('data-theme',t)</script>
 
 <div class="annc" id="annc" aria-live="polite"></div>
 <header><div class="wrap nav">
@@ -3384,7 +3470,7 @@ syncThemeControl();
 $('tb').addEventListener('click',function(){
   var r=document.documentElement,c=r.getAttribute('data-theme');
   if(!c)c='dark';
-  var n=c==='light'?'dark':'light';r.setAttribute('data-theme',n);store('tfx_theme',n);syncThemeControl()
+  var n=c==='light'?'dark':'light';r.setAttribute('data-theme',n);store('tfx_theme_v2',n);syncThemeControl()
 });
 
 /* ---------- mobile menu ---------- */
@@ -8201,14 +8287,25 @@ var ICON_G='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="
 var ICON_A='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.6-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.5 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.3-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.8-1.1-2.8-4.2zM13.9 5.300c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.2.1 2.4-.6 3.1-1.5z"/></svg>';
 var ICON_F='<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="3.500" fill="#3B5998"/><path fill="#fff" d="M16.600 24v-9.300h3.1l.5-3.600h-3.600V8.800c0-1 .3-1.8 1.8-1.8h1.9V3.8c-.3 0-1.5-.1-2.8-.1-2.8 0-4.700 1.700-4.700 4.800v2.6H9.700v3.600h3.1V24h3.8z"/></svg>';
 function sbMsg(t,k){if(typeof window.toast==='function')window.toast(t,k||'')}
+var provP=null;
+function providers(){
+  if(provP)return provP;
+  provP=Promise.resolve().then(function(){
+    return fetch(String(SUPABASE_URL).replace(/\/$/,'')+'/auth/v1/settings',{headers:{apikey:SUPABASE_KEY}})
+  }).then(function(r){return r.ok?r.json():null}).then(function(j){return j&&j.external?j.external:null}).catch(function(){return null});
+  return provP}
 function oauth(provider,label,btn){
   if(!window.sb){sbMsg(label+' sign-in needs Supabase connected.','bad');return}
   var all=document.querySelectorAll('.tp-soc button');all.forEach(function(x){x.disabled=true});
   var back=function(){all.forEach(function(x){x.disabled=false})};
+  providers().then(function(ext){
+   if(ext&&ext[provider]===false){back();sbMsg('Sign in with '+label+' is not available yet. Please continue with your email.','bad');return}
+   startOAuth(provider,label,back)});
+  setTimeout(back,8000)}
+function startOAuth(provider,label,back){
   Promise.resolve(sb.auth.signInWithOAuth({provider:provider,options:{redirectTo:location.origin+location.pathname}}))
    .then(function(r){if(r&&r.error){back();var m=String(r.error.message||'').toLowerCase();sbMsg(m.indexOf('not enabled')>-1||m.indexOf('unsupported')>-1?'Sign in with '+label+' is not available yet.':'Could not start '+label+' sign-in. Please try again.','bad')}})
-   .catch(function(){back();sbMsg('Could not start '+label+' sign-in. Please try again.','bad')});
-  setTimeout(back,8000)}
+   .catch(function(){back();sbMsg('Could not start '+label+' sign-in. Please try again.','bad')})}
 function goEmailAuth(email,hint){
   close();
   setTimeout(function(){
@@ -8221,7 +8318,19 @@ function guestForm(){
   var inp=document.createElement('input');inp.id='tpGuestEmail';inp.className='tp-in';inp.type='email';inp.placeholder='Enter your email address';inp.autocomplete='email';inp.maxLength=200;inp.setAttribute('inputmode','email');inp.setAttribute('autocapitalize','off');
   var err=document.createElement('div');err.className='tp-err';err.setAttribute('aria-live','polite');
   var go=document.createElement('button');go.type='submit';go.className='tp-cont';go.textContent='Continue with email';
-  f.appendChild(lb);f.appendChild(inp);f.appendChild(err);f.appendChild(go);
+  var ml=document.createElement('button');ml.type='button';ml.className='tp-mlink';ml.textContent='Email me a sign-in link instead';
+  var okm=document.createElement('div');okm.className='tp-sent';okm.setAttribute('aria-live','polite');
+  ml.onclick=function(){
+    var em=String(inp.value||'').trim().toLowerCase();okm.textContent='';
+    if(typeof validEmail==='function'&&!validEmail(em)){inp.classList.add('bad');err.textContent='Please enter a valid email address.';inp.focus();return}
+    if(!window.sb){err.textContent='Email sign-in needs Supabase connected.';return}
+    inp.classList.remove('bad');err.textContent='';ml.disabled=true;
+    Promise.resolve(sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}}))
+     .then(function(r){ml.disabled=false;
+       if(r&&r.error){err.textContent=(typeof friendly==='function'?friendly(r.error):'')||'Could not send the link. Please try again.';return}
+       okm.textContent='Check your inbox: we sent a sign-in link to '+em+'. Open it on this device to log in.'})
+     .catch(function(){ml.disabled=false;err.textContent='Could not send the link. Please try again.'})};
+  f.appendChild(lb);f.appendChild(inp);f.appendChild(err);f.appendChild(go);f.appendChild(ml);f.appendChild(okm);
   f.onsubmit=function(ev){ev.preventDefault();
     var em=String(inp.value||'').trim().toLowerCase();
     if(typeof validEmail==='function'&&!validEmail(em)){inp.classList.add('bad');err.textContent='Please enter a valid email address.';inp.focus();return}
@@ -8233,8 +8342,9 @@ function guestForm(){
   var soc=document.createElement('div');soc.className='tp-soc';
   [['google','Google',ICON_G],['apple','Apple',ICON_A],['facebook','Facebook',ICON_F]].forEach(function(a){
     var b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Continue with '+a[1]);b.title='Continue with '+a[1];b.innerHTML=a[2];
-    b.onclick=function(){oauth(a[0],a[1],b)};soc.appendChild(b)});
+    b.dataset.prov=a[0];b.onclick=function(){oauth(a[0],a[1],b)};soc.appendChild(b)});
   w.appendChild(soc);
+
   var tr=document.createElement('button');tr.type='button';tr.className='tp-trouble';tr.textContent='Having trouble signing in?';
   tr.onclick=function(){goEmailAuth(String(inp.value||'').trim().toLowerCase(),'Enter your email, then tap "Forgot password?" to reset it.')};
   w.appendChild(tr);
