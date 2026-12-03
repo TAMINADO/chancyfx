@@ -8633,7 +8633,7 @@ function guestForm(){
   w.appendChild(f);
   var or=document.createElement('div');or.className='tp-or';or.textContent='or use one of these options';w.appendChild(or);
   var soc=document.createElement('div');soc.className='tp-soc';
-  [['google','Google',ICON_G],['facebook','Facebook',ICON_F],['apple','Apple',ICON_A],['azure','Microsoft',ICON_MS],['github','GitHub',ICON_GH]].forEach(function(a){
+  [['google','Google',ICON_G],['azure','Microsoft',ICON_MS],['github','GitHub',ICON_GH]].forEach(function(a){
     var b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Continue with '+a[1]);b.title='Continue with '+a[1];b.innerHTML=a[2]+'<span>'+a[1]+'</span>';
     b.dataset.prov=a[0];b.onclick=function(){oauth(a[0],a[1],b)};soc.appendChild(b)});
   w.appendChild(soc);
@@ -8743,14 +8743,33 @@ sync();
 .ai-dots span{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:var(--muted);animation:aiD 1s infinite}.ai-dots span:nth-child(2){animation-delay:.15s}.ai-dots span:nth-child(3){animation-delay:.3s}
 @keyframes aiD{0%,80%,100%{opacity:.3}40%{opacity:1}}
 @media(max-width:480px){#aiFab span{display:none}#aiFab{padding:0 14px}}
+/* ---- Ask AI: full-screen layout ---- */
+#aiBox.open{inset:0;right:0;bottom:0;width:100%;height:100dvh;max-width:none;border:0;border-radius:0;box-shadow:none;z-index:400;padding-top:env(safe-area-inset-top,0px)}
+#aiBox.open .ai-h,#aiBox.open .ai-m,#aiBox.open .ai-chips,#aiBox.open .ai-n,#aiBox.open .ai-f{padding-left:max(14px,calc((100% - 860px)/2));padding-right:max(14px,calc((100% - 860px)/2))}
+#aiBox.open .ai-m{padding-top:18px;padding-bottom:18px;gap:14px}
+#aiBox.open .ai-b{max-width:min(88%,680px);font-size:15.5px;line-height:1.6;padding:12px 15px;border-radius:16px}
+#aiBox.open .ai-f{padding-top:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));align-items:flex-end}
+#aiBox.open .ai-chips button{padding:12px 16px;font-size:14px;border-radius:14px}
+#aiBox.open .ai-n{padding-top:6px;padding-bottom:6px;text-align:center}
+.ai-h{gap:10px}.ai-logo{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--onGold);font:800 18px var(--serif,Georgia,serif);flex:none}
+.ai-hb{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface2);color:var(--text)!important;font:600 12.5px Inter,Arial,sans-serif;text-decoration:none;cursor:pointer;width:auto!important}
+.ai-hb:hover{border-color:var(--gold);color:var(--gold)!important}.ai-hb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:620px){.ai-hb span{display:none}.ai-hb{padding:0;width:36px!important;justify-content:center}}
+.ai-f textarea{flex:1;min-width:0;max-height:140px;resize:none;border:1.5px solid var(--line);background:var(--bg);color:var(--text);border-radius:14px;padding:12px 14px;font:500 15px/1.4 Inter,Arial,sans-serif;outline:0}
+.ai-f textarea:focus{border-color:var(--gold)}.ai-f button{min-height:46px}
+.ai-b{position:relative}.ai-b[data-t]:after{content:attr(data-t);display:block;margin-top:6px;font:500 10.5px Inter,Arial,sans-serif;opacity:.55}
+.ai-tools{display:flex;gap:6px;margin-top:8px}.ai-tools button{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--muted);font:600 11.5px Inter,Arial,sans-serif;cursor:pointer}
+.ai-tools button:hover{border-color:var(--gold);color:var(--gold)}.ai-tools svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body.ai-open{overflow:hidden}
+
 </style>
 <button id="aiFab" type="button" aria-label="Ask TAMINADO AI" aria-controls="aiBox" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 11h.01M12 11h.01M15 11h.01"/></svg><span>Ask AI</span></button>
 <section id="aiBox" role="dialog" aria-label="TAMINADO AI assistant" aria-hidden="true">
-  <div class="ai-h"><div style="flex:1"><b>TAMINADO AI</b><small>Ask about courses, P2P, loans, books and more</small></div><button type="button" id="aiX" aria-label="Close">×</button></div>
+  <div class="ai-h"><span class="ai-logo" aria-hidden="true">T</span><div style="flex:1"><b>TAMINADO AI</b><small>Ask about courses, P2P, loans, books and more</small></div><button type="button" id="aiNew" class="ai-hb" aria-label="Start a new chat" title="New chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New chat</span></button><a class="ai-hb" id="aiHuman" href="#contact" aria-label="Talk to a person" title="Talk to a person"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-4 3.6-6 7-6s6.2 2 7 6"/></svg><span>Talk to a person</span></a><button type="button" id="aiX" aria-label="Close">×</button></div>
   <div class="ai-m" id="aiMsgs" aria-live="polite"></div>
   <div class="ai-chips" id="aiChips"></div>
   <div class="ai-n">Educational information only, not financial advice. Trading carries risk.</div>
-  <div class="ai-f"><input id="aiIn" type="text" maxlength="500" placeholder="Type your question…" aria-label="Type your question" autocomplete="off"><button id="aiSend" type="button">Send</button></div>
+  <div class="ai-f"><textarea id="aiIn" rows="1" maxlength="500" placeholder="Type your question… (Shift+Enter for a new line)" aria-label="Type your question" autocomplete="off"></textarea><button id="aiSend" type="button">Send</button></div>
 </section>
 <script id="tfx-ai-js">
 (function(){
@@ -8822,7 +8841,7 @@ async function ask(q){
   if(!html)html=local(q);
   w.innerHTML=html;
   hist.push({role:'assistant',content:w.textContent});
-  msgs.scrollTop=msgs.scrollHeight;busy=false;send.disabled=false;inp.focus();
+  msgs.scrollTop=msgs.scrollHeight;busy=false;send.disabled=false;inp.value='';inp.style.height='';inp.focus();
 }
 function open(){
   box.classList.add('open');box.setAttribute('aria-hidden','false');fab.setAttribute('aria-expanded','true');fab.style.display='none';
@@ -8830,8 +8849,9 @@ function open(){
     var c=$('aiChips');CHIPS[L()].forEach(function(t){var b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=function(){ask(t)};c.appendChild(b)})}
   setTimeout(function(){inp.focus()},50)}
 function close(){box.classList.remove('open');box.setAttribute('aria-hidden','true');fab.setAttribute('aria-expanded','false');fab.style.display='flex'}
+window.tfxAiReset=function(){hist=[];msgs.textContent='';var c=$('aiChips');c.textContent='';c.style.display='';started=false;open()};
 fab.onclick=open;$('aiX').onclick=close;send.onclick=function(){ask(inp.value)};
-inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();ask(inp.value)}});
+inp.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();ask(inp.value)}});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&box.classList.contains('open'))close()});
 msgs.addEventListener('click',function(e){
   var a=e.target.closest&&e.target.closest('a');if(!a)return;
@@ -9493,7 +9513,7 @@ async function card(box){
   var ext=null;try{var r=await fetch(String(SUPABASE_URL).replace(/\/$/,'')+'/auth/v1/settings',{headers:{apikey:SUPABASE_KEY}});if(r.ok)ext=(await r.json()).external}catch(e){}
   if(!ext){c.appendChild(el('p','note','Could not read the sign-in settings from Supabase.'));return}
   var ul=el('ul','chk');ul.style.textAlign='left';
-  [['google','Google'],['facebook','Facebook'],['apple','Apple'],['azure','Microsoft'],['github','GitHub'],['email','Email']].forEach(function(p){
+  [['google','Google'],['azure','Microsoft'],['github','GitHub'],['email','Email']].forEach(function(p){
     ul.appendChild(el('li','',p[1]+': '+(ext[p[0]]?'ON':'OFF (buttons show a friendly message)')))});
   c.appendChild(ul);
   var cb=String(SUPABASE_URL).replace(/\/$/,'')+'/auth/v1/callback',site=location.origin+location.pathname;
@@ -9504,6 +9524,32 @@ var o=window.admTab;
 window.admTab=async function(t){var r=await o.apply(this,arguments);
   if(t==='check'&&window.sb){var box=document.getElementById('abody');if(box&&!box.querySelector('#auth-help'))try{await card(box)}catch(e){}}
   return r};
+})();
+</script>
+<!-- tfx: Ask AI full screen -->
+<script id="tfx-ai-classic">
+(function(){
+var box=document.getElementById('aiBox'),msgs=document.getElementById('aiMsgs'),inp=document.getElementById('aiIn');if(!box||!msgs||!inp)return;
+function tm(){return new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
+var COPY='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
+function tools(b){
+  if(b.querySelector('.ai-tools'))return;
+  var d=document.createElement('div');d.className='ai-tools';
+  var c=document.createElement('button');c.type='button';c.setAttribute('aria-label','Copy this answer');c.innerHTML=COPY+'Copy';
+  c.onclick=function(){var k=b.cloneNode(true),t=k.querySelector('.ai-tools');if(t)t.remove();var txt=k.innerText||k.textContent||'';
+    var done=function(){c.innerHTML=COPY+'Copied';setTimeout(function(){c.innerHTML=COPY+'Copy'},1500)};
+    try{navigator.clipboard.writeText(txt.trim()).then(done,function(){})}catch(e){}};
+  d.appendChild(c);b.appendChild(d)}
+new MutationObserver(function(){
+  [].forEach.call(msgs.querySelectorAll('.ai-b'),function(b){
+    if(!b.dataset.t)b.dataset.t=tm();
+    if(b.classList.contains('bot')&&!b.querySelector('.ai-dots')&&!b.querySelector('.ai-tools')&&b.textContent.trim())tools(b)})
+}).observe(msgs,{childList:true,subtree:true});
+function grow(){inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,140)+'px'}
+inp.addEventListener('input',grow);
+var nb=document.getElementById('aiNew');if(nb)nb.onclick=function(){if(window.tfxAiReset)tfxAiReset()};
+var hb=document.getElementById('aiHuman');if(hb)hb.addEventListener('click',function(){var x=document.getElementById('aiX');if(x)x.click()});
+new MutationObserver(function(){document.body.classList.toggle('ai-open',box.classList.contains('open'))}).observe(box,{attributes:true,attributeFilter:['class']});
 })();
 </script>
 </body>
