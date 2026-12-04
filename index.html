@@ -6747,6 +6747,17 @@ var PFQ=[
  {k:'priority',q:'What matters most to you?',o:[['price','Lowest price'],['split','Highest profit split'],['payout','Fastest payouts'],['freedom','Most trading freedom (news, robots, any style)'],['safe','Simplest, safest rules']]}
 ];
 var DDL={static:'Static drawdown',eod:'End-of-day trailing drawdown',balance:'Balance-based trailing drawdown',intraday:'Intraday trailing drawdown'};
+/* Rules older than this many days (or with no readable date) are shown with a warning. */
+var PF_STALE_DAYS=30;
+function pfAge(f){var m=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(f&&f.verified||'').trim()),t;
+  if(m){t=new Date(+m[1],+m[2]-1,+m[3]);if(t.getMonth()!==+m[2]-1||t.getDate()!==+m[3])return null}
+  else{t=new Date(String(f&&f.verified||'').trim());if(!/\d{4}/.test(String(f&&f.verified||''))||isNaN(t))return null}
+  var n=new Date(),d=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5);
+  return d<0?null:d}
+function pfStale(f){var d=pfAge(f);return d===null||d>PF_STALE_DAYS}
+function pfStaleText(f){var d=pfAge(f);return d===null?'these rules have no valid check date':'these rules were last checked '+d+' days ago'}
+function pfToday(){var n=new Date(),z=function(x){return(x<10?'0':'')+x};return n.getFullYear()+'-'+z(n.getMonth()+1)+'-'+z(n.getDate())}
+window.tfxStale=pfStale;
 var STL={'1':'1-step','2':'2-step',instant:'Instant funding',mixed:'Several challenge types'};
 var PF_DEFAULT_FIRMS=[
  {
@@ -6991,7 +7002,11 @@ var PF_DEFAULT_FIRMS=[
  }
 ];
 try{DEF.firms=PF_DEFAULT_FIRMS}catch(e){}
-function pfFirms(){var a=(CMS.firms||[]).filter(function(f){return f&&f.name});return a.length?a:PF_DEFAULT_FIRMS}
+function pfFirms(){var a=(CMS.firms||[]).filter(function(f){return f&&f.name});
+  /* A saved list with only 1-2 firms leaves the quiz with nothing to rank and nothing to compare,
+     so the built-in firms that are missing are added to it (matched by name). */
+  if(a.length&&a.length<3){var have={};a.forEach(function(f){have[String(f.name).toLowerCase()]=1});a=a.concat(PF_DEFAULT_FIRMS.filter(function(f){return !have[String(f.name).toLowerCase()]}))}
+  return a.length?a:PF_DEFAULT_FIRMS}
 window.tfxFirms=pfFirms;
 window.tfxQuiz={keys:function(){return PFQ.map(function(q){return q.k})},options:function(k){var q=PFQ.filter(function(x){return x.k===k})[0];return q.sel?q.sel.slice():q.o.map(function(o){return o[0]})},get:function(){return PF.a},set:function(a){PF.a=a;PF.step=PFQ.length;pfRender()}};
 function isAdminUser(){try{return typeof cur!=='undefined'&&cur&&cur.role==='admin'}catch(e){return false}}
@@ -7075,6 +7090,7 @@ function pfResults(h,firms){
     var lu=safeUrl(f.link);if(lu&&/^https?:/i.test(lu)){anyLink=true;var a=ce('a','btn p sm','Visit '+f.name+' →');a.href=lu;a.target='_blank';a.rel='noopener noreferrer sponsored';c.appendChild(a)}
     if(f.code)c.appendChild(ce('p','note','Discount code: '+f.code));
     if(f.verified)c.appendChild(ce('p','note','Rules last verified: '+f.verified));
+    if(pfStale(f)){var sw=ce('p','note','\u26a0 May be out of date: '+pfStaleText(f)+'. Confirm on the firm\'s website before you pay.');sw.className='note pf-stale';sw.style.cssText='color:#d98b00;font-weight:700';c.appendChild(sw)}
     h.appendChild(c)});
   if(anyLink)h.appendChild(ce('p','risk','Partner links: TAMINADO FX may earn a commission if you start an evaluation through these buttons, at no extra cost to you. The match is based on published rules and does not depend on any partnership.'));
   h.appendChild(ce('p','risk','Firm rules, prices and country policies change often. Always confirm on the firm\'s own website before you pay. This tool is educational, not financial advice, and passing an evaluation is never guaranteed.'));
@@ -7151,7 +7167,7 @@ function need(arr,n){var o=(arr||[]).filter(function(x){return x&&String(x[n]||'
 
 var OPT=function(a){return a.map(function(x){return[x[0],x[1]]})};
 var CFG={
- firms:{key:'firms',label:'prop firm',titleKey:'name',title:function(i){return i.name},
+ firms:{key:'firms',label:'prop firm',titleKey:'name',title:function(i){return (i.name&&pfStale(i)?'\u26a0 ':'')+(i.name||'')},
   fields:[{k:'name',l:'Firm name'},
    {k:'market',l:'Market',t:'sel',o:[['forex','Forex / CFD'],['futures','Futures'],['both','Both']]},
    {k:'steps',l:'Challenge type',t:'sel',o:[['1','1-step'],['2','2-step'],['instant','Instant funding'],['mixed','Several types']]},
@@ -7172,10 +7188,11 @@ var CFG={
    {k:'restricted',l:'Restricted countries (comma-separated, use the names in the quiz list)',t:'area',rows:2},
    {k:'link',l:'Firm or affiliate link (https://…)'},
    {k:'code',l:'Discount code (optional)'},
-   {k:'verified',l:'Rules verified on (date)'},
+   {k:'verified',l:'Rules verified on (date, YYYY-MM-DD)'},
+   {k:'rulesUrl',l:'Official rules page(s) for the weekly check (https://…, up to 3, separated by spaces)'},
    {k:'notes',l:'Notes shown to traders (optional)',t:'area'}],
-  blank:{name:'',market:'forex',steps:'2',challenges:'',weekend:'',scalping:'',feeFrom:'',sizes:'',split:'',drawdown:'static',daily:'yes',consistency:'none',payoutDays:'',ea:'conditional',news:'allowed',platforms:'',binancePay:'not_confirmed',restricted:'',link:'',code:'',verified:'',notes:''},
-  clean:function(a){a=need(a,'name');if(!a.length)throw new Error('Add at least one firm.');return a.map(function(x){var n=function(v){var k=parseFloat(v);return isFinite(k)&&k>0?k:0};return{name:String(x.name).trim(),market:x.market||'forex',steps:x.steps||'2',challenges:String(x.challenges||'').trim(),weekend:x.weekend==='yes'||x.weekend==='no'?x.weekend:'',scalping:x.scalping==='allowed'||x.scalping==='restricted'?x.scalping:'',feeFrom:n(x.feeFrom),sizes:String(x.sizes||'').trim(),split:n(x.split),drawdown:x.drawdown||'static',daily:x.daily||'yes',consistency:x.consistency||'none',payoutDays:n(x.payoutDays),ea:x.ea||'conditional',news:x.news||'allowed',platforms:String(x.platforms||'').trim(),binancePay:x.binancePay==='confirmed'?'confirmed':'not_confirmed',restricted:String(x.restricted||'').trim(),link:safeUrl(x.link),code:String(x.code||'').trim(),verified:String(x.verified||'').trim(),notes:String(x.notes||'').trim()}})}},
+  blank:{name:'',market:'forex',steps:'2',challenges:'',weekend:'',scalping:'',feeFrom:'',sizes:'',split:'',drawdown:'static',daily:'yes',consistency:'none',payoutDays:'',ea:'conditional',news:'allowed',platforms:'',binancePay:'not_confirmed',restricted:'',link:'',code:'',verified:'',rulesUrl:'',notes:''},
+  clean:function(a){a=need(a,'name');if(!a.length)throw new Error('Add at least one firm.');return a.map(function(x){var n=function(v){var k=parseFloat(v);return isFinite(k)&&k>0?k:0};return{name:String(x.name).trim(),market:x.market||'forex',steps:x.steps||'2',challenges:String(x.challenges||'').trim(),weekend:x.weekend==='yes'||x.weekend==='no'?x.weekend:'',scalping:x.scalping==='allowed'||x.scalping==='restricted'?x.scalping:'',feeFrom:n(x.feeFrom),sizes:String(x.sizes||'').trim(),split:n(x.split),drawdown:x.drawdown||'static',daily:x.daily||'yes',consistency:x.consistency||'none',payoutDays:n(x.payoutDays),ea:x.ea||'conditional',news:x.news||'allowed',platforms:String(x.platforms||'').trim(),binancePay:x.binancePay==='confirmed'?'confirmed':'not_confirmed',restricted:String(x.restricted||'').trim(),link:safeUrl(x.link),code:String(x.code||'').trim(),verified:String(x.verified||'').trim(),rulesUrl:String(x.rulesUrl||'').split(/\s+/).filter(function(u){return /^https:\/\//i.test(u)}).slice(0,3).join(' '),notes:String(x.notes||'').trim()}})}},
  propcards:{key:'propcards',label:'guide card',titleKey:'title',title:function(i){return i.title},
   source:function(){return (CMS.prop&&CMS.prop.cards&&CMS.prop.cards.length)?CMS.prop.cards:DEF.propcards},
   fields:[{k:'tag',l:'Label (e.g. RULES, RISK)'},{k:'title',l:'Title'},{k:'text',l:'Description',t:'area'}],
@@ -7271,6 +7288,7 @@ function firmsEditor(host){
     if(!confirm('Add '+add.length+' built-in firm'+(add.length===1?'':'s')+' to your list? Your existing firms stay as they are.'))return;
     await save('firms',CFG.firms.clean(cur0.concat(add)));window.admCMS()}catch(e){setMsg2(mm,'Could not add: '+(e.message||'error'),false)}};
   mrow.appendChild(mb);mrow.appendChild(mm);intro.appendChild(mrow);host.appendChild(intro);
+  pfStalePanel(host);pfChangesPanel(host);pfFeedsPanel(host);
   var ih=ce('div');host.appendChild(ih);listEditor(ih,CFG.firms);
   var d=ce('details','cms-item');d.style.marginTop='16px';d.appendChild(ce('summary','','Import / export as JSON (bulk edit)'));
   var b=ce('div','cms-body'),ta=ce('textarea');ta.rows=8;ta.placeholder='Paste a JSON list of firms here to replace the current list…';
@@ -7278,6 +7296,123 @@ function firmsEditor(host){
   var im=ce('button','btn p sm','Import and save');im.type='button';var msg=ce('span','msg');
   im.onclick=async function(){try{var arr=JSON.parse(ta.value);if(!Array.isArray(arr))throw new Error('Not a list');var out=CFG.firms.clean(arr);if(!confirm('Replace the whole firm list with '+out.length+' firms?'))return;await save('firms',out);window.admCMS()}catch(e){setMsg2(msg,'Could not import: '+(e.message||'invalid JSON'),false)}};
   row.appendChild(ex);row.appendChild(im);row.appendChild(msg);b.appendChild(ta);b.appendChild(row);d.appendChild(b);host.appendChild(d);
+}
+/* ---------- stale warning, weekly check approvals, affiliate coupon feeds ---------- */
+var PF_FIELD={feeFrom:'lowest fee',split:'profit split',drawdown:'drawdown',daily:'daily loss limit',news:'news trading',ea:'robots (EAs)',payoutDays:'days to first payout',code:'discount code',link:'partner link'};
+function pfShow(field,v){v=String(v==null?'':v);if(v===''||((field==='feeFrom'||field==='split'||field==='payoutDays')&&v==='0'))return 'not set';
+  if(field==='feeFrom')return '$'+v;if(field==='split')return v+'%';if(field==='payoutDays')return v+' days';if(field==='drawdown')return DDL[v]||v;return v}
+function pfPanel(host,title){var c=ce('div','card');c.style.cssText='padding:14px;margin:0 0 14px';c.appendChild(ce('b','',title));host.appendChild(c);return c}
+function pfBtn(text,cls,fn){var b=ce('button','btn '+cls+' sm',text);b.type='button';b.onclick=fn;return b}
+/* Always work on the newest saved list so an approval never overwrites a recent edit. */
+async function pfFreshFirms(){
+  var r=await sb.from('site_content').select('value').eq('key','cms.firms').maybeSingle();
+  if(r.error)throw r.error;
+  if(r.data&&r.data.value){CMS.firms=JSON.parse(r.data.value);cache()}
+  return clone(pfFirms());
+}
+function pfFind(list,name){var n=String(name).toLowerCase();return list.filter(function(f){return String(f.name).toLowerCase()===n})[0]}
+function pfStalePanel(host){
+  var old=pfFirms().filter(pfStale);
+  var c=pfPanel(host,old.length?'⚠ '+old.length+' firm'+(old.length===1?' needs':'s need')+' checking (over '+PF_STALE_DAYS+' days old or no date)':'✓ All firms were checked in the last '+PF_STALE_DAYS+' days');
+  if(!old.length)return;
+  c.appendChild(ce('p','note','Visitors see a warning on these firms. Press the button only after you have compared the rules with the official website.'));
+  var msg=ce('span','msg');
+  old.forEach(function(f){var row=ce('div','cms-row');row.appendChild(ce('span','',f.name+': '+pfStaleText(f)));
+    row.appendChild(pfBtn('I checked it today','g',async function(){
+      if(!confirm('Mark '+f.name+' as checked today? Unsaved edits in the list below will be lost.'))return;
+      try{var list=await pfFreshFirms(),x=pfFind(list,f.name);if(!x)throw new Error('Firm not found.');x.verified=pfToday();await save('firms',CFG.firms.clean(list));window.admCMS()}
+      catch(e){setMsg2(msg,'Could not save: '+(e.message||'error'),false)}}));
+    c.appendChild(row)});
+  c.appendChild(msg);
+}
+function pfChangesPanel(host){
+  var c=pfPanel(host,'Changes waiting for your approval');
+  c.appendChild(ce('p','note','The weekly check watches each firm\'s official rules page and your coupon feeds. Nothing goes live until you save or approve it.'));
+  var box=ce('div'),log=ce('div'),msg=ce('span','msg'),row=ce('div','cms-row');
+  var run=pfBtn('Run the check now','p',async function(){
+    run.disabled=true;setMsg2(msg,'Checking. This can take a minute or two…',true);
+    try{var r=await sb.functions.invoke('prop-firm-check',{body:{}});
+      if(r.error){var why=r.error.message;try{why=(await r.error.context.json()).error||why}catch(x){}throw new Error(why)}
+      setMsg2(msg,'Done: '+r.data.checked+' checked, '+r.data.proposed+' new change(s), '+(r.data.changed||0)+' changed page(s), '+r.data.failed+' problem(s).',true);load()}
+    catch(e){setMsg2(msg,'Could not run the check: '+(e.message||'error'),false)}
+    run.disabled=false});
+  row.appendChild(run);row.appendChild(msg);c.appendChild(box);c.appendChild(row);c.appendChild(log);
+  async function decide(x,approve,card){
+    card.querySelectorAll('button').forEach(function(b){b.disabled=true});
+    try{
+      if(approve){
+        var list=await pfFreshFirms(),f=pfFind(list,x.firm_name);if(!f)throw new Error('That firm is no longer in your list. Press Reject.');
+        var now=String(f[x.field]==null?'':f[x.field]);
+        if(now!==String(x.old_value)&&!confirm('This value changed since the check (now '+pfShow(x.field,now)+'). Replace it with '+pfShow(x.field,x.new_value)+'?')){card.querySelectorAll('button').forEach(function(b){b.disabled=false});return}
+        f[x.field]=x.new_value;await save('firms',CFG.firms.clean(list));
+      }
+      var u=await sb.from('prop_firm_changes').update({status:approve?'approved':'rejected',reviewed_at:new Date().toISOString()}).eq('id',x.id).select('id');
+      if(u.error||!u.data||!u.data.length)throw new Error(u.error?u.error.message:'The review could not be recorded.');
+      if(window.tfxLog)window.tfxLog('Prop firm change '+(approve?'approved':'rejected'),x.firm_name+' '+x.field);
+      if(approve)window.admCMS();else load();
+    }catch(e){card.querySelectorAll('button').forEach(function(b){b.disabled=false});setMsg2(msg,'Could not save: '+(e.message||'error'),false)}
+  }
+  async function load(){
+    box.textContent='Loading…';log.textContent='';
+    try{
+      var r=await sb.from('prop_firm_changes').select('*').eq('status','pending').order('created_at',{ascending:false}).limit(100);
+      if(r.error){box.textContent='Not set up yet. Run prop-firm-monitor.sql in Supabase and deploy the prop-firm-check function.';return}
+      box.textContent='';
+      var pg=await sb.from('prop_firm_checks').select('*').eq('changed',true).eq('reviewed',false).order('checked_at',{ascending:false}).limit(50);
+      var pages=pg.error?[]:pg.data,seen={};
+      if(!r.data.length&&!pages.length)box.appendChild(ce('p','note','Nothing waiting.'));
+      pages.forEach(function(k){if(seen[k.firm_name])return;seen[k.firm_name]=1;
+        var d=ce('div','card');d.style.cssText='padding:12px;margin:10px 0';
+        d.appendChild(ce('b','','\u26a0 '+k.firm_name+': the rules page changed'));
+        d.appendChild(ce('p','note','Noticed '+new Date(k.checked_at).toLocaleString()+'. Open the page, update the firm below if a rule changed and press Save, then confirm here.'));
+        var br=ce('div','cms-row');
+        String(k.source_url||'').split(' ').forEach(function(u){if(!/^https:\/\//i.test(u))return;var a=ce('a','btn g sm','Open page');a.href=u;a.target='_blank';a.rel='noopener noreferrer';br.appendChild(a)});
+        br.appendChild(pfBtn('I compared it','p',async function(){
+          if(!confirm('Confirm that '+k.firm_name+' is up to date? Unsaved edits in the list below will be lost.'))return;
+          try{var list=await pfFreshFirms(),f=pfFind(list,k.firm_name);if(f){f.verified=pfToday();await save('firms',CFG.firms.clean(list))}
+            var u=await sb.from('prop_firm_checks').update({reviewed:true}).eq('firm_name',k.firm_name).eq('changed',true);if(u.error)throw u.error;window.admCMS()}
+          catch(e){setMsg2(msg,'Could not save: '+(e.message||'error'),false)}}));
+        d.appendChild(br);box.appendChild(d)});
+      r.data.forEach(function(x){
+        var d=ce('div','card');d.style.cssText='padding:12px;margin:10px 0';
+        d.appendChild(ce('b','',x.firm_name+': '+(PF_FIELD[x.field]||x.field)+' '+pfShow(x.field,x.old_value)+' → '+pfShow(x.field,x.new_value)+', approve?'));
+        if(x.evidence)d.appendChild(ce('p','note','Found: “'+x.evidence+'”'));
+        var br=ce('div','cms-row');
+        br.appendChild(pfBtn('Approve','p',function(){decide(x,true,d)}));br.appendChild(pfBtn('Reject','g',function(){decide(x,false,d)}));
+        if(/^https:\/\//i.test(x.source_url||'')){var a=ce('a','btn g sm','Open source');a.href=x.source_url;a.target='_blank';a.rel='noopener noreferrer';br.appendChild(a)}
+        d.appendChild(br);box.appendChild(d)});
+      var l=await sb.from('prop_firm_checks').select('firm_name,ok,message,checked_at').order('checked_at',{ascending:false}).limit(30);
+      if(!l.error&&l.data.length){var det=ce('details');det.appendChild(ce('summary','','Recent check results'));
+        l.data.forEach(function(k){det.appendChild(ce('p','note',(k.ok?'✓ ':'⚠ ')+new Date(k.checked_at).toLocaleString()+' · '+k.firm_name+': '+k.message))});log.appendChild(det)}
+    }catch(e){box.textContent='Could not load changes.'}
+  }
+  load();
+}
+function pfFeedsPanel(host){
+  var d=ce('details','cms-item');d.style.marginBottom='14px';d.appendChild(ce('summary','','Affiliate coupon feeds (only for firms you partner with)'));
+  var b=ce('div','cms-body'),list=ce('div'),msg=ce('span','msg');
+  b.appendChild(ce('p','note','For a partner that gives you a JSON feed or API address. The weekly check reads it and proposes the new code or link for your approval. Without a feed, type the code in the firm below.'));
+  var v={firm_name:(pfFirms()[0]||{}).name||'',feed_url:'',code_path:'',link_path:'',secret_name:''};
+  var sel={l:'Firm',t:'sel',o:pfFirms().map(function(f){return[f.name,f.name]})};
+  b.appendChild(list);
+  [[sel,'firm_name'],[{l:'Feed address (https://…)'},'feed_url'],[{l:'Where the code is in the reply (e.g. data.0.code)'},'code_path'],[{l:'Where the link is in the reply (optional)'},'link_path'],[{l:'Name of the secret holding the Authorization value (optional, must start with FEED_)'},'secret_name']].forEach(function(f){b.appendChild(field(f[0],v[f[1]],function(x){v[f[1]]=x}))});
+  var row=ce('div','cms-row');
+  row.appendChild(pfBtn('Save feed','p',async function(){
+    try{var o={firm_name:v.firm_name,feed_url:v.feed_url.trim(),code_path:v.code_path.trim(),link_path:v.link_path.trim(),secret_name:v.secret_name.trim()};
+      if(!/^https:\/\//i.test(o.feed_url))throw new Error('The feed address must start with https://');
+      if(!o.code_path&&!o.link_path)throw new Error('Say where the code or the link is.');
+      if(o.secret_name&&!/^FEED_[A-Z0-9_]+$/.test(o.secret_name))throw new Error('Enter the secret name (like FEED_FTMO), not the key itself.');
+      var r=await sb.from('prop_firm_feeds').upsert(o,{onConflict:'firm_name'});if(r.error)throw r.error;setMsg2(msg,'Saved.',true);load()}
+    catch(e){setMsg2(msg,e.message||'Could not save.',false)}}));
+  row.appendChild(msg);b.appendChild(row);d.appendChild(b);host.appendChild(d);
+  async function load(){
+    list.textContent='';
+    try{var r=await sb.from('prop_firm_feeds').select('*').order('firm_name');if(r.error){list.textContent='Run prop-firm-monitor.sql in Supabase first.';return}
+      r.data.forEach(function(x){var rw=ce('div','cms-row');rw.appendChild(ce('span','',x.firm_name+' · '+x.feed_url.split('?')[0]));
+        rw.appendChild(pfBtn('Remove','g',async function(){if(!confirm('Remove this feed?'))return;var q=await sb.from('prop_firm_feeds').delete().eq('firm_name',x.firm_name);if(q.error)setMsg2(msg,'Could not remove.',false);else load()}));list.appendChild(rw)})}
+    catch(e){list.textContent='Could not load feeds.'}
+  }
+  load();
 }
 function propEditor(host){
   var p=Object.assign({},DEF.prop,CMS.prop||{}),msg=ce('span','msg');
@@ -9155,7 +9290,7 @@ var ROWS=[
  ['Platforms',function(f){return f.platforms||NS}],
  ['Binance Pay',function(f){return f.binancePay==='confirmed'?'Confirmed':'Not confirmed'}],
  ['Not available in',function(f){return f.restricted||NS}],
- ['Rules verified',function(f){return f.verified||NS}]];
+ ['Rules verified',function(f){return (f.verified||NS)+(window.tfxStale&&window.tfxStale(f)?' \u26a0 may be out of date':'')}]];
 function table(list,scores){
   var w=E('div');w.id='pfCompare';w.setAttribute('data-noedit','');
   var head=E('div');head.style.cssText='display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px';
@@ -9344,6 +9479,36 @@ html[data-theme="dark"] .f8{--f8-buy:#3987e5;--f8-sell:#d95926}
 .f8-plot text{font-size:11px;fill:var(--muted);font-family:inherit}
 .f8-tip{position:absolute;top:0;pointer-events:none;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:12px;line-height:1.5;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.2);display:none}
 .f8 details summary{cursor:pointer;font-size:12.5px;color:var(--muted);margin-top:6px}.f8 table{width:100%;font-size:12.5px;margin:6px 0 0;border-collapse:collapse}.f8 td,.f8 th{padding:5px 4px;text-align:right;border-bottom:1px solid var(--line)}.f8 td:first-child,.f8 th:first-child{text-align:left}
+</style>
+<style id="tfx-ux-fixes-3">
+/* 1) Loan application: fills the whole screen (same pattern as My loan) */
+body:has(#loanm.show){overflow:hidden!important;overscroll-behavior:none}
+#loanm{padding:0!important;align-items:stretch!important;justify-content:stretch!important;overflow:hidden!important;background:var(--bg,#0a1220)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overscroll-behavior:contain}
+#loanm .box{position:relative;width:100vw!important;max-width:none!important;height:100vh!important;height:100dvh!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important;display:flex!important;flex-direction:column;background:var(--bg,var(--surface))!important}
+#loanm .box>h3{flex:0 0 auto;margin:0!important;padding:max(14px,env(safe-area-inset-top)) 72px 14px max(20px,env(safe-area-inset-left));font-size:24px;border-bottom:1px solid var(--line);background:var(--surface)}
+#loanm .box>.x{position:absolute;top:max(9px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));float:none!important;z-index:3;width:42px;height:42px;display:grid;place-items:center;padding:0;font-size:22px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);color:var(--text);cursor:pointer}
+#loanm .box>.x:hover{border-color:var(--gold);color:var(--gold)}
+#loanm #loanb{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:22px max(20px,calc((100% - 780px)/2)) calc(32px + env(safe-area-inset-bottom))}
+
+/* 2) Loan calculator: big numbers can never overlap */
+.tfx-sl-top{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.tfx-sl-top strong{display:block;white-space:normal!important;overflow-wrap:anywhere;font-size:clamp(14px,4vw,20px)!important;line-height:1.25}
+.rs{flex-wrap:wrap}
+.rs b{min-width:0;overflow-wrap:anywhere}
+.rs-t b{font-size:clamp(16px,5vw,21px)}
+
+/* 3) Student / Admin portal menu pills: dark, high-contrast, easy to read */
+@media(max-width:900px){
+  #academy #acside .acbox a,
+  #academy.ac-admin-mode #acside .acbox a,
+  html[data-theme="light"] #academy #acside .acbox a{background:#22314d!important;color:#f3f6fb!important;border:1px solid rgba(255,255,255,.28)!important;font-weight:600!important;opacity:1!important}
+  #academy #acside .acbox a:hover,
+  html[data-theme="light"] #academy #acside .acbox a:hover{background:#2d4064!important;color:#fff!important}
+  #academy #acside .acbox a.on,
+  #academy.ac-admin-mode #acside .acbox a.on,
+  html[data-theme="light"] #academy #acside .acbox a.on{background:linear-gradient(135deg,#e4c66b,#c49a2c)!important;color:#101827!important;border-color:#e4c66b!important;font-weight:800!important}
+}
+html[data-theme="light"] #academy #acside .acbox a:hover{color:#fff!important;background:rgba(255,255,255,.12)!important}
 </style>
 <script id="tfx-f08-chart">
 (function(){
