@@ -2007,6 +2007,18 @@ header.tfx-hide{transform:none!important}
   html body>header{position:sticky!important;top:0!important;transition:none!important}
 }
 </style>
+<style id="tfx-fullscreen-modals">
+/* Every pop-up window fills the whole screen; the text stays in a readable centre column. */
+html body .modal:not(#adminm){padding:0!important;align-items:stretch!important;justify-content:stretch!important;overflow:hidden!important}
+html body .modal:not(#adminm)>.box{width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;overflow-y:auto!important;overscroll-behavior:contain;box-sizing:border-box;
+  padding:calc(18px + env(safe-area-inset-top,0px)) max(18px,calc((100% - 760px)/2)) calc(24px + env(safe-area-inset-bottom,0px))!important}
+html body .modal:not(#adminm)>.box>.x{position:sticky;top:0;z-index:5;width:44px;height:44px;margin:0 0 4px 8px;border-radius:50%;background:var(--surface);border:1px solid var(--line)}
+/* support chat: room for long messages */
+.tfx-chat{max-height:48vh!important}
+.tfx-chatf{flex-direction:column;align-items:stretch!important}
+.tfx-chatf textarea{width:100%;min-height:28vh;max-height:60vh;resize:vertical;font-size:16px;line-height:1.5;box-sizing:border-box;flex:0 0 auto!important}
+.tfx-chatf .btn{align-self:flex-end;min-width:120px}
+</style>
 <style id="tfx-compact-pager">
 /* ===== TAMINADO FX — compact, one-section-at-a-time layout =====
    Nothing is removed: every section still exists. Only the chosen one is shown. */
@@ -3860,6 +3872,18 @@ function bookPriceMWK(item){
 function bookFixedUSD(item){var n=parseFloat(item&&item.price_usd);return Number.isFinite(n)&&n>0&&bookPriceMWK(item)>0?n:0}
 function bookUSDText(item){var f=bookFixedUSD(item);return f?'$'+f.toFixed(2):'≈ '+usdOf(bookPriceMWK(item))}
 function bookPayUSD(item){return bookFixedUSD(item)||Number((bookPriceMWK(item)/(rate('MWK')||1750)).toFixed(2))}
+/* Accepts a storage path or a pasted link from the "books" bucket and returns the path inside the bucket. */
+function bookPath(f){
+  f=String(f||'').trim();
+  var m=/^https?:\/\/[^\/]+\.supabase\.co\/storage\/v1\/object\/(?:public\/|sign\/|authenticated\/)?books\/([^?#]+)/i.exec(f);
+  if(m){try{return decodeURIComponent(m[1])}catch(e){return m[1]}}
+  return /^https?:\/\//i.test(f)?'':f.replace(/^\/+/,'')
+}
+async function bookSignedUrl(path){
+  var tries=/^books\//.test(path)?[path,path.slice(6)]:[path];
+  for(var i=0;i<tries.length;i++){var r=await sb.storage.from('books').createSignedUrl(tries[i],300,{download:true});if(!r.error&&r.data&&r.data.signedUrl)return r.data.signedUrl}
+  return ''
+}
 async function downloadBook(item){
   if(!cur){openAuth('in');return}
   if(!sb){toast('Please sign in and connect the payment system first.','bad');return}
@@ -3869,15 +3893,15 @@ async function downloadBook(item){
     if(q.error){toast('Could not verify your purchase. Please try again.','bad');return}
     if(!q.data||!q.data.length){openPay(item);return}
   }
-  var f=pickCol(item,COLS.file);
-  if(!f||safeUrl(f)){toast('This book must be stored in the private Supabase books bucket using a storage file path before secure downloads can be enabled.','bad');return}
-  var w=window.open('about:blank','_blank');
+  var path=bookPath(pickCol(item,COLS.file));
+  if(!path){toast(cur.role==='admin'?'This book has no file in the books bucket. Open Admin > Books, upload the file and press Save.':'This book is not ready to download yet. Please contact support.','bad');return}
   try{
-    /* The Edge Function verifies ownership server-side before it creates a short-lived download URL. */
-    var r=await sb.functions.invoke('download-book',{body:{book_id:item.id}});
-    if(r.error||!r.data||!r.data.signedUrl)throw (r.error||new Error('Download not authorised'));
-    if(w)w.location=r.data.signedUrl;else location.href=r.data.signedUrl
-  }catch(e){if(w)w.close();toast('Download could not be authorised. Check that your payment is approved, then try again.','bad')}
+    /* Supabase storage rules decide who may open the file; the older download-book function is the fallback. */
+    var url=await bookSignedUrl(path);
+    if(!url){var r=await sb.functions.invoke('download-book',{body:{book_id:item.id}});if(r.error||!r.data||!r.data.signedUrl)throw (r.error||new Error('Download not authorised'));url=r.data.signedUrl}
+    toast('Your download is starting…');
+    location.assign(url)
+  }catch(e){toast('Download could not be authorised. Check that your payment is approved, then try again or contact support.','bad')}
 }
 function shopCard(item,kind){
   var d=document.createElement('div');d.className='card rv in';
@@ -4240,6 +4264,18 @@ var CR={
  testimonials:{tb:'testimonials',f:['position','quote','name','role','published']},
  posts:{tb:'posts',f:['position','title','excerpt','body','published']},
  live:{tb:'live_sessions',f:['position','title','starts_at','link','replay_url','min_plan','published']}};
+async function bookUpload(input){
+ var file=input.files&&input.files[0];if(!file)return;
+ var form=$('crf'),btn=form.querySelector('button[type=submit]'),msg=$('f_upm');
+ var name=Date.now()+'-'+file.name.replace(/[^A-Za-z0-9._-]+/g,'-').slice(-80);
+ btn.disabled=true;setMsg(msg,'Uploading… please wait.',true);
+ try{
+  var r=await sb.storage.from('books').upload(name,file,{upsert:false,contentType:file.type||undefined});
+  if(r.error)throw r.error;
+  $('f_file_path').value=name;setMsg(msg,'Uploaded. Now press Save.',true)
+ }catch(e){setMsg(msg,'Upload failed: '+(e.message||'error')+'. Run books-support-fix.sql in Supabase, then try again.',false)}
+ btn.disabled=false
+}
 async function admCrud(t){
  var c=CR[t],box=$('abody'),eid=null,big={body:1,description:1,quote:1,summary:1,quiz:1,excerpt:1};
  var r=await sb.from(c.tb).select('*').order('position');
@@ -4252,13 +4288,15 @@ async function admCrud(t){
   if(k==='position')return '<input '+i+' type="number" placeholder="position (order, 1,2,3...)">';
   if(k==='price_text')return '<label class="note">Price in Malawi Kwacha (MWK). Numbers only, 0 = free.<input '+i+' inputmode="numeric" placeholder="e.g. 15000"></label>';
   if(k==='price_usd')return '<label class="note">Price in US dollars (USD). Leave empty to convert from MWK automatically.<input '+i+' inputmode="decimal" placeholder="e.g. 9.99"></label>';
+  if(k==='file_path')return '<label class="note">Book file. Choose it here to upload it privately; the path below fills in by itself.<input id="f_upload" type="file" accept=".pdf,.epub,.zip,.doc,.docx"></label><span class="msg" id="f_upm"></span><input '+i+' placeholder="file path in the books bucket">';
   return big[k]?'<textarea '+i+' rows="3" placeholder="'+k+'"></textarea>':'<input '+i+' placeholder="'+k+'">'}).join('')
   +'<div><button class="btn p sm" type="submit">Save</button> <button class="btn g sm" type="button" id="crx">Clear</button> <span class="msg" id="crm"></span></div></form>'
   +'<table><tr><th>#</th><th>Title</th>'+(t==='books'?'<th>Price</th>':'')+'<th></th></tr>'+rows.map(function(x){return '<tr><td>'+esc2(x.position)+'</td><td>'+esc2(x.title||x.name||x.quote)+(x.published===false?' <i>(hidden)</i>':'')+'</td>'+(t==='books'?'<td>'+esc2(bookPriceMWK(x)>0?'MWK '+bookPriceMWK(x).toLocaleString()+' · '+bookUSDText(x):'Free')+'</td>':'')+'<td><button class="btn g" data-e="'+esc2(x.id)+'">Edit</button><button class="btn g" data-d="'+esc2(x.id)+'">Delete</button></td></tr>'}).join('')+'</table>';
  $('crx').onclick=function(){eid=null;$('crf').reset()};
+ if($('f_upload'))$('f_upload').onchange=function(){bookUpload(this)};
  box.querySelectorAll('[data-e]').forEach(function(b){b.onclick=function(){
   var x=rows.find(function(y){return String(y.id)===b.dataset.e});eid=x.id;
-  c.f.forEach(function(k){var e=$('f_'+k);if(k==='published')e.checked=!!x[k];else if(k==='price_text'){var pv=pickCol(x,COLS.price),pc=pv.replace(/mwk|mk|,|\s/gi,'');e.value=/^\d+(\.\d+)?$/.test(pc)?pc:pv}else e.value=x[k]==null?'':x[k]});$('crf').scrollIntoView({block:'nearest'})}});
+  c.f.forEach(function(k){var e=$('f_'+k);if(k==='published')e.checked=!!x[k];else if(k==='file_path'){var fv=pickCol(x,COLS.file);e.value=bookPath(fv)||fv}else if(k==='price_text'){var pv=pickCol(x,COLS.price),pc=pv.replace(/mwk|mk|,|\s/gi,'');e.value=/^\d+(\.\d+)?$/.test(pc)?pc:pv}else e.value=x[k]==null?'':x[k]});$('crf').scrollIntoView({block:'nearest'})}});
  box.querySelectorAll('[data-d]').forEach(function(b){b.onclick=async function(){
   if(!confirm('Delete this item?'))return;
   var d=await sb.from(c.tb).delete().eq('id',b.dataset.d);if(d.error)alert('Action failed. Please try again.');admCrud(t)}});
@@ -4271,6 +4309,9 @@ async function admCrud(t){
    if(u&&!/^\d+(\.\d{1,2})?$/.test(u)){setMsg($('crm'),'The dollar price must be a number, for example 9.99.',false);return}
    if(+u>0&&!(+m>0)){setMsg($('crm'),'Enter the MWK price too. A book with no MWK price is free.',false);return}
    o.price_text=m;o.price_usd=+u>0?+u:null;
+   if(o.file_path){var bp=bookPath(o.file_path);if(!bp){setMsg($('crm'),'That is an outside link. Upload the book file using the file button instead.',false);return}o.file_path=bp}
+   /* other file columns would take priority over file_path, so clear them */
+   COLS.file.forEach(function(k){if(k!=='file_path'&&rows.some(function(y){return k in y}))o[k]=null});
    /* some tables also have a "price" column, which the shop reads first */
    if(rows.some(function(y){return 'price' in y}))o.price=m===''?null:+m;
   }
@@ -7754,19 +7795,19 @@ async function memberBadge(){
 }
 function supportView(){
   var b=$('acctBody');
-  b.innerHTML='<div class="tfx-chat" id="chatBox"></div><form id="chatF" class="tfx-chatf"><textarea id="chatT" rows="2" maxlength="600" placeholder="Write to TAMINADO FX support…" required></textarea><button class="btn p sm" type="submit">Send</button></form><p class="note" id="chatM"></p>';
+  b.innerHTML='<div class="tfx-chat" id="chatBox"></div><form id="chatF" class="tfx-chatf"><textarea id="chatT" rows="7" placeholder="Write to TAMINADO FX support…" required></textarea><button class="btn p sm" type="submit">Send</button></form><p class="note" id="chatM"></p>';
   async function pull(){
     var box=$('chatBox');if(!box)return;
     var r=await sb.from('tfx_support').select('sender,body,created_at').eq('user_id',cur.id).order('created_at',{ascending:true}).limit(200);
     if(r.error){box.innerHTML='<p class="note">Support chat is not set up yet.</p>';return}
-    var rows=r.data||[];
+    var rows=r.data||[],atEnd=!box.childElementCount||box.scrollHeight-box.scrollTop-box.clientHeight<60,was=box.scrollTop;
     box.innerHTML=rows.length?rows.map(function(m){return '<div class="tfx-m '+(m.sender==='admin'?'a':'u')+'"><div>'+E(m.body)+'</div><small>'+(m.sender==='admin'?'Support · ':'')+E(when(m.created_at))+'</small></div>'}).join(''):'<p class="note">Say hello. Our team will reply here, and you will see a number on your bell when we do.</p>';
-    box.scrollTop=box.scrollHeight;ls('tfx_sup_seen_'+cur.id,new Date().toISOString());put($('acctBtn'),0)
+    box.scrollTop=atEnd?box.scrollHeight:was;ls('tfx_sup_seen_'+cur.id,new Date().toISOString());put($('acctBtn'),0)
   }
   pull();
   $('chatF').onsubmit=async function(e){e.preventDefault();var t=$('chatT').value.trim();if(!t)return;
     var r=await sb.from('tfx_support').insert({user_id:cur.id,sender:'user',body:t});
-    if(r.error){$('chatM').textContent='Could not send. Please try again.';return}
+    if(r.error){$('chatM').textContent=r.error.code==='23514'?'This message is too long to send. Please split it into two messages.':'Could not send. Please try again.';return}
     $('chatT').value='';$('chatM').textContent='';pull()};
   timer=setInterval(function(){if(!$('acctm').classList.contains('show')||tab!=='support'){clearInterval(timer);timer=null;return}pull()},8000)
 }
@@ -7875,7 +7916,7 @@ async function admSupport(uid){
   function nameOf(u){return nm[u]||('Member '+String(u).slice(0,8))}
   if(uid&&by[uid]){
     var th=by[uid].slice().reverse();
-    box.innerHTML='<p><button type="button" class="btn g sm" id="spBack">← All conversations</button></p><h4 style="margin:6px 0 10px">'+E(nameOf(uid))+'</h4><div class="tfx-chat" id="spBox">'+th.map(function(m){return '<div class="tfx-m '+(m.sender==='admin'?'u':'a')+'"><div>'+E(m.body)+'</div><small>'+(m.sender==='admin'?'You · ':'')+E(when(m.created_at))+'</small></div>'}).join('')+'</div><form id="spF" class="tfx-chatf"><textarea id="spT" rows="2" maxlength="600" placeholder="Reply…" required></textarea><button class="btn p sm" type="submit">Send reply</button></form><p class="msg" id="spM"></p>';
+    box.innerHTML='<p><button type="button" class="btn g sm" id="spBack">← All conversations</button></p><h4 style="margin:6px 0 10px">'+E(nameOf(uid))+'</h4><div class="tfx-chat" id="spBox">'+th.map(function(m){return '<div class="tfx-m '+(m.sender==='admin'?'u':'a')+'"><div>'+E(m.body)+'</div><small>'+(m.sender==='admin'?'You · ':'')+E(when(m.created_at))+'</small></div>'}).join('')+'</div><form id="spF" class="tfx-chatf"><textarea id="spT" rows="7" placeholder="Reply…" required></textarea><button class="btn p sm" type="submit">Send reply</button></form><p class="msg" id="spM"></p>';
     $('spBox').scrollTop=$('spBox').scrollHeight;$('spBack').onclick=function(){admSupport()};
     sb.from('tfx_support').update({read_by_admin:true}).eq('user_id',uid).eq('sender','user').eq('read_by_admin',false).then(function(){});
     $('spF').onsubmit=async function(e){e.preventDefault();var t=$('spT').value.trim();if(!t)return;
