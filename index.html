@@ -3295,13 +3295,14 @@ footer .tfx-wa-card{margin-right:0}
 
 <!-- auth modal -->
 <div class="modal" id="am"><div class="box"><button class="x" onclick="closeM('am')" aria-label="Close">×</button>
-<h3 id="at">Log In</h3><span class="note" id="as">Welcome back to TAMINADO FX.</span>
+<div class="tfx-hd"><span class="tfx-mark" aria-hidden="true">T</span><div><h3 id="at">Log In</h3><span class="note" id="as">Welcome back to TAMINADO FX.</span></div></div>
 <form id="af"><input id="an" placeholder="Full name" style="display:none" maxlength="120" autocomplete="name"><input id="ae" type="email" placeholder="Email" required maxlength="200" autocomplete="email"><div class="pw"><input id="ap" type="password" placeholder="Password" required maxlength="128" autocomplete="current-password"><button type="button" class="eye" aria-label="Show password" aria-pressed="false"><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20C5 20 1 12 1 12a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A9.1 9.1 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div><div class="pw" id="acw" style="display:none"><input id="ac" type="password" placeholder="Confirm password" maxlength="128" autocomplete="new-password"><button type="button" class="eye" aria-label="Show password" aria-pressed="false"><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20C5 20 1 12 1 12a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A9.1 9.1 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
 <button class="btn p" type="submit" id="ab">Log In</button>
 <span class="msg" id="am2"></span>
 <a href="#" class="note" id="fp" onclick="forgot();return false">Forgot password?</a>
 <a href="#" class="note" id="sw" onclick="swap();return false">No account? Sign up</a>
-<a href="#" class="note" id="rs" style="display:none;color:var(--gold);text-decoration:underline" onclick="resendConf();return false">Resend confirmation email</a></form></div></div>
+<a href="#" class="note" id="rs" style="display:none;color:var(--gold);text-decoration:underline" onclick="resendConf();return false">Resend confirmation email</a></form>
+<p class="tfx-legal">By continuing you agree to our <a href="#" onclick="openM('terms');return false">Terms</a> and <a href="#" onclick="openM('priv');return false">Privacy Policy</a>.</p></div></div>
 
 <!-- set new password modal (opens from the reset email link) -->
 <div class="modal" id="rp"><div class="box"><button class="x" onclick="closeM('rp')" aria-label="Close">×</button>
@@ -3396,10 +3397,12 @@ footer .tfx-wa-card{margin-right:0}
 <button class="btn p" type="button" onclick="closeM('aml')" style="margin-top:14px">Close</button></div></div>
 
 <div class="modal" id="pay"><div class="box wide"><button class="x" onclick="closeM('pay')" aria-label="Close">×</button>
-<h3>Upgrade to Mastery</h3><p class="note" id="pamt"></p><p class="note">Payments are checked by TAMINADO FX before access is granted. Submitting a transaction reference does not unlock a download.</p>
+<h3>Upgrade to Mastery</h3><div class="tfx-pay-sum" id="pamt"></div><p class="tfx-pay-trust"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3.1 8.2 7.5 9.5 4.4-1.3 7.5-5 7.5-9.5V6L12 3z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg><span>Payments are checked by TAMINADO FX before access is granted. Submitting a transaction reference does not unlock a download.</span></p>
+<div class="tfx-pay-h"><span>1</span>Choose how you pay</div>
 <div class="pm" id="pms"></div><div class="pi" id="pinfo">Choose a payment method.</div>
-<div class="tfx-sms"><textarea id="tfxSms" rows="2" maxlength="600" placeholder="Optional: paste the Airtel Money / TNM Mpamba / bank confirmation SMS here"></textarea><button type="button" class="btn g sm" id="tfxSmsGo">Auto-fill reference</button> <span class="msg" id="tfxSmsM"></span></div>
-<form class="pf" id="pform"><input id="psender" placeholder="Name / number you paid from" required maxlength="80"><input id="pref" placeholder="Transaction ID or reference" required maxlength="60" pattern="[A-Za-z0-9 ._\-+#/]{3,60}" title="Letters, numbers and . _ - + # / only (3 to 60 characters)">
+<div class="tfx-pay-h"><span>2</span>Confirm your payment</div>
+<div class="tfx-sms"><label for="tfxSms">Confirmation SMS <small>optional</small></label><textarea id="tfxSms" rows="2" maxlength="600" placeholder="Optional: paste the Airtel Money / TNM Mpamba / bank confirmation SMS here"></textarea><button type="button" class="btn g sm" id="tfxSmsGo">Auto-fill reference</button> <span class="msg" id="tfxSmsM"></span></div>
+<form class="pf" id="pform"><div class="fld"><label for="psender">Name or number you paid from</label><input id="psender" placeholder="Name / number you paid from" required maxlength="80" autocomplete="off"></div><div class="fld"><label for="pref">Transaction ID or reference</label><input id="pref" placeholder="Transaction ID or reference" required maxlength="60" pattern="[A-Za-z0-9 ._\-+#/]{3,60}" title="Letters, numbers and . _ - + # / only (3 to 60 characters)"></div>
 <button class="btn p" type="submit">I Have Paid</button> <span class="msg" id="pmsg"></span></form></div></div>
 <div class="modal" id="mypm"><div class="box wide"><button class="x" onclick="closeM('mypm')" aria-label="Close">×</button>
 <h3>My Payments</h3><div class="aw" id="mypbody">Loading…</div></div></div>
@@ -4197,12 +4200,13 @@ function amtOf(k){
  return PAY.methods[k].cur==='USD'?'$'+PAY.usd:'MWK '+PAY.mwk.toLocaleString()
 }
 $('mprice').textContent='MWK '+PAY.mwk.toLocaleString()+' · $'+PAY.usd;
+function paySum(t,p,u){$('pamt').innerHTML='<span class="ps-t">'+esc2(t)+'</span><span class="ps-p"><b>'+esc2(p)+'</b><i>'+esc2(u)+'</i></span>'}
 function openPay(book){
  if(!cur){openAuth('up');return}
  currentBook=book||null;pm=null;$('pmsg').textContent='';$('pinfo').textContent='Choose a payment method.';
  var head=$('pay').querySelector('h3');
- if(currentBook){$('pamt').textContent='Purchase: '+currentBook.title+' · MWK '+bookPriceMWK(currentBook).toLocaleString()+' ('+bookUSDText(currentBook)+'). Access is unlocked only after your payment is verified.';if(head)head.textContent=currentBook.planId?'Buy this course':'Buy this book'}
- else{$('pamt').textContent='Mastery access: MWK '+PAY.mwk.toLocaleString()+' (or $'+PAY.usd+' via Binance). Pay, then enter your transaction ID below.';if(head)head.textContent='Upgrade to Mastery'}
+ if(currentBook){paySum(currentBook.title,'MWK '+bookPriceMWK(currentBook).toLocaleString(),bookUSDText(currentBook));if(head)head.textContent=currentBook.planId?'Buy this course':'Buy this book'}
+ else{paySum('Mastery access','MWK '+PAY.mwk.toLocaleString(),'or $'+PAY.usd+' via Binance');if(head)head.textContent='Upgrade to Mastery'}
  $('pms').innerHTML=Object.keys(PAY.methods).map(function(k){return '<button type="button" data-k="'+k+'">'+esc2(PAY.methods[k].name)+'</button>'}).join('');
  $('pms').querySelectorAll('button').forEach(function(b){b.onclick=function(){
   pm=b.dataset.k;$('pms').querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});
@@ -9871,7 +9875,7 @@ window.tfxAdmStats=async function(){
 function start(){
   if(document.getElementById('tfxStart'))return;
   var main=document.getElementById('top');if(!main)return;
-  var el=node('<div id="tfxStart"><h2>New here? Start in three steps</h2><div class="row"><a class="step" href="#watch"><b>1. Watch a free lesson</b><small>Learn the basics at no cost.</small></a><a class="step" href="#paths"><b>2. Take the quiz</b><small>Find your level.</small></a><a class="step" href="#courses"><b>3. Choose your course</b><small>Or start with a book.</small></a></div><div class="main"><a class="btn p" href="#academy">Learn</a><a class="btn g" href="#books">Books</a><a class="btn g" href="#community">Community</a></div><p class="note" style="margin:12px 0 0"><a href="#leadership">Meet our founder</a> · <a href="#proof">Member feedback</a> · <a href="#" data-r>Refund policy</a> · <a href="#risk">Risk warning</a></p></div>');
+  var el=node('<div id="tfxStart"><h2>New here? Start in three steps</h2><ol class="row"><li><a class="step" href="#watch"><span class="n">1</span><span class="t"><b>Watch a free lesson</b><small>Learn the basics at no cost.</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></li><li><a class="step" href="#paths"><span class="n">2</span><span class="t"><b>Take the quiz</b><small>Find your level.</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></li><li><a class="step" href="#courses"><span class="n">3</span><span class="t"><b>Choose your course</b><small>Or start with a book.</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></li></ol><div class="main"><a class="btn p" href="#academy">Learn</a><a class="btn g" href="#books">Books</a><a class="btn g" href="#community">Community</a></div><div class="fine" role="group" aria-label="More about TAMINADO FX"><a href="#leadership">Meet our founder</a><a href="#proof">Member feedback</a><a href="#" data-r>Refund policy</a><a href="#risk">Risk warning</a></div></div>');
   el.querySelector('[data-r]').onclick=function(e){e.preventDefault();window.openM('refund')};
   var hub=main.querySelector('.tfx-hub');if(hub)hub.parentNode.insertBefore(el,hub);else main.insertBefore(el,main.children[1]||null);
 }
@@ -9881,5 +9885,96 @@ function boot(){start();labels();setTimeout(function(){window.tfxEvent('visit')}
 if(document.readyState==='complete')boot();else window.addEventListener('load',boot);
 })();
 </script>
+<style id="tfx-pro-ui-v1">
+/* TAMINADO FX: professional pass for Log In, Checkout and the Start panel. Uses the site's own colour variables, so light and dark themes both work. */
+
+/* ---------- shared: readable centre column inside full-screen modals ---------- */
+html body #am .box>:not(.x){max-width:440px;margin-left:auto;margin-right:auto}
+html body #pay .box>:not(.x){max-width:560px;margin-left:auto;margin-right:auto}
+html body #am .box,html body #pay .box{text-align:left}
+html body #pay .fld{margin:0;padding:0}
+html body #pay .fld label{margin:0 0 6px}
+
+/* ---------- Log In / Sign Up ---------- */
+html body #am .tfx-hd{text-align:left;display:flex;align-items:center;gap:14px;margin-top:4px}
+html body #am .tfx-mark{flex:0 0 auto;width:50px;height:50px;border-radius:14px;display:grid;place-items:center;font:700 27px/1 var(--serif);color:var(--gold2);background:linear-gradient(160deg,#1b2b4a,#0b1630);border:1px solid var(--gold);box-shadow:0 8px 20px var(--glow)}
+html body #am .tfx-hd h3{margin:0;font-size:28px;line-height:1.15;letter-spacing:-.01em}
+html body #am .tfx-hd .note{display:block;margin-top:3px;font-size:14.5px;line-height:1.4}
+html body #am form{gap:14px;margin-top:28px}
+html body #am form input{height:54px;padding-left:48px;border-radius:12px;border:1px solid var(--line);background-color:var(--surface2);background-repeat:no-repeat;background-position:16px 50%;background-size:20px;font-size:16px;transition:border-color .15s,box-shadow .15s}
+html body #am form input:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--glow)}
+html body #am #ae{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237b88a3' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='m3 7 9 6 9-6'/%3E%3C/svg%3E")}
+html body #am #ap,html body #am #ac{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237b88a3' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='11' width='16' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E");padding-right:56px}
+html body #am #an{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237b88a3' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21a8 8 0 0 1 16 0'/%3E%3C/svg%3E")}
+html body #am #fp{order:1;justify-self:end;margin:-4px 2px 0;font-size:13.5px;font-weight:600;color:var(--gold)}
+html body #am #fp:hover{text-decoration:underline;text-underline-offset:3px}
+html body #am #ab{order:2;width:100%;min-height:54px;border-radius:12px;font-size:15px;letter-spacing:.02em;text-transform:none}
+html body #am #am2{order:3}
+html body #am #am2:empty{display:none}
+html body #am #rs{order:4;justify-self:center;font-size:13.5px}
+html body #am #sw{order:5;display:block;margin-top:6px;padding:14px 16px;text-align:center;font-size:14.5px;font-weight:600;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:12px;transition:border-color .15s,color .15s}
+html body #am #sw:hover{border-color:var(--gold);color:var(--gold)}
+html body #am .tfx-legal{margin-top:20px;font-size:12.5px;line-height:1.6;text-align:center;color:var(--muted)}
+html body #am .tfx-legal a{text-decoration:underline;text-underline-offset:3px}
+html body #am .tfx-legal a:hover{color:var(--gold)}
+
+/* ---------- Checkout ---------- */
+html body #pay h3{font-size:28px;line-height:1.15;letter-spacing:-.01em;margin:4px auto 0}
+html body #pay .tfx-pay-sum{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:18px;padding:20px 22px;border-radius:16px;color:#fff;background:linear-gradient(150deg,#1b2b4a 0%,#0b1630 100%);border:1px solid color-mix(in srgb,var(--gold) 60%,transparent);box-shadow:0 18px 40px -22px rgba(5,10,25,.6)}
+html body #pay .tfx-pay-sum:empty{display:none}
+html body #pay .ps-t{min-width:0;font:600 19px/1.3 var(--serif);overflow-wrap:anywhere}
+html body #pay .ps-p{flex:0 0 auto;text-align:right;line-height:1.2}
+html body #pay .ps-p b{display:block;font-size:22px;font-weight:800;color:var(--gold2);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+html body #pay .ps-p i{display:block;margin-top:3px;font-style:normal;font-size:13px;color:rgba(255,255,255,.72)}
+html body #pay .tfx-pay-trust{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:13.5px;line-height:1.55;color:var(--muted)}
+html body #pay .tfx-pay-trust svg{flex:0 0 18px;width:18px;height:18px;margin-top:2px;color:var(--gold)}
+html body #pay .tfx-pay-h{display:flex;align-items:center;gap:10px;margin-top:28px;font-size:15.5px;font-weight:700}
+html body #pay .tfx-pay-h span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--gold);color:var(--gold);font:700 13px/1 var(--serif)}
+html body #pay .pm{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px;margin-bottom:12px}
+html body #pay .pm button{position:relative;display:flex;align-items:center;gap:11px;min-height:60px;padding:12px 14px;text-align:left;font-size:14.5px;font-weight:600;line-height:1.3;color:var(--text);background:var(--surface2);border:1px solid var(--line);border-radius:12px;transition:border-color .15s,background .15s,box-shadow .15s}
+html body #pay .pm button::before{content:"";flex:0 0 18px;height:18px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--muted) 65%,transparent);background:transparent}
+html body #pay .pm button:hover{border-color:color-mix(in srgb,var(--gold) 60%,var(--line))}
+html body #pay .pm button.on{color:var(--text);border-color:var(--gold);background:color-mix(in srgb,var(--gold) 9%,var(--surface));box-shadow:0 0 0 3px var(--glow)}
+html body #pay .pm button.on::before{border-color:var(--gold);background:radial-gradient(circle,var(--gold) 0 4.5px,transparent 5.5px)}
+html body #pay .pm button:last-child:nth-child(odd){grid-column:1/-1}
+html body #pay .pi{margin-bottom:0;padding:14px 16px;font-size:14px;line-height:1.7;color:var(--muted);border:1px dashed var(--line);border-radius:12px;background:transparent}
+html body #pay .pi:has(b){color:var(--text);border-style:solid;border-color:var(--line);border-left:3px solid var(--gold);background:var(--surface2)}
+html body #pay .tfx-sms{margin-top:14px;margin-bottom:0}
+html body #pay .tfx-sms label,html body #pay .fld label{display:block;margin:0 0 6px;font-size:13.5px;font-weight:600}
+html body #pay .tfx-sms label small{margin-left:6px;font-weight:500;color:var(--muted)}
+html body #pay .tfx-sms textarea{min-height:84px;border-radius:12px;background:var(--surface2);font-size:16px;resize:vertical}
+html body #pay .tfx-sms #tfxSmsGo{margin-top:8px;border-radius:10px;min-height:42px}
+html body #pay #pform{display:grid;grid-template-columns:1fr;gap:14px;margin-top:16px}
+html body #pay #pform .fld input{margin:0;height:54px;border-radius:12px;background:var(--surface2);font-size:16px}
+html body #pay #pform input:focus,html body #pay .tfx-sms textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--glow)}
+html body #pay #pform .btn{width:100%;min-height:56px;margin-top:4px;border-radius:12px;font-size:15.5px;letter-spacing:.02em;text-transform:none}
+html body #pay #pform .msg{min-height:0}
+html body #pay #pform .msg:empty{display:none}
+@media(min-width:600px){html body #pay #pform{grid-template-columns:1fr 1fr}html body #pay #pform .btn,html body #pay #pform .msg{grid-column:1/-1}}
+
+/* ---------- Start here panel ---------- */
+html body #tfxStart{text-align:left;max-width:1120px;margin:18px auto;padding:26px 22px 22px;border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:18px;background:var(--surface);box-shadow:0 22px 48px -30px rgba(5,10,25,.45)}
+html body #tfxStart h2{margin:0 0 18px;font-size:clamp(24px,5.6vw,30px);line-height:1.15;letter-spacing:-.01em}
+html body #tfxStart ol.row{list-style:none;margin:0 0 20px;padding:0;display:grid;grid-template-columns:1fr;gap:10px}
+html body #tfxStart a.step{display:grid;grid-template-columns:40px minmax(0,1fr) 18px;align-items:center;gap:14px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface2);transition:border-color .15s,box-shadow .15s,transform .15s}
+html body #tfxStart a.step:hover{border-color:var(--gold);box-shadow:0 10px 26px -18px rgba(5,10,25,.55);transform:translateY(-1px)}
+html body #tfxStart .step .n{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--gold);background:var(--surface);color:var(--gold);font:700 17px/1 var(--serif)}
+html body #tfxStart .step .t b{display:block;font-size:16px;line-height:1.3}
+html body #tfxStart .step .t small{display:block;margin-top:2px;font-size:14px;line-height:1.4;color:var(--muted)}
+html body #tfxStart .step svg{width:18px;height:18px;color:var(--muted);transition:color .15s,transform .15s}
+html body #tfxStart a.step:hover svg{color:var(--gold);transform:translateX(2px)}
+html body #tfxStart .main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+html body #tfxStart .main .btn{display:flex;align-items:center;justify-content:center;min-height:50px;padding:12px 16px;border-radius:12px;font-size:15px;font-weight:700;letter-spacing:.01em;text-transform:none}
+html body #tfxStart .main .btn.g{color:var(--text);background:var(--surface);border-color:var(--line)}
+html body #tfxStart .main .btn.g:hover{color:var(--gold);border-color:var(--gold);background:var(--surface)}
+html body #tfxStart .fine{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:13.5px}
+html body #tfxStart .fine a{color:var(--muted);text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px;transition:color .15s,text-decoration-color .15s}
+html body #tfxStart .fine a:hover{color:var(--gold);text-decoration-color:currentColor}
+@media(min-width:820px){html body #tfxStart ol.row{grid-template-columns:repeat(3,minmax(0,1fr))}html body #tfxStart .main{max-width:560px}}
+@media(max-width:519px){html body #tfxStart .main{grid-template-columns:1fr 1fr}html body #tfxStart .main .btn:first-child{grid-column:1/-1}}
+@media(max-width:1160px){html body #tfxStart{margin:18px 14px}}
+@media(max-width:380px){html body #pay .tfx-pay-sum{flex-direction:column;align-items:flex-start;gap:8px}html body #pay .ps-p{text-align:left}}
+@media(prefers-reduced-motion:reduce){html body #tfxStart a.step,html body #tfxStart .step svg,html body #pay .pm button,html body #am form input{transition:none}html body #tfxStart a.step:hover{transform:none}}
+</style>
 </body>
 </html>
