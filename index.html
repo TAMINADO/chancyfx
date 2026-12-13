@@ -3755,7 +3755,7 @@ function intro(){var e=$('paVid');if(e)e.innerHTML=box(PA_INTRO,'Programme intro
 function load(){var u=U();ready=false;err='';
  if(!u||!window.sb){LV=[];S={done:[],passed:[],days:[],xp:0};render();lb();return}
  Promise.all([sb.from('ps_levels').select('level,name,free,track,prereq,video,task').order('level'),sb.rpc('ps_state')]).then(function(r){
-  if(r[0].error||r[1].error){err='TAMI SCHOOL is not set up yet. Run pipschool.sql in Supabase.'}
+  if(r[0].error||r[1].error){err=(window.cur&&cur.role==='admin')?'TAMI SCHOOL is not set up yet. Run pipschool.sql in Supabase.':'TAMI SCHOOL is not available right now. Please try again later.'}
   else{LV=r[0].data||[];S=r[1].data||S;ready=true}
   render();lb();if(ready&&pending!=null){var n=pending;pending=null;go(n)}}).catch(function(){err='Could not load TAMI SCHOOL.';render()})}
 function card(l){var i=l.level,lk=!l.free&&!paid(),sq=locked(l),p=passed(i);
@@ -4107,7 +4107,7 @@ footer .tfx-wa-card{margin-right:0}
 <!-- set new password modal (opens from the reset email link) -->
 <div class="modal" id="rp"><div class="box"><button class="x" onclick="closeM('rp')" aria-label="Close">×</button>
 <h3>Set a New Password</h3><span class="note">Choose a new password for your account.</span>
-<form id="rf"><div class="pw"><input id="rp1" type="password" placeholder="New password (min 8 characters)" minlength="8" maxlength="128" required autocomplete="new-password"><button type="button" class="eye" aria-label="Show password" aria-pressed="false"><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20C5 20 1 12 1 12a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A9.1 9.1 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div><div class="pw"><input id="rp2" type="password" placeholder="Confirm new password" minlength="8" maxlength="128" required autocomplete="new-password"><button type="button" class="eye" aria-label="Show password" aria-pressed="false"><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20C5 20 1 12 1 12a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A9.1 9.1 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
+<form id="rf"><div class="pw"><input id="rp1" type="password" placeholder="New password (min 10 characters)" minlength="10" maxlength="128" required autocomplete="new-password"><button type="button" class="eye" aria-label="Show password" aria-pressed="false"><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20C5 20 1 12 1 12a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A9.1 9.1 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div><div class="pw"><input id="rp2" type="password" placeholder="Confirm new password" minlength="8" maxlength="128" required autocomplete="new-password"><button type="button" class="eye" aria-label="Show password" aria-pressed="false"><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20C5 20 1 12 1 12a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A9.1 9.1 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
 <button class="btn p" type="submit" id="rb">Update Password</button><span class="msg" id="rm"></span></form></div></div>
 <div class="dash" id="dash" role="dialog" aria-label="Member dashboard"><aside class="dside" id="dside"></aside>
 <div class="dmain"><div class="dtop"><button class="tbtn dmb" id="dmb" type="button" aria-label="Open dashboard menu">☰</button><b id="dtitle"></b><span class="sp"></span><button class="btn p sm" id="dashHomeBtn" type="button" onclick="closeDash()" aria-label="Return to the TAMINADO FX home page">⌂ Home</button></div><div class="dbody" id="dview"></div></div></div>
@@ -4349,6 +4349,17 @@ var LEADERBOARD=[];
 /* strip control chars + zero-width tricks, collapse spaces, hard length cap */
 function clean(v,max){return String(v==null?'':v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g,'').replace(/[ \t]{2,}/g,' ').trim().slice(0,max||200)}
 function validEmail(e){return e.length<=200&&/^[A-Za-z0-9._%+\-]+@[A-Za-z0-9](?:[A-Za-z0-9\-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9\-]*[A-Za-z0-9])?)+$/.test(e)}
+var COMMON_PW=['password','passw0rd','qwerty','letmein','welcome','iloveyou','admin','abc123','monkey','dragon','football','master','login','trading','forex','taminado','tamifx','malawi','111111','123456','1234567','12345678','123456789','1234567890','0987654321','qwertyuiop'];
+/* Password rules: 10-128 chars, a letter and a number, not a common password, not your email */
+function pwProblem(pw,em){
+  if(pw.length<10)return 'Password must be at least 10 characters.';
+  if(pw.length>128)return 'Password is too long (max 128 characters).';
+  if(!/[A-Za-z]/.test(pw)||!/[0-9]/.test(pw))return 'Use at least one letter and one number in your password.';
+  var l=pw.toLowerCase();
+  if(/^(.)\1+$/.test(pw))return 'Choose a password that is not one repeated character.';
+  for(var i=0;i<COMMON_PW.length;i++){if(l.indexOf(COMMON_PW[i])>-1&&pw.length<16)return 'That password is too easy to guess. Choose something less common.'}
+  if(em){var u=String(em).toLowerCase().split('@')[0];if(u.length>=4&&l.indexOf(u)>-1)return 'Your password must not contain your email name.'}
+  return ''}
 function validName(n){return n.length>=1&&n.length<=120&&!/[<>{}\[\]\\\/$`]/.test(n)}
 /* Client-side attempt limiter (slows bots/typos; the real limits are Supabase Auth + your server) */
 var _rl={};
@@ -4454,7 +4465,7 @@ $('tb').addEventListener('click',function(){
 /* ---------- auth ---------- */
 function openAuth(m){mode=m;draw();setMsg($('am2'),'');$('rs').style.display='none';openM('am')}
 function swap(){mode=mode==='in'?'up':'in';draw()}
-function draw(){var u=mode==='up';$('at').textContent=u?'Create Account':'Log In';$('ab').textContent=u?'Sign Up':'Log In';$('an').style.display=u?'block':'none';$('acw').style.display=u?'block':'none';$('ac').required=u;$('ac').value='';$('ap').autocomplete=u?'new-password':'current-password';$('ap').minLength=u?8:0;$('ap').placeholder=u?'Password (min 8 characters)':'Password';hidePw();$('fp').style.display=u?'none':'block';$('sw').textContent=u?'Have an account? Log in':'No account? Sign up';$('as').textContent=u?'Free access to lessons and tools.':'Welcome back to TAMINADO FX.'}
+function draw(){var u=mode==='up';$('at').textContent=u?'Create Account':'Log In';$('ab').textContent=u?'Sign Up':'Log In';$('an').style.display=u?'block':'none';$('acw').style.display=u?'block':'none';$('ac').required=u;$('ac').value='';$('ap').autocomplete=u?'new-password':'current-password';$('ap').minLength=u?10:0;$('ap').placeholder=u?'Password (min 10 characters)':'Password';hidePw();$('fp').style.display=u?'none':'block';$('sw').textContent=u?'Have an account? Log in':'No account? Sign up';$('as').textContent=u?'Free access to lessons and tools.':'Welcome back to TAMINADO FX.'}
 async function forgot(){var em=clean($('ae').value,200).toLowerCase(),m=$('am2');
  if(!validEmail(em)){setMsg(m,'Enter a valid email above first.',false);return}
  if(!sb){setMsg(m,'Password reset needs Supabase connected.',false);return}
@@ -4482,6 +4493,7 @@ async function logout(){
   window.__tfxLogout=true; /* history helpers must not go back while logging out (that was exiting the site) */
   try{if(sb){await sb.auth.signOut()}}catch(e){}
   store('tfx_user',null);
+  try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('tfx-loan-draft:')===0||k.indexOf('tfx_kyc')===0)localStorage.removeItem(k)});sessionStorage.clear()}catch(e){}
   try{if(navigator.clearAppBadge)navigator.clearAppBadge()}catch(e){}
   try{await setUser(null)}catch(e){}
   try{if(typeof window.closeDash==='function')window.closeDash()}catch(e){}
@@ -4495,8 +4507,7 @@ $('af').addEventListener('submit',async function(e){
   if(!validEmail(em)){setMsg(msg,'Please enter a valid email address.',false);return}
   if(pw.length>128){setMsg(msg,'Password is too long (max 128 characters).',false);return}
   if(mode==='up'){
-    if(pw.length<8){setMsg(msg,'Password must be at least 8 characters.',false);return}
-    if(!/[A-Za-z]/.test(pw)||!/[0-9]/.test(pw)){setMsg(msg,'Use at least one letter and one number in your password.',false);return}
+    var pwp=pwProblem(pw,em);if(pwp){setMsg(msg,pwp,false);return}
     if(nm&&!validName(nm)){setMsg(msg,'Please use letters and numbers only in your name.',false);return}
     if(pw!==$('ac').value){setMsg(msg,'Passwords do not match. Please re-enter them.',false);return}
     var w1=rateOk('signup',4,600000);if(w1){setMsg(msg,waitText(w1),false);return}
@@ -4551,8 +4562,7 @@ async function resendConf(){
 function openRecovery(){closeM('am');$('rf').reset();setMsg($('rm'),'');openM('rp');cleanUrl()}
 $('rf').addEventListener('submit',async function(e){
   e.preventDefault();var m=$('rm'),a=$('rp1').value,b=$('rp2').value,btn=$('rb');
-  if(a.length<8||a.length>128){setMsg(m,'Password must be 8 to 128 characters.',false);return}
-  if(!/[A-Za-z]/.test(a)||!/[0-9]/.test(a)){setMsg(m,'Use at least one letter and one number in your password.',false);return}
+  var pwp2=pwProblem(a,(cur&&cur.email)||'');if(pwp2){setMsg(m,pwp2,false);return}
   if(a!==b){setMsg(m,'Passwords do not match. Please re-enter them.',false);return}
   if(!sb){setMsg(m,'Needs Supabase connected.',false);return}
   btn.disabled=true;setMsg(m,'Please wait...');
@@ -5074,6 +5084,9 @@ var CR={
  live:{tb:'live_sessions',f:['position','title','starts_at','link','replay_url','min_plan','published']}};
 async function bookUpload(input){
  var file=input.files&&input.files[0];if(!file)return;
+ if(!cur||cur.role!=='admin'){toast('Not allowed.','bad');input.value='';return}
+ if(!/\.(pdf|epub)$/i.test(file.name)||(file.type&&!/^(application\/pdf|application\/epub\+zip)$/.test(file.type))){toast('Only PDF or EPUB files are allowed.','bad');input.value='';return}
+ if(file.size>60*1024*1024){toast('That file is too large (max 60 MB).','bad');input.value='';return}
  var form=$('crf'),btn=form.querySelector('button[type=submit]'),msg=$('f_upm');
  var name=Date.now()+'-'+file.name.replace(/[^A-Za-z0-9._-]+/g,'-').slice(-80);
  btn.disabled=true;setMsg(msg,'Uploading… please wait.',true);
@@ -9775,7 +9788,7 @@ function draw(){
    +'<div class="tfx-sec"><h4>Notifications</h4><p class="note">Messages from us always appear on your bell with a number. Phone alerts are extra and need your permission.</p>'
    +'<div class="tfx-row"><span id="stPush"></span>'+(pushCan()?'<button type="button" class="btn g sm" id="stPushB"></button>':'')+'</div></div>'
    +'<div class="tfx-sec"><h4>Security</h4><div class="tfx-row" style="margin-bottom:10px"><span class="note" style="margin:0">Two-step login (authenticator app)</span><button type="button" class="btn g sm" id="stMfa">Manage</button></div>'
-   +'<input id="stPw1" type="password" minlength="8" maxlength="72" placeholder="New password (min 8 characters)" autocomplete="new-password"><input id="stPw2" type="password" minlength="8" maxlength="72" placeholder="Repeat new password" autocomplete="new-password">'
+   +'<input id="stPw1" type="password" minlength="10" maxlength="72" placeholder="New password (min 10 characters)" autocomplete="new-password"><input id="stPw2" type="password" minlength="8" maxlength="72" placeholder="Repeat new password" autocomplete="new-password">'
    +'<div class="tfx-row"><button type="button" class="btn p sm" id="stPw">Change password</button><span class="msg" id="stM2"></span></div>'
    +'<div class="tfx-row" style="margin-top:12px"><span class="note" style="margin:0">Signed in on other phones or computers?</span><button type="button" class="btn g sm" id="stAll">Log out of all devices</button></div></div>'
    +'<div class="tfx-sec"><h4>Appearance</h4><div class="tfx-row"><span id="stTheme"></span><button type="button" class="btn g sm" id="stThemeB">Switch</button></div></div>';
@@ -9790,7 +9803,7 @@ function draw(){
   if($('stPushB'))$('stPushB').onclick=async function(){try{await window.togglePush()}catch(e){}setTimeout(paint,700)};
   $('stMfa').onclick=function(){closeM('setm');if(window.tfxAcct)window.tfxAcct('sec')};
   $('stPw').onclick=async function(){var a=$('stPw1').value,b=$('stPw2').value;
-    if(a.length<8){msg('stM2','Use at least 8 characters.',false);return}if(a!==b){msg('stM2','The two passwords do not match.',false);return}
+    var pwp3=window.pwProblem?window.pwProblem(a,(window.cur&&cur.email)||''):(a.length<10?'Use at least 10 characters.':'');if(pwp3){msg('stM2',pwp3,false);return}if(a!==b){msg('stM2','The two passwords do not match.',false);return}
     var r=await sb.auth.updateUser({password:a});if(r.error){msg('stM2','Could not change it: '+r.error.message,false);return}
     $('stPw1').value='';$('stPw2').value='';msg('stM2','Password changed.',true)};
   $('stAll').onclick=async function(){if(!confirm('Log out of every device, including this one?'))return;
