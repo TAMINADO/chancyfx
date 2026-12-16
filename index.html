@@ -12869,12 +12869,14 @@ window.tfxStaffTab=async function(){
 <style id="tfx-gate-css">
 #tfxGate{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(6,14,30,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 #tfxGate.show{display:flex}
-#tfxGate .gbox{width:100%;max-width:390px;background:var(--surface,#fff);color:var(--text,#111);border:1px solid var(--line,#ddd);border-radius:22px;padding:28px 24px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+#tfxGate .gx{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line,#ddd);background:transparent;color:inherit;font-size:26px;line-height:1;cursor:pointer}
+#tfxGate .gbox{position:relative;width:100%;max-width:390px;background:var(--surface,#fff);color:var(--text,#111);border:1px solid var(--line,#ddd);border-radius:22px;padding:50px 24px 28px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35)}
 #tfxGate h3{font-family:var(--serif,serif);font-size:25px;line-height:1.25;margin:0 0 10px}
 #tfxGate p{font-size:14px;line-height:1.6;opacity:.8;margin:0 0 20px}
 #tfxGate .btn{width:100%;justify-content:center;margin:6px 0 0}
 </style>
 <div id="tfxGate" role="dialog" aria-modal="true" aria-labelledby="tfxGateT"><div class="gbox">
+<button type="button" class="gx" aria-label="Close">×</button>
 <h3 id="tfxGateT">Join TAMINADO FX</h3>
 <p>Create a free account or log in to keep exploring our lessons, books and tools.</p>
 <button type="button" class="btn p" data-g="up">Sign up free</button>
@@ -12885,13 +12887,15 @@ window.tfxStaffTab=async function(){
 var WAIT=30; /* seconds a visitor can browse before the sign-in box appears */
 var KEY='tfx_gate_start',mem=0,session=null,g=document.getElementById('tfxGate');
 function start(v){try{if(v===null){mem=0;localStorage.removeItem(KEY);return 0}var t=+localStorage.getItem(KEY)||mem;if(!t||t>Date.now()){t=Date.now();localStorage.setItem(KEY,t)}return mem=t}catch(e){if(v===null){mem=0;return 0}return mem||(mem=Date.now())}}
+var closed=false;try{closed=sessionStorage.getItem('tfx_gate_closed')==='1'}catch(e){}
+g.querySelector('.gx').addEventListener('click',function(){closed=true;try{sessionStorage.setItem('tfx_gate_closed','1')}catch(e){}g.classList.remove('show')});
 g.addEventListener('click',function(e){var b=e.target.closest('[data-g]');if(b){g.classList.remove('show');openAuth(b.dataset.g)}});
 async function check(){
   if(typeof sb==='undefined'||!sb){g.classList.remove('show');return}
   try{session=sb.auth&&sb.auth.getSession?!!(await sb.auth.getSession()).data.session:false}catch(e){}
   if((typeof cur!=='undefined'&&cur)||session){start(null);g.classList.remove('show');return}
   var due=Date.now()-start()>=WAIT*1000;
-  g.classList.toggle('show',due&&!document.querySelector('.modal.show'));
+  g.classList.toggle('show',due&&!closed&&!document.querySelector('.modal.show'));
 }
 setInterval(check,700);
 })();
