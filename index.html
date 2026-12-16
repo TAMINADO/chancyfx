@@ -1082,6 +1082,22 @@ html body #p2p>.wrap>.rv .sub{color:rgba(255,255,255,.92)!important;-webkit-text
 html body #p2p>.wrap>.rv .tag{display:inline-flex;align-items:center;color:#fff!important;-webkit-text-fill-color:#fff!important;background:rgba(255,255,255,.16)!important;border:1px solid rgba(255,255,255,.4)!important;border-radius:99px;padding:7px 14px}
 html body #p2p>.wrap>.rv .tag::before{background:#fff!important}
 </style>
+<style id="book-details">
+#books #bookList .book-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+#books #bookList .book-fact{display:flex;flex-direction:column;gap:2px;padding:9px 10px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--gold) 7%,transparent);min-width:0}
+#books #bookList .book-fact span{font-size:.7rem;opacity:.75}
+#books #bookList .book-fact b{font-size:.88rem;overflow-wrap:anywhere}
+#books #bookList .book-more{margin:4px 0 14px;border:1px solid var(--line);border-radius:12px;padding:0 12px}
+#books #bookList .book-more summary{cursor:pointer;padding:11px 0;font-size:.85rem;font-weight:600;color:var(--gold)}
+#books #bookList .book-more dl{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;margin:0 0 12px;font-size:.84rem}
+#books #bookList .book-more dt{opacity:.7}
+#books #bookList .book-more dd{margin:0;text-align:right;font-weight:600;overflow-wrap:anywhere}
+#books #bookList .book-more h4{font-size:.85rem;margin:12px 0 6px}
+#books #bookList .book-more ul{margin:0 0 12px;padding-left:18px;font-size:.84rem;display:grid;gap:5px}
+.book-meta-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:8px;border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0;min-width:0}
+.book-meta-form legend{padding:0 6px;font-weight:600}
+.book-meta-form .wide{grid-column:1/-1}
+</style>
 <style id="book-sale">
 #books #bookList .book-card{position:relative}
 #books #bookList .book-card.on-sale{border-color:color-mix(in srgb,var(--gold) 55%,var(--line));box-shadow:0 18px 40px -18px var(--glow)}
@@ -4679,9 +4695,11 @@ function pickCol(item,list){for(var i=0;i<list.length;i++){var v=item[list[i]];i
 /* Book sale: old MWK price -> new MWK price. */
 var BOOK_SALE={20000:5000,25000:6000};
 /* Old prices saved by the admin (site_content key books.sale: {bookId: oldMWK}). 0 = no sale. */
-var SALE_CFG={};
+var SALE_CFG={},SALE_USD={},BOOK_META={};
+/* Extra book details saved by the admin (site_content key books.meta: {bookId:{field:value}}). [key, label, icon, example] */
+var BOOK_FIELDS=[['pages','Pages','📄','e.g. 180'],['chapters','Chapters','📑','e.g. 12'],['time','Reading time','⏱','e.g. 4 hours'],['level','Level','🎯','e.g. Beginner'],['language','Language','🌍','e.g. English'],['format','Format','📘','e.g. PDF'],['size','File size','💾','e.g. 8 MB'],['edition','Edition','🏷','e.g. 2nd edition'],['year','Published','📅','e.g. 2026'],['author','Author','✍','e.g. TAMINADO']];
 async function loadSaleCfg(){
-  try{var r=await sb.from('site_content').select('value').eq('key','books.sale').maybeSingle();if(r.error)return false;SALE_CFG=(r.data&&r.data.value)?JSON.parse(r.data.value):{};return true}catch(e){return false}
+  try{var r=await sb.from('site_content').select('value').eq('key','books.sale').maybeSingle();if(r.error)return false;SALE_CFG=(r.data&&r.data.value)?JSON.parse(r.data.value):{};var u=await sb.from('site_content').select('value').eq('key','books.saleusd').maybeSingle();if(u.error)return false;SALE_USD=(u.data&&u.data.value)?JSON.parse(u.data.value):{};var d=await sb.from('site_content').select('value').eq('key','books.meta').maybeSingle();if(d.error)return false;BOOK_META=(d.data&&d.data.value)?JSON.parse(d.data.value):{};return true}catch(e){return false}
 }
 function applyBookSale(item){
   var raw=pickCol(item,COLS.price),n=parseFloat(raw.replace(/[^0-9.]/g,''))||0;
@@ -4690,7 +4708,7 @@ function applyBookSale(item){
   if(saved!==undefined)was=Number(saved);
   else{was=BOOK_SALE[n]?n:Number(Object.keys(BOOK_SALE).find(function(o){return BOOK_SALE[o]===n}));if(was){now=BOOK_SALE[was];usd=null}}
   if(!(was>now))return item;
-  return Object.assign({},item,{price:String(now),price_usd:usd,wasPrice:was,savePct:Math.round((was-now)/was*100)});
+  return Object.assign({},item,{price:String(now),price_usd:usd,wasPrice:was,wasUsd:SALE_USD[item.id]||0,savePct:Math.round((was-now)/was*100)});
 }
 function sortByPos(a){return a.slice().sort(function(x,y){return (x.position==null?1e9:x.position)-(y.position==null?1e9:y.position)})}
 async function loadShop(){
@@ -4753,6 +4771,18 @@ async function downloadBook(item){
     location.assign(url)
   }catch(e){toast('Download could not be authorised. Check that your payment is approved, then try again or contact support.','bad')}
 }
+function bookInfo(item,content){
+  var m=BOOK_META[item.id]||{},have=BOOK_FIELDS.filter(function(f){return m[f[0]]}),learn=String(m.learn||'').split('\n').map(function(x){return x.trim()}).filter(Boolean);
+  function add(parent,tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;parent.appendChild(e);return e}
+  if(m.author)add(content,'p','book-author','By '+m.author);
+  var top=have.filter(function(f){return f[0]!=='author'}).slice(0,4);
+  if(top.length){var g=add(content,'div','book-facts');top.forEach(function(f){var c=add(g,'div','book-fact');add(c,'span','',f[2]+' '+f[1]);add(c,'b','',m[f[0]])})}
+  if(have.length||learn.length){
+    var dt=add(content,'details','book-more');add(dt,'summary','','Full book details');
+    var dl=add(dt,'dl','');have.forEach(function(f){add(dl,'dt','',f[1]);add(dl,'dd','',m[f[0]])});
+    if(learn.length){add(dt,'h4','','What you will learn');var ul=add(dt,'ul','');learn.forEach(function(x){add(ul,'li','',x)})}
+  }
+}
 function shopCard(item,kind){
   var d=document.createElement('div');d.className='card rv in';
   if(kind==='book')d.className='card rv in book-card';
@@ -4763,15 +4793,16 @@ function shopCard(item,kind){
     var content=document.createElement('div');content.className='book-content';
     var k=document.createElement('span');k.className='book-kicker';k.textContent='TAMINADO FX · DIGITAL BOOK';content.appendChild(k);
     var h=document.createElement('h3');h.textContent=item.title||'Untitled book';content.appendChild(h);
-    if(item.author){var au=document.createElement('p');au.className='book-author';au.textContent='By '+item.author;content.appendChild(au)}
+    if(item.author&&!(BOOK_META[item.id]||{}).author){var au=document.createElement('p');au.className='book-author';au.textContent='By '+item.author;content.appendChild(au)}
     var p=document.createElement('p');p.className='book-description';p.textContent=item.description||'A digital learning resource from TAMINADO FX.';content.appendChild(p);
+    bookInfo(item,content);
     var row=document.createElement('div');row.className='book-bottom';
     if(item.savePct){
       d.classList.add('on-sale');
       var rb=document.createElement('span');rb.className='sale-ribbon';rb.textContent='SAVE '+item.savePct+'%';d.appendChild(rb);
       var box=document.createElement('div');box.className='sale-box';
       var add=function(tag,cls,text){var el=document.createElement(tag);el.className=cls;el.textContent=text;box.appendChild(el)};
-      add('del','sale-was','MWK '+item.wasPrice.toLocaleString('en-US'));
+      add('del','sale-was','MWK '+item.wasPrice.toLocaleString('en-US')+' · '+(item.wasUsd?'$'+item.wasUsd:bookUSDText({price:String(item.wasPrice)})));
       add('span','sale-pct','Save '+item.savePct+'%');
       add('strong','sale-now','MWK '+bookPriceMWK(item).toLocaleString('en-US'));
       add('small','sale-note','You save MWK '+(item.wasPrice-bookPriceMWK(item)).toLocaleString('en-US')+' · '+bookUSDText(item));
@@ -5139,7 +5170,10 @@ async function bookUpload(input){
  try{
   var r=await sb.storage.from('books').upload(name,file,{upsert:false,contentType:file.type||undefined});
   if(r.error)throw r.error;
-  $('f_file_path').value=name;setMsg(msg,'Uploaded. Now press Save.',true)
+  $('f_file_path').value=name;
+  if($('fm_format'))$('fm_format').value=file.name.split('.').pop().toUpperCase();
+  if($('fm_size'))$('fm_size').value=file.size<1048576?Math.max(1,Math.round(file.size/1024))+' KB':(file.size/1048576).toFixed(1)+' MB';
+  setMsg(msg,'Uploaded. Now press Save.',true)
  }catch(e){setMsg(msg,'Upload failed: '+(e.message||'error')+'. Run books-support-fix.sql in Supabase, then try again.',false)}
  btn.disabled=false
 }
@@ -5154,17 +5188,18 @@ async function admCrud(t){
   if(k==='published')return '<label class="note"><input type="checkbox" '+i+' style="width:auto;min-height:0" checked> published (visible on site)</label>';
   if(k==='min_plan')return '<select '+i+'><option>free</option><option>mastery</option><option>coaching</option></select>';
   if(k==='position')return '<input '+i+' type="number" placeholder="position (order, 1,2,3...)">';
-  if(k==='price_text')return '<label class="note">Old price (MWK), shown slashed. Leave empty for no sale.<input id="f_old_price" inputmode="numeric" placeholder="e.g. 20000"></label><label class="note">New price in Malawi Kwacha (MWK). Numbers only, 0 = free.<input '+i+' inputmode="numeric" placeholder="e.g. 15000"></label>';
+  if(k==='price_text')return '<label class="note">Old price (MWK), shown slashed. Leave empty for no sale.<input id="f_old_price" inputmode="numeric" placeholder="e.g. 20000"></label><label class="note">Old price in USD ($), shown slashed. Leave empty to convert automatically.<input id="f_old_usd" inputmode="decimal" placeholder="e.g. 12"></label><label class="note">New price in Malawi Kwacha (MWK). Numbers only, 0 = free.<input '+i+' inputmode="numeric" placeholder="e.g. 15000"></label>';
   if(k==='price_usd')return '<label class="note">Price in US dollars (USD). Leave empty to convert from MWK automatically.<input '+i+' inputmode="decimal" placeholder="e.g. 9.99"></label>';
   if(k==='file_path')return '<label class="note">Book file. Choose it here to upload it privately; the path below fills in by itself.<input id="f_upload" type="file" accept=".pdf,.epub,.zip,.doc,.docx"></label><span class="msg" id="f_upm"></span><input '+i+' placeholder="file path in the books bucket">';
   return big[k]?'<textarea '+i+' rows="3" placeholder="'+k+'"></textarea>':'<input '+i+' placeholder="'+k+'">'}).join('')
-  +'<div><button class="btn p sm" type="submit">Save</button> <button class="btn g sm" type="button" id="crx">Clear</button> <span class="msg" id="crm"></span></div></form>'
+   +(t==='books'?'<fieldset class="book-meta-form"><legend>Book details shown to readers (leave any box empty to hide it)</legend>'+BOOK_FIELDS.map(function(f){return '<label class="note">'+f[2]+' '+f[1]+'<input id="fm_'+f[0]+'" maxlength="80" placeholder="'+f[3]+'"></label>'}).join('')+'<label class="note wide">✅ What you will learn (one point per line)<textarea id="fm_learn" rows="4" placeholder="How to read candlesticks"></textarea></label></fieldset>':'')
+   +'<div><button class="btn p sm" type="submit">Save</button> <button class="btn g sm" type="button" id="crx">Clear</button> <span class="msg" id="crm"></span></div></form>'
   +'<table><tr><th>#</th><th>Title</th>'+(t==='books'?'<th>Price</th>':'')+'<th></th></tr>'+rows.map(function(x){return '<tr><td>'+esc2(x.position)+'</td><td>'+esc2(x.title||x.name||x.quote)+(x.published===false?' <i>(hidden)</i>':'')+'</td>'+(t==='books'?'<td>'+esc2(bookPriceMWK(x)>0?'MWK '+bookPriceMWK(x).toLocaleString()+' · '+bookUSDText(x):'Free')+'</td>':'')+'<td><button class="btn g" data-e="'+esc2(x.id)+'">Edit</button><button class="btn g" data-d="'+esc2(x.id)+'">Delete</button></td></tr>'}).join('')+'</table>';
  $('crx').onclick=function(){eid=null;$('crf').reset()};
  if($('f_upload'))$('f_upload').onchange=function(){bookUpload(this)};
  box.querySelectorAll('[data-e]').forEach(function(b){b.onclick=function(){
   var x=rows.find(function(y){return String(y.id)===b.dataset.e});eid=x.id;
-  c.f.forEach(function(k){var e=$('f_'+k);if(k==='published')e.checked=!!x[k];else if(k==='file_path'){var fv=pickCol(x,COLS.file);e.value=bookPath(fv)||fv}else if(k==='price_text'){var pv=pickCol(x,COLS.price),pc=pv.replace(/mwk|mk|,|\s/gi,'');e.value=/^\d+(\.\d+)?$/.test(pc)?pc:pv}else e.value=x[k]==null?'':x[k]});if(t==='books'){var sx=applyBookSale(x);$('f_old_price').value=sx.wasPrice||'';if(sx.savePct){$('f_price_text').value=sx.price;$('f_price_usd').value=sx.price_usd||''}}$('crf').scrollIntoView({block:'nearest'})}});
+  c.f.forEach(function(k){var e=$('f_'+k);if(k==='published')e.checked=!!x[k];else if(k==='file_path'){var fv=pickCol(x,COLS.file);e.value=bookPath(fv)||fv}else if(k==='price_text'){var pv=pickCol(x,COLS.price),pc=pv.replace(/mwk|mk|,|\s/gi,'');e.value=/^\d+(\.\d+)?$/.test(pc)?pc:pv}else e.value=x[k]==null?'':x[k]});if(t==='books'){var mx=BOOK_META[x.id]||{};BOOK_FIELDS.concat([['learn']]).forEach(function(f){$('fm_'+f[0]).value=mx[f[0]]||''});var sx=applyBookSale(x);$('f_old_price').value=sx.wasPrice||'';$('f_old_usd').value=sx.wasUsd||'';if(sx.savePct){$('f_price_text').value=sx.price;$('f_price_usd').value=sx.price_usd||''}}$('crf').scrollIntoView({block:'nearest'})}});
  box.querySelectorAll('[data-d]').forEach(function(b){b.onclick=async function(){
   if(!confirm('Delete this item?'))return;
   var d=await sb.from(c.tb).delete().eq('id',b.dataset.d);if(d.error)alert('Action failed. Please try again.');admCrud(t)}});
@@ -5179,13 +5214,16 @@ async function admCrud(t){
    o.price_text=m;o.price_usd=+u>0?+u:null;
    var old=$('f_old_price').value.replace(/mwk|mk|,|\s/gi,'');
    if(old&&!(/^\d+$/.test(old)&&+old>+m)){setMsg($('crm'),'The old price must be a number higher than the new price.',false);return}
+   var oldUsd=$('f_old_usd').value.replace(/\$|,|\s/g,'');
+   if(oldUsd&&(!old||!(+oldUsd>0))){setMsg($('crm'),'For an old price in USD, enter a number and fill the old MWK price too.',false);return}
    if(o.file_path){var bp=bookPath(o.file_path);if(!bp){setMsg($('crm'),'That is an outside link. Upload the book file using the file button instead.',false);return}o.file_path=bp}
    /* other file columns would take priority over file_path, so clear them */
    COLS.file.forEach(function(k){if(k!=='file_path'&&rows.some(function(y){return k in y}))o[k]=null});
    /* some tables also have a "price" column, which the shop reads first */
    if(rows.some(function(y){return 'price' in y}))o.price=m===''?null:+m;
   }
-  var send=async function(){return eid?await sb.from(c.tb).update(o).eq('id',eid):t==='books'?await sb.from(c.tb).insert(o).select('id'):await sb.from(c.tb).insert(o)};
+   var meta={};if(t==='books')BOOK_FIELDS.concat([['learn']]).forEach(function(f){var v=$('fm_'+f[0]).value.trim();if(v)meta[f[0]]=v});
+   var send=async function(){return eid?await sb.from(c.tb).update(o).eq('id',eid):t==='books'?await sb.from(c.tb).insert(o).select('id'):await sb.from(c.tb).insert(o)};
   var q=await send();
   if(q.error&&t==='books'&&isMissingCol(q.error)&&/price_usd/.test(q.error.message)){
    if(o.price_usd){setMsg($('crm'),'To save dollar prices, first run book-prices.sql in Supabase.',false);return}
@@ -5197,6 +5235,12 @@ async function admCrud(t){
    SALE_CFG[id]=+old||0;
    var sq=await sb.from('site_content').upsert({key:'books.sale',value:JSON.stringify(SALE_CFG),updated_at:new Date().toISOString()},{onConflict:'key'});
    if(sq.error){setMsg($('crm'),'Book saved, but the old price was not. Run site-content.sql in Supabase, then press Save again.',false);return}
+   SALE_USD[id]=+oldUsd||0;
+   var su=await sb.from('site_content').upsert({key:'books.saleusd',value:JSON.stringify(SALE_USD),updated_at:new Date().toISOString()},{onConflict:'key'});
+   if(su.error){setMsg($('crm'),'Book saved, but the old USD price was not. Press Save again.',false);return}
+   BOOK_META[id]=meta;
+   var sm=await sb.from('site_content').upsert({key:'books.meta',value:JSON.stringify(BOOK_META),updated_at:new Date().toISOString()},{onConflict:'key'});
+   if(sm.error){setMsg($('crm'),'Book saved, but the book details were not. Press Save again.',false);return}
    loadShop();
   }
   admCrud(t)}}
@@ -12768,7 +12812,7 @@ var PRESET={'Operations Officer':['support','messages','waitlist','testimonials'
 window.TFX_STAFF=null;
 function me(){return (typeof cur!=='undefined'&&cur&&cur.email||'').toLowerCase()}
 window.tfxAllowed=function(t){
-  if(t==='staff')return me()===OWNER;
+  if(t==='staff')return me()===OWNER||(typeof cur!=='undefined'&&!!cur&&cur.role==='admin');
   if(typeof cur!=='undefined'&&cur&&cur.role==='admin')return true;
   return !!(window.TFX_STAFF&&window.TFX_STAFF.indexOf(t)>-1)};
 var last=null;
@@ -12784,8 +12828,11 @@ setInterval(async function(){
 },1500);
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
 window.tfxStaffTab=async function(){
-  if(me()!==OWNER)return;
-  var box=document.getElementById('abody');box.textContent='Loading…';
+  if(!window.tfxAllowed('staff'))return;
+  document.querySelectorAll('#atabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t==='staff')});
+  var box=document.getElementById('abody');
+  if(me()!==OWNER){box.textContent='';var lc=el('div','card');lc.appendChild(el('h3','','Staff access'));lc.appendChild(el('p','note','Only the owner account ('+OWNER+') can add, edit or remove staff. You are signed in as '+me()+'. Log out and sign in with the owner email to manage staff.'));box.appendChild(lc);return}
+  box.textContent='Loading…';
   var r=await sb.from('tfx_staff').select('*').order('email');
   if(r.error){box.textContent='Run staff-access.sql in Supabase first, then reopen this tab.';return}
   box.textContent='';
