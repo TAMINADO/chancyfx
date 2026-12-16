@@ -1087,13 +1087,32 @@ html body #p2p>.wrap>.rv .tag::before{background:#fff!important}
 #books #bookList .book-fact{display:flex;flex-direction:column;gap:2px;padding:9px 10px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--gold) 7%,transparent);min-width:0}
 #books #bookList .book-fact span{font-size:.7rem;opacity:.75}
 #books #bookList .book-fact b{font-size:.88rem;overflow-wrap:anywhere}
-#books #bookList .book-more{margin:4px 0 14px;border:1px solid var(--line);border-radius:12px;padding:0 12px}
-#books #bookList .book-more summary{cursor:pointer;padding:11px 0;font-size:.85rem;font-weight:600;color:var(--gold)}
-#books #bookList .book-more dl{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;margin:0 0 12px;font-size:.84rem}
-#books #bookList .book-more dt{opacity:.7}
-#books #bookList .book-more dd{margin:0;text-align:right;font-weight:600;overflow-wrap:anywhere}
-#books #bookList .book-more h4{font-size:.85rem;margin:12px 0 6px}
-#books #bookList .book-more ul{margin:0 0 12px;padding-left:18px;font-size:.84rem;display:grid;gap:5px}
+#books #bookList .book-more-btn{display:flex;align-items:center;justify-content:space-between;width:100%;margin:16px 0 0;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--gold);font:inherit;font-size:.86rem;font-weight:600;cursor:pointer;transition:border-color .2s}
+#books #bookList .book-more-btn:hover{border-color:var(--gold)}
+.book-dlg{box-sizing:border-box;width:min(480px,calc(100vw - 28px));max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--line);border-radius:22px;background:var(--surface);color:var(--text);box-shadow:0 30px 70px rgba(0,0,0,.35);overscroll-behavior:contain}
+.book-dlg::backdrop{background:rgba(6,14,30,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.book-dlg .bd-box{position:relative;padding:28px 24px}
+.book-dlg .bd-x{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:transparent;color:inherit;font-size:24px;line-height:1;cursor:pointer}
+.book-dlg .bd-kicker{display:block;color:var(--gold);font-size:10px;font-weight:800;letter-spacing:.18em;padding-right:48px}
+.book-dlg h3{font-family:var(--serif);font-size:23px;line-height:1.25;margin:8px 48px 6px 0}
+.book-dlg .bd-by{margin:0;font-size:13px;color:var(--muted)}
+.book-dlg dl{margin:20px 0 0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.book-dlg dl>div{display:flex;justify-content:space-between;gap:16px;padding:12px 15px;font-size:14px}
+.book-dlg dl>div:nth-child(odd){background:color-mix(in srgb,var(--gold) 6%,transparent)}
+.book-dlg dt{color:var(--muted)}
+.book-dlg dd{margin:0;font-weight:600;text-align:right}
+.book-dlg h4{font-size:15px;margin:24px 0 12px}
+.book-dlg ul{list-style:none;margin:0;padding:0;display:grid;gap:11px}
+.book-dlg li{position:relative;padding-left:31px;font-size:14px;line-height:1.5}
+.book-dlg li::before{content:"✓";position:absolute;left:0;top:0;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--gold) 15%,transparent);color:var(--gold);font-size:12px;font-weight:800}
+#books #bookList .book-card.is-free{position:relative}
+#books #bookList .free-ribbon{position:absolute;top:14px;right:14px;z-index:2;padding:9px 16px;border-radius:99px;background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;font-weight:800;font-size:12px;letter-spacing:.12em;box-shadow:0 8px 20px rgba(21,128,61,.4)}
+#books #bookList .gift-box{width:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:20px 16px;border-radius:16px;border:1px dashed rgba(21,128,61,.5);background:linear-gradient(160deg,rgba(34,197,94,.13),rgba(34,197,94,.04))}
+#books #bookList .gift-icon{font-size:38px;line-height:1}
+#books #bookList .gift-kicker{font-size:10px;font-weight:800;letter-spacing:.18em;color:#15803d}
+#books #bookList .gift-now{font-family:var(--serif);font-size:27px;line-height:1.1;color:#15803d}
+#books #bookList .gift-note{margin:2px 0 0;font-size:12.5px;line-height:1.6;color:var(--muted)}
+#books #bookList .is-free .book-bottom .btn{width:100%;justify-content:center;text-align:center}
 .book-meta-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:8px;border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0;min-width:0}
 .book-meta-form legend{padding:0 6px;font-weight:600}
 .book-meta-form .wide{grid-column:1/-1}
@@ -4775,12 +4794,21 @@ function bookInfo(item,content){
   var m=BOOK_META[item.id]||{},have=BOOK_FIELDS.filter(function(f){return m[f[0]]}),learn=String(m.learn||'').split('\n').map(function(x){return x.trim()}).filter(Boolean);
   function add(parent,tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;parent.appendChild(e);return e}
   if(m.author)add(content,'p','book-author','By '+m.author);
-  var top=have.filter(function(f){return f[0]!=='author'}).slice(0,4);
-  if(top.length){var g=add(content,'div','book-facts');top.forEach(function(f){var c=add(g,'div','book-fact');add(c,'span','',f[2]+' '+f[1]);add(c,'b','',m[f[0]])})}
   if(have.length||learn.length){
-    var dt=add(content,'details','book-more');add(dt,'summary','','Full book details');
-    var dl=add(dt,'dl','');have.forEach(function(f){add(dl,'dt','',f[1]);add(dl,'dd','',m[f[0]])});
-    if(learn.length){add(dt,'h4','','What you will learn');var ul=add(dt,'ul','');learn.forEach(function(x){add(ul,'li','',x)})}
+    var ob=add(content,'button','book-more-btn');ob.type='button';ob.setAttribute('aria-haspopup','dialog');add(ob,'span','','Full book details');add(ob,'span','','›');
+    ob.onclick=function(){
+      var dg=add(document.body,'dialog','book-dlg');dg.setAttribute('aria-label','Book details');
+      var bx=add(dg,'div','bd-box'),x=add(bx,'button','bd-x','×');x.type='button';x.setAttribute('aria-label','Close');
+      add(bx,'span','bd-kicker','BOOK DETAILS');add(bx,'h3','',item.title||'Book');
+      if(m.author)add(bx,'p','bd-by','By '+m.author);
+      var rest=have.filter(function(f){return f[0]!=='author'});
+      if(rest.length){var dl=add(bx,'dl','');rest.forEach(function(f){var r=add(dl,'div','');add(r,'dt','',f[1]);add(r,'dd','',m[f[0]])})}
+      if(learn.length){add(bx,'h4','','What you will learn');var ul=add(bx,'ul','');learn.forEach(function(t){add(ul,'li','',t)})}
+      x.onclick=function(){dg.close()};
+      dg.addEventListener('click',function(e){if(e.target===dg)dg.close()});
+      dg.addEventListener('close',function(){dg.remove()});
+      dg.showModal();
+    };
   }
 }
 function shopCard(item,kind){
@@ -4808,8 +4836,16 @@ function shopCard(item,kind){
       add('small','sale-note','You save MWK '+(item.wasPrice-bookPriceMWK(item)).toLocaleString('en-US')+' · '+bookUSDText(item));
       row.appendChild(box);
     }
-    var pt=item.savePct?'':bookFixedUSD(item)?'MWK '+bookPriceMWK(item).toLocaleString()+' · '+bookUSDText(item):fmtPrice(pickCol(item,COLS.price));if(pt){var pr=document.createElement('span');pr.className='book-price';pr.textContent=pt;row.appendChild(pr)}
-    var f=pickCol(item,COLS.file);if(f){var bt=document.createElement('button');bt.type='button';bt.className='btn p sm';bt.textContent=bookPriceMWK(item)>0?'Purchase book':'Get book';bt.onclick=function(){downloadBook(item)};row.appendChild(bt)}
+    var free=bookPriceMWK(item)===0;
+    if(free){
+      d.classList.add('is-free');
+      var fr=document.createElement('span');fr.className='free-ribbon';fr.textContent='FREE';d.appendChild(fr);
+      var gb=document.createElement('div');gb.className='gift-box';
+      [['span','gift-icon','🎁'],['small','gift-kicker','A GIFT FOR YOU'],['strong','gift-now','100% FREE'],['p','gift-note','You matter to us, and we believe in your future. This book is our gift to you. Read it, grow, and share it with someone you care about.']].forEach(function(x){var e=document.createElement(x[0]);e.className=x[1];e.textContent=x[2];gb.appendChild(e)});
+      row.appendChild(gb);
+    }
+    var pt=item.savePct||free?'':bookFixedUSD(item)?'MWK '+bookPriceMWK(item).toLocaleString()+' · '+bookUSDText(item):fmtPrice(pickCol(item,COLS.price));if(pt){var pr=document.createElement('span');pr.className='book-price';pr.textContent=pt;row.appendChild(pr)}
+    var f=pickCol(item,COLS.file);if(f){var bt=document.createElement('button');bt.type='button';bt.className='btn p sm';bt.textContent=bookPriceMWK(item)>0?'Purchase book':'Get my free book';bt.onclick=function(){downloadBook(item)};row.appendChild(bt)}
     content.appendChild(row);d.appendChild(content);return d;
   }
   if(cu){var im2=document.createElement('img');im2.className='cov';im2.src=cu;im2.alt=(item.title||'')+' cover';im2.loading='lazy';im2.onerror=function(){this.style.display='none'};d.appendChild(im2)}
