@@ -12806,7 +12806,7 @@ html.tfx-pager body.tfx-in-sec .mo-quotes{display:none!important}
 
 <script id="tfx-staff">
 (function(){
-var OWNER='taminadofx@gmail.com'; /* must match staff-access.sql */
+var OWNER='chancymanda0@gmail.com'; /* must match staff-access.sql */
 var P={support:'Support chats',messages:'Contact messages',waitlist:'Waitlist',testimonials:'Testimonials',posts:'Blog posts',live:'Live sessions',lessons:'Lessons',courses:'Courses',payments:'Payments (view only)',p2p:'P2P orders (view only)',loans:'Loan applications (view only)'};
 var PRESET={'Operations Officer':['support','messages','waitlist','testimonials','posts','live','lessons','courses','payments','p2p','loans'],'Ambassador':['support','messages','waitlist','testimonials'],'Custom':[]};
 window.TFX_STAFF=null;
@@ -12864,6 +12864,36 @@ window.tfxStaffTab=async function(){
     del.onclick=async function(){if(del.textContent!=='Tap again to remove'){del.textContent='Tap again to remove';return}var d=await sb.from('tfx_staff').delete().eq('email',x.email);if(d.error){del.textContent='Failed';return}window.tfxStaffTab()};
     box.appendChild(row)});
 };
+})();
+</script>
+<style id="tfx-gate-css">
+#tfxGate{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(6,14,30,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#tfxGate.show{display:flex}
+#tfxGate .gbox{width:100%;max-width:390px;background:var(--surface,#fff);color:var(--text,#111);border:1px solid var(--line,#ddd);border-radius:22px;padding:28px 24px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+#tfxGate h3{font-family:var(--serif,serif);font-size:25px;line-height:1.25;margin:0 0 10px}
+#tfxGate p{font-size:14px;line-height:1.6;opacity:.8;margin:0 0 20px}
+#tfxGate .btn{width:100%;justify-content:center;margin:6px 0 0}
+</style>
+<div id="tfxGate" role="dialog" aria-modal="true" aria-labelledby="tfxGateT"><div class="gbox">
+<h3 id="tfxGateT">Join TAMINADO FX</h3>
+<p>Create a free account or log in to keep exploring our lessons, books and tools.</p>
+<button type="button" class="btn p" data-g="up">Sign up free</button>
+<button type="button" class="btn g" data-g="in">I already have an account</button>
+</div></div>
+<script id="tfx-gate-js">
+(function(){
+var WAIT=30; /* seconds a visitor can browse before the sign-in box appears */
+var KEY='tfx_gate_start',mem=0,session=null,g=document.getElementById('tfxGate');
+function start(v){try{if(v===null){mem=0;localStorage.removeItem(KEY);return 0}var t=+localStorage.getItem(KEY)||mem;if(!t||t>Date.now()){t=Date.now();localStorage.setItem(KEY,t)}return mem=t}catch(e){if(v===null){mem=0;return 0}return mem||(mem=Date.now())}}
+g.addEventListener('click',function(e){var b=e.target.closest('[data-g]');if(b){g.classList.remove('show');openAuth(b.dataset.g)}});
+async function check(){
+  if(typeof sb==='undefined'||!sb){g.classList.remove('show');return}
+  try{session=sb.auth&&sb.auth.getSession?!!(await sb.auth.getSession()).data.session:false}catch(e){}
+  if((typeof cur!=='undefined'&&cur)||session){start(null);g.classList.remove('show');return}
+  var due=Date.now()-start()>=WAIT*1000;
+  g.classList.toggle('show',due&&!document.querySelector('.modal.show'));
+}
+setInterval(check,700);
 })();
 </script>
 </body>
