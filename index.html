@@ -1076,6 +1076,23 @@ header .nav .tfx-search-panel{position:absolute;right:0;top:calc(100% + 12px);wi
 #books #bookEmpty{border:1px dashed var(--line);border-radius:18px;padding:24px;background:var(--surface);text-align:center}
 @media(max-width:600px){#books #bookList{gap:16px}#books #bookList .book-content{padding:18px}#books #bookList h3{font-size:21px}}
 </style>
+<style id="p2p-head-fix">
+html body #p2p>.wrap>.rv h2{color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important}
+html body #p2p>.wrap>.rv .sub{color:rgba(255,255,255,.92)!important;-webkit-text-fill-color:rgba(255,255,255,.92)!important}
+html body #p2p>.wrap>.rv .tag{display:inline-flex;align-items:center;color:#fff!important;-webkit-text-fill-color:#fff!important;background:rgba(255,255,255,.16)!important;border:1px solid rgba(255,255,255,.4)!important;border-radius:99px;padding:7px 14px}
+html body #p2p>.wrap>.rv .tag::before{background:#fff!important}
+</style>
+<style id="book-sale">
+#books #bookList .book-card{position:relative}
+#books #bookList .book-card.on-sale{border-color:color-mix(in srgb,var(--gold) 55%,var(--line));box-shadow:0 18px 40px -18px var(--glow)}
+#books #bookList .sale-ribbon{position:absolute;top:14px;right:14px;z-index:2;padding:9px 14px;border-radius:99px;background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;font-weight:800;font-size:12px;letter-spacing:.06em;box-shadow:0 8px 20px rgba(185,28,28,.45)}
+#books #bookList .sale-box{width:100%;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:14px 16px;border-radius:16px;border:1px solid color-mix(in srgb,var(--gold) 40%,var(--line));background:var(--glow)}
+#books #bookList .sale-was{color:var(--muted);font-size:15px;text-decoration:line-through;text-decoration-color:#ef4444;text-decoration-thickness:2px}
+#books #bookList .sale-pct{justify-self:end;padding:4px 9px;border-radius:8px;background:#15803d;color:#fff;font-size:11px;font-weight:800}
+#books #bookList .sale-now{grid-column:1/-1;font-family:var(--serif);font-size:30px;line-height:1.1;color:var(--gold)}
+#books #bookList .sale-note{grid-column:1/-1;color:var(--muted);font-size:12px}
+#books #bookList .on-sale .book-bottom .btn{width:100%;justify-content:center;text-align:center}
+</style>
 
 
 <style id="tfx-account-menu-pro">
@@ -4659,6 +4676,22 @@ var COLS={
   price:['price','price_text']
 };
 function pickCol(item,list){for(var i=0;i<list.length;i++){var v=item[list[i]];if(v!==undefined&&v!==null&&String(v).trim()!=='')return String(v).trim()}return ''}
+/* Book sale: old MWK price -> new MWK price. */
+var BOOK_SALE={20000:5000,25000:6000};
+/* Old prices saved by the admin (site_content key books.sale: {bookId: oldMWK}). 0 = no sale. */
+var SALE_CFG={};
+async function loadSaleCfg(){
+  try{var r=await sb.from('site_content').select('value').eq('key','books.sale').maybeSingle();if(r.error)return false;SALE_CFG=(r.data&&r.data.value)?JSON.parse(r.data.value):{};return true}catch(e){return false}
+}
+function applyBookSale(item){
+  var raw=pickCol(item,COLS.price),n=parseFloat(raw.replace(/[^0-9.]/g,''))||0;
+  if(/\d\s*k\b/i.test(raw))n*=1000;
+  var saved=SALE_CFG[item.id],now=n,was,usd=item.price_usd;
+  if(saved!==undefined)was=Number(saved);
+  else{was=BOOK_SALE[n]?n:Number(Object.keys(BOOK_SALE).find(function(o){return BOOK_SALE[o]===n}));if(was){now=BOOK_SALE[was];usd=null}}
+  if(!(was>now))return item;
+  return Object.assign({},item,{price:String(now),price_usd:usd,wasPrice:was,savePct:Math.round((was-now)/was*100)});
+}
 function sortByPos(a){return a.slice().sort(function(x,y){return (x.position==null?1e9:x.position)-(y.position==null?1e9:y.position)})}
 async function loadShop(){
   var err=null;
@@ -4667,7 +4700,8 @@ async function loadShop(){
       /* no .order('position') here: if that column does not exist the whole query fails and no books show */
       var b=await sb.from('books').select('*').eq('published',true);
       if(b.error){err=b.error}
-      books=sortByPos(b.data||[]);
+      await loadSaleCfg();
+      books=sortByPos(b.data||[]).map(applyBookSale);
       var c=await sb.from('courses').select('*').eq('published',true);
       
       courses=sortByPos(c.data||[])
@@ -4732,7 +4766,18 @@ function shopCard(item,kind){
     if(item.author){var au=document.createElement('p');au.className='book-author';au.textContent='By '+item.author;content.appendChild(au)}
     var p=document.createElement('p');p.className='book-description';p.textContent=item.description||'A digital learning resource from TAMINADO FX.';content.appendChild(p);
     var row=document.createElement('div');row.className='book-bottom';
-    var pt=bookFixedUSD(item)?'MWK '+bookPriceMWK(item).toLocaleString()+' · '+bookUSDText(item):fmtPrice(pickCol(item,COLS.price));if(pt){var pr=document.createElement('span');pr.className='book-price';pr.textContent=pt;row.appendChild(pr)}
+    if(item.savePct){
+      d.classList.add('on-sale');
+      var rb=document.createElement('span');rb.className='sale-ribbon';rb.textContent='SAVE '+item.savePct+'%';d.appendChild(rb);
+      var box=document.createElement('div');box.className='sale-box';
+      var add=function(tag,cls,text){var el=document.createElement(tag);el.className=cls;el.textContent=text;box.appendChild(el)};
+      add('del','sale-was','MWK '+item.wasPrice.toLocaleString('en-US'));
+      add('span','sale-pct','Save '+item.savePct+'%');
+      add('strong','sale-now','MWK '+bookPriceMWK(item).toLocaleString('en-US'));
+      add('small','sale-note','You save MWK '+(item.wasPrice-bookPriceMWK(item)).toLocaleString('en-US')+' · '+bookUSDText(item));
+      row.appendChild(box);
+    }
+    var pt=item.savePct?'':bookFixedUSD(item)?'MWK '+bookPriceMWK(item).toLocaleString()+' · '+bookUSDText(item):fmtPrice(pickCol(item,COLS.price));if(pt){var pr=document.createElement('span');pr.className='book-price';pr.textContent=pt;row.appendChild(pr)}
     var f=pickCol(item,COLS.file);if(f){var bt=document.createElement('button');bt.type='button';bt.className='btn p sm';bt.textContent=bookPriceMWK(item)>0?'Purchase book':'Get book';bt.onclick=function(){downloadBook(item)};row.appendChild(bt)}
     content.appendChild(row);d.appendChild(content);return d;
   }
@@ -5075,7 +5120,7 @@ async function openMyPay(){
   return '<tr><td>'+esc2((p.created_at||'').slice(0,10))+'</td><td>'+esc2(nm)+'</td><td>'+esc2((p.currency||'')+' '+(p.amount==null?'':Number(p.amount).toLocaleString()))+'</td><td>'+esc2(p.reference)+'</td><td><span class="badge">'+esc2(lab[p.status]||p.status)+'</span></td></tr>'}).join('')+'</table>'}
 
 /* ---------- admin ---------- */
-var AT={dash:'Dashboard',payments:'Payments',p2p:'P2P Orders',content:'Site content',loans:'Loan applications',loanset:'Loan rates',links:'Social links',check:'Setup check',members:'Members',lessons:'Lessons',books:'Books',courses:'Courses',testimonials:'Testimonials',messages:'Messages',waitlist:'Waitlist',posts:'Blog posts',live:'Live sessions',referrals:'Referrals',push:'Notify',activity:'Activity log',support:'Support',leaderboard:'Leaderboard',qa:'Q&A',bookings:'Bookings',stats:'Statistics & backup'};
+var AT={staff:'Staff access',dash:'Dashboard',payments:'Payments',p2p:'P2P Orders',content:'Site content',loans:'Loan applications',loanset:'Loan rates',links:'Social links',check:'Setup check',members:'Members',lessons:'Lessons',books:'Books',courses:'Courses',testimonials:'Testimonials',messages:'Messages',waitlist:'Waitlist',posts:'Blog posts',live:'Live sessions',referrals:'Referrals',push:'Notify',activity:'Activity log',support:'Support',leaderboard:'Leaderboard',qa:'Q&A',bookings:'Bookings',stats:'Statistics & backup'};
 var CR={
  lessons:{tb:'lessons',f:['position','tag','title','summary','min_plan','body','quiz']},
  books:{tb:'books',f:['position','title','description','price_text','price_usd','buy_url','min_plan','file_path','cover_path','published']},
@@ -5103,12 +5148,13 @@ async function admCrud(t){
  var r=await sb.from(c.tb).select('*').order('position');
  if(r.error){box.textContent='Could not load. Please try again.';return}
  var rows=r.data||[];
+ if(t==='books')await loadSaleCfg();
  box.innerHTML='<form id="crf" style="max-width:none">'+c.f.map(function(k){
   var i='id="f_'+k+'"';
   if(k==='published')return '<label class="note"><input type="checkbox" '+i+' style="width:auto;min-height:0" checked> published (visible on site)</label>';
   if(k==='min_plan')return '<select '+i+'><option>free</option><option>mastery</option><option>coaching</option></select>';
   if(k==='position')return '<input '+i+' type="number" placeholder="position (order, 1,2,3...)">';
-  if(k==='price_text')return '<label class="note">Price in Malawi Kwacha (MWK). Numbers only, 0 = free.<input '+i+' inputmode="numeric" placeholder="e.g. 15000"></label>';
+  if(k==='price_text')return '<label class="note">Old price (MWK), shown slashed. Leave empty for no sale.<input id="f_old_price" inputmode="numeric" placeholder="e.g. 20000"></label><label class="note">New price in Malawi Kwacha (MWK). Numbers only, 0 = free.<input '+i+' inputmode="numeric" placeholder="e.g. 15000"></label>';
   if(k==='price_usd')return '<label class="note">Price in US dollars (USD). Leave empty to convert from MWK automatically.<input '+i+' inputmode="decimal" placeholder="e.g. 9.99"></label>';
   if(k==='file_path')return '<label class="note">Book file. Choose it here to upload it privately; the path below fills in by itself.<input id="f_upload" type="file" accept=".pdf,.epub,.zip,.doc,.docx"></label><span class="msg" id="f_upm"></span><input '+i+' placeholder="file path in the books bucket">';
   return big[k]?'<textarea '+i+' rows="3" placeholder="'+k+'"></textarea>':'<input '+i+' placeholder="'+k+'">'}).join('')
@@ -5118,7 +5164,7 @@ async function admCrud(t){
  if($('f_upload'))$('f_upload').onchange=function(){bookUpload(this)};
  box.querySelectorAll('[data-e]').forEach(function(b){b.onclick=function(){
   var x=rows.find(function(y){return String(y.id)===b.dataset.e});eid=x.id;
-  c.f.forEach(function(k){var e=$('f_'+k);if(k==='published')e.checked=!!x[k];else if(k==='file_path'){var fv=pickCol(x,COLS.file);e.value=bookPath(fv)||fv}else if(k==='price_text'){var pv=pickCol(x,COLS.price),pc=pv.replace(/mwk|mk|,|\s/gi,'');e.value=/^\d+(\.\d+)?$/.test(pc)?pc:pv}else e.value=x[k]==null?'':x[k]});$('crf').scrollIntoView({block:'nearest'})}});
+  c.f.forEach(function(k){var e=$('f_'+k);if(k==='published')e.checked=!!x[k];else if(k==='file_path'){var fv=pickCol(x,COLS.file);e.value=bookPath(fv)||fv}else if(k==='price_text'){var pv=pickCol(x,COLS.price),pc=pv.replace(/mwk|mk|,|\s/gi,'');e.value=/^\d+(\.\d+)?$/.test(pc)?pc:pv}else e.value=x[k]==null?'':x[k]});if(t==='books'){var sx=applyBookSale(x);$('f_old_price').value=sx.wasPrice||'';if(sx.savePct){$('f_price_text').value=sx.price;$('f_price_usd').value=sx.price_usd||''}}$('crf').scrollIntoView({block:'nearest'})}});
  box.querySelectorAll('[data-d]').forEach(function(b){b.onclick=async function(){
   if(!confirm('Delete this item?'))return;
   var d=await sb.from(c.tb).delete().eq('id',b.dataset.d);if(d.error)alert('Action failed. Please try again.');admCrud(t)}});
@@ -5131,22 +5177,33 @@ async function admCrud(t){
    if(u&&!/^\d+(\.\d{1,2})?$/.test(u)){setMsg($('crm'),'The dollar price must be a number, for example 9.99.',false);return}
    if(+u>0&&!(+m>0)){setMsg($('crm'),'Enter the MWK price too. A book with no MWK price is free.',false);return}
    o.price_text=m;o.price_usd=+u>0?+u:null;
+   var old=$('f_old_price').value.replace(/mwk|mk|,|\s/gi,'');
+   if(old&&!(/^\d+$/.test(old)&&+old>+m)){setMsg($('crm'),'The old price must be a number higher than the new price.',false);return}
    if(o.file_path){var bp=bookPath(o.file_path);if(!bp){setMsg($('crm'),'That is an outside link. Upload the book file using the file button instead.',false);return}o.file_path=bp}
    /* other file columns would take priority over file_path, so clear them */
    COLS.file.forEach(function(k){if(k!=='file_path'&&rows.some(function(y){return k in y}))o[k]=null});
    /* some tables also have a "price" column, which the shop reads first */
    if(rows.some(function(y){return 'price' in y}))o.price=m===''?null:+m;
   }
-  var send=async function(){return eid?await sb.from(c.tb).update(o).eq('id',eid):await sb.from(c.tb).insert(o)};
+  var send=async function(){return eid?await sb.from(c.tb).update(o).eq('id',eid):t==='books'?await sb.from(c.tb).insert(o).select('id'):await sb.from(c.tb).insert(o)};
   var q=await send();
   if(q.error&&t==='books'&&isMissingCol(q.error)&&/price_usd/.test(q.error.message)){
    if(o.price_usd){setMsg($('crm'),'To save dollar prices, first run book-prices.sql in Supabase.',false);return}
    delete o.price_usd;q=await send()}
-  if(q.error){setMsg($('crm'),'Could not save. Check the fields and try again.',false);return}admCrud(t)}}
-function openAdmin(){if(!cur||cur.role!=='admin')return;
- $('atabs').innerHTML=Object.keys(AT).map(function(k){return '<button data-t="'+k+'">'+AT[k]+'</button>'}).join('');
+  if(q.error){setMsg($('crm'),'Could not save. Check the fields and try again.',false);return}
+  if(t==='books'){
+   var id=eid||(q.data&&q.data[0]&&q.data[0].id);eid=id;
+   if(!id||!(await loadSaleCfg())){setMsg($('crm'),'Book saved, but the old price was not. Press Save again.',false);return}
+   SALE_CFG[id]=+old||0;
+   var sq=await sb.from('site_content').upsert({key:'books.sale',value:JSON.stringify(SALE_CFG),updated_at:new Date().toISOString()},{onConflict:'key'});
+   if(sq.error){setMsg($('crm'),'Book saved, but the old price was not. Run site-content.sql in Supabase, then press Save again.',false);return}
+   loadShop();
+  }
+  admCrud(t)}}
+function openAdmin(){if(!cur||(cur.role!=='admin'&&!window.TFX_STAFF))return;
+ $('atabs').innerHTML=Object.keys(AT).filter(window.tfxAllowed).map(function(k){return '<button data-t="'+k+'">'+AT[k]+'</button>'}).join('');
  $('atabs').querySelectorAll('button').forEach(function(b){b.onclick=function(){admTab(b.dataset.t)}});
- openM('adminm');if(!window._abo){window._abo=1;new MutationObserver(function(){window.tfxStack($('abody'))}).observe($('abody'),{childList:true})}admTab('dash')}
+ openM('adminm');if(!window._abo){window._abo=1;new MutationObserver(function(){window.tfxStack($('abody'))}).observe($('abody'),{childList:true})}admTab(Object.keys(AT).filter(window.tfxAllowed)[0])}
 var SEC_NAMES={plans:'Choose Your Path (Free / Mastery / 1-on-1 / Corporate)',digital:'Digital Products & Membership (Pro / Elite)',p2p:'P2P section',footer:'Footer'};
 async function admContent(){
  var box=$('abody'),F=window.TFX_SC||[],secs=[];F.forEach(function(f){if(secs.indexOf(f.sec)<0)secs.push(f.sec)});
@@ -5731,6 +5788,8 @@ async function admCheck(){
 }
 var ASSET_DEC={USDT:2,USDC:2,BTC:6,ETH:5,BNB:4};
 async function admTab(t){
+ if(!window.tfxAllowed(t))return;
+ if(t==='staff')return window.tfxStaffTab();
  $('atabs').querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});
  var box=$('abody');box.textContent='Loading…';if(!sb){box.textContent='Connect Supabase to use the admin panel.';return}if(t==='push')return admPush();if(t==='stats')return window.tfxAdmStats();if(t==='links')return admLinks();if(t==='p2p')return admP2P();if(t==='dash')return admDash();if(t==='content')return admContent();if(t==='loans')return admLoans();if(t==='loanset')return admLoanRates();if(t==='check')return admCheck();if(CR[t])return admCrud(t);
  var tb={payments:'payments',members:'profiles',messages:'contact_messages',waitlist:'waitlist',referrals:'referrals',activity:'tfx_admin_log'}[t];
@@ -12701,5 +12760,64 @@ html.tfx-pager body.tfx-in-sec .mo-quotes{display:none!important}
 })();
 </script>
 
+<script id="tfx-staff">
+(function(){
+var OWNER='taminadofx@gmail.com'; /* must match staff-access.sql */
+var P={support:'Support chats',messages:'Contact messages',waitlist:'Waitlist',testimonials:'Testimonials',posts:'Blog posts',live:'Live sessions',lessons:'Lessons',courses:'Courses',payments:'Payments (view only)',p2p:'P2P orders (view only)',loans:'Loan applications (view only)'};
+var PRESET={'Operations Officer':['support','messages','waitlist','testimonials','posts','live','lessons','courses','payments','p2p','loans'],'Ambassador':['support','messages','waitlist','testimonials'],'Custom':[]};
+window.TFX_STAFF=null;
+function me(){return (typeof cur!=='undefined'&&cur&&cur.email||'').toLowerCase()}
+window.tfxAllowed=function(t){
+  if(t==='staff')return me()===OWNER;
+  if(typeof cur!=='undefined'&&cur&&cur.role==='admin')return true;
+  return !!(window.TFX_STAFF&&window.TFX_STAFF.indexOf(t)>-1)};
+var last=null;
+setInterval(async function(){
+  var m=me();if(m===last||typeof sb==='undefined'||!sb)return;last=m;
+  window.TFX_STAFF=null;var old=document.getElementById('staffBtn');if(old)old.remove();
+  if(!m){closeM('adminm');return}
+  var r=await sb.from('tfx_staff').select('perms,active').eq('email',m).maybeSingle();
+  if(me()!==m||!r.data||!r.data.active||!r.data.perms.length||cur.role==='admin')return;
+  window.TFX_STAFF=r.data.perms;
+  var a=document.createElement('a');a.id='staffBtn';a.className='btn g';a.href='#';a.textContent='Staff panel';
+  a.onclick=function(e){e.preventDefault();openAdmin()};document.getElementById('inn').appendChild(a);
+},1500);
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
+window.tfxStaffTab=async function(){
+  if(me()!==OWNER)return;
+  var box=document.getElementById('abody');box.textContent='Loading…';
+  var r=await sb.from('tfx_staff').select('*').order('email');
+  if(r.error){box.textContent='Run staff-access.sql in Supabase first, then reopen this tab.';return}
+  box.textContent='';
+  var f=el('div','card');box.appendChild(f);
+  function input(ph,type){var i=el('input');i.placeholder=ph;i.type=type||'text';i.style.cssText='width:100%;margin:0 0 8px';f.appendChild(i);return i}
+  f.appendChild(el('h3','','Employee access'));
+  var mail=input('Employee login email','email'),name=input('Name'),role=el('select');
+  Object.keys(PRESET).forEach(function(k){role.appendChild(el('option','',k))});role.style.cssText='width:100%;margin:0 0 8px';f.appendChild(role);
+  var grid=el('div');grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:8px 0';f.appendChild(grid);
+  var ticks={};
+  Object.keys(P).forEach(function(k){var l=el('label','note'),c=el('input');c.type='checkbox';c.style.cssText='width:auto;min-height:0;margin-right:8px';ticks[k]=c;l.appendChild(c);l.appendChild(document.createTextNode(P[k]));grid.appendChild(l)});
+  function tick(list){Object.keys(ticks).forEach(function(k){ticks[k].checked=list.indexOf(k)>-1})}
+  function preset(){tick(PRESET[role.value])}
+  role.onchange=preset;preset();
+  var on=el('input');on.type='checkbox';on.checked=true;on.style.cssText='width:auto;min-height:0;margin-right:8px';
+  var ol=el('label','note');ol.appendChild(on);ol.appendChild(document.createTextNode('Access is switched on'));f.appendChild(ol);
+  var save=el('button','btn p sm','Save access'),msg=el('p','note');f.appendChild(save);f.appendChild(msg);
+  save.onclick=async function(){
+    var m=mail.value.trim().toLowerCase();
+    if(!/^\S+@\S+\.\S+$/.test(m)||m===OWNER){msg.textContent='Enter the employee’s own email.';return}
+    var q=await sb.from('tfx_staff').upsert({email:m,name:name.value.trim(),title:role.value,active:on.checked,perms:Object.keys(ticks).filter(function(k){return ticks[k].checked})},{onConflict:'email'});
+    if(q.error){msg.textContent='Could not save.';return}window.tfxStaffTab()};
+  (r.data||[]).forEach(function(x){
+    var row=el('div','card');row.style.marginTop='10px';
+    row.appendChild(el('b','',(x.name||x.email)+' · '+x.title+(x.active?'':' (off)')));
+    row.appendChild(el('p','note',x.email+' — '+(x.perms.map(function(k){return P[k]||k}).join(', ')||'no access')));
+    var ed=el('button','btn g sm','Edit'),del=el('button','btn g sm','Remove');row.appendChild(ed);row.appendChild(del);
+    ed.onclick=function(){mail.value=x.email;name.value=x.name||'';role.value=PRESET[x.title]?x.title:'Custom';tick(x.perms);on.checked=x.active;f.scrollIntoView()};
+    del.onclick=async function(){if(del.textContent!=='Tap again to remove'){del.textContent='Tap again to remove';return}var d=await sb.from('tfx_staff').delete().eq('email',x.email);if(d.error){del.textContent='Failed';return}window.tfxStaffTab()};
+    box.appendChild(row)});
+};
+})();
+</script>
 </body>
 </html>
