@@ -3770,6 +3770,14 @@ main#top #teamGrid.adm .tm-edit{display:inline-block}
 #pipschool .psv iframe{width:100%;height:100%;border:0;border-radius:12px}
 #pipschool .psq label{display:block;padding:9px 11px;margin:6px 0;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:14px}
 #pipschool table{width:100%;border-collapse:collapse;font-size:14px}#pipschool td,#pipschool th{padding:8px;border-top:1px solid var(--line);text-align:left}
+#pipschool .pstabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#pipschool .pstabs button{font:inherit;font-size:13px;font-weight:700;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);color:inherit;cursor:pointer}
+#pipschool .pstabs button[aria-selected="true"]{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--onGold)}
+#pipschool .psn{white-space:pre-line;line-height:1.7;font-size:14px;max-width:75ch}
+#lfig .psf{margin:14px 0}#lfig svg{width:100%;height:auto;border:1px solid var(--line);border-radius:12px}#lfig figcaption{font-size:13px;color:var(--muted)}
+#lfig .pspat p{margin:6px 0;font-size:14px;line-height:1.6}
+#pipschool .pspat{margin:14px 0;max-width:600px}#pipschool .pspat p{margin:6px 0;font-size:14px;line-height:1.6}
+#pipschool .psf{margin:14px 0;max-width:560px}#pipschool .psf svg{width:100%;height:auto;border:1px solid var(--line);border-radius:12px}#pipschool .psf figcaption{font-size:13px;color:var(--muted);margin-top:4px}
 #paVid .psv{aspect-ratio:16/9;border:1px dashed var(--line);border-radius:12px;display:grid;place-items:center;color:var(--muted);font-size:13px;text-align:center}#paVid iframe{width:100%;height:100%;border:0;border-radius:12px}
 </style>
 <section id="pipschool"><div class="wrap">
@@ -3821,19 +3829,175 @@ function render(){var lv=$('psLevels'),pa=LV.filter(function(l){return l.track==
  lv.innerHTML='<h3 style="grid-column:1/-1;margin:4px 0 0">Core path</h3>'+LV.filter(function(l){return l.track!=='pa'}).map(card).join('')+
   '<h3 style="grid-column:1/-1;margin:14px 0 0">Price Action Mastery <span class="pp">ADVANCED</span></h3><p class="note" style="grid-column:1/-1;margin:0">12 modules: structure, liquidity, SMC, Candle Range Theory and a written trading plan. Starts after Core Level 2. Module 1 is a free preview.</p>'+pa.map(card).join('');
  lv.querySelectorAll('a[data-i]').forEach(function(a){a.onclick=function(e){e.preventDefault();go(+a.dataset.i)}})}
+/* ---- Built-in advanced reading (FREE levels only: 1, 2 and Price Action module 101) ---- */
+var NOTES={
+1:`HOW BIG IS THE MARKET?
+The Bank for International Settlements (BIS) measured average FX turnover of US$9.6 trillion a day in April 2025. Spot trading was about US$3 trillion of that (31%). The rest was mainly swaps, forwards and options. The US dollar was on one side of 89% of all trades. That April was unusually busy, so do not treat it as a normal month.
+
+A DEALER MARKET, NOT ONE EXCHANGE
+Spot FX is traded "over the counter": banks and other firms quote prices to each other and to clients. There is no single official price or total volume, so two brokers can show slightly different candles. The "volume" on a retail platform is usually a count of price updates, not money traded.
+
+BID, ASK AND SPREAD
+You sell at the bid and buy at the ask. The gap is the spread, a cost you pay on every round trip. If EUR/USD is 1.10000 / 1.10012, the spread is 1.2 pips. Spreads often widen around major news and at the daily rollover.
+
+PIPS, LOTS AND PIP VALUE
+For most pairs a pip is 0.0001; for yen pairs it is 0.01. A standard lot is 100,000 units of the base currency, a mini lot 10,000 and a micro lot 1,000. When USD is the quote currency, one pip is worth about $10, $1 and $0.10 respectively.
+
+POSITION SIZE (LEARN THIS EARLY)
+Size = money you are prepared to lose ÷ (stop distance in pips × pip value per lot).
+Example: a $1,000 account risking 1% ($10) with a 25-pip stop on EUR/USD: 10 ÷ (25 × 10) = 0.04 lots. Slippage and gaps can make the real loss larger.
+
+LEVERAGE
+At 30:1, $1,000 of margin controls $30,000, and a 1% move against you is $300, or 30% of that money. The EU caps retail leverage on major pairs at 30:1. When it did so, the regulator ESMA reported that 74–89% of retail CFD accounts typically lost money.
+
+READING A PRICE CANDLE
+A candle shows the open, high, low and close of one period. The body runs from open to close; the wicks mark the extremes.
+
+CHECK YOURSELF
+1. Why can two brokers show different highs for the same hour?
+2. What is the position size for $5 risk and a 20-pip stop on EUR/USD? (Answer: 0.025 lots, so round down to 0.02.)`,
+2:`WHAT A CANDLE RECORDS
+Open, high, low and close for one period. It does not record the path between them: a long upper wick could be one spike or an hour of slow selling. Drop to a lower timeframe to see which.
+
+READING A CANDLE IN THREE QUESTIONS
+1. Body size: how far did price travel from open to close, compared with recent candles?
+2. Close location: did it close near the top, middle or bottom of its range?
+3. Location: did it form at a level you had marked before it appeared?
+The third question usually matters most. The same shape in the middle of a range says very little.
+
+CANDLESTICK PATTERN GUIDE
+Each pattern below follows the same order: picture, anatomy, psychology, location, trade plan and when to skip it.
+
+CHART TYPES AND TIMEFRAMES
+Line charts show closes only and are good for seeing the overall direction. Bar and candlestick charts show all four prices. Daily candles depend on the broker's server time, so compare like with like.
+
+PATTERNS ARE NOT PROBABILITIES
+A pattern name is a description. Before trusting one, write an exact definition, test at least 100 past cases, include spread, and record the losers. If you choose examples after seeing the outcome, you are measuring hindsight.
+
+CHECK YOURSELF
+1. Two candles have the same body. One closes at its high, one in the middle. What differs?
+2. Why should you mark levels before looking at the candle reaction?`,
+101:`PRICE ACTION: WHAT IT IS
+Studying price itself (swings, levels, candles) to describe conditions and plan what would prove you wrong. It is a framework for decisions, not a forecasting machine.
+
+SWINGS
+A swing high is a high with lower highs on both sides; a swing low is the reverse. Choose a rule (for example, two candles each side) and apply it the same way every time.
+
+THREE CONDITIONS
+Uptrend: higher highs and higher lows. Downtrend: lower highs and lower lows. Range: swings stay between two areas.
+
+BREAK OF STRUCTURE AND CHANGE OF CHARACTER
+A break of structure continues the existing sequence. A change of character is the first break against it. Decide in advance whether a wick counts or only a candle close.
+
+SCENARIO WRITING
+Before each session write: the condition, the key area, what you expect if it holds, what you expect if it fails, and the price that invalidates the idea.`
+};
+/* ---- pictures: synthetic teaching diagrams ---- */
+function pic(title,c,marks){var H=200,all=[];c.forEach(function(k){all.push(k[1],k[2])});(marks||[]).forEach(function(m){all.push(m[1]);if(m[2]!=null)all.push(m[2])});
+ var lo=Math.min.apply(null,all),hi=Math.max.apply(null,all),W=420,step=(W-(marks?135:60))/c.length,y=function(v){return 14+(hi-v)/(hi-lo||1)*(H-28)},s='';
+ (marks||[]).forEach(function(m){if(m[2]!=null)s+='<rect x="10" width="'+(W-20)+'" y="'+y(m[2])+'" height="'+(y(m[1])-y(m[2]))+'" fill="#3b82d6" opacity=".18"/>';
+  else s+='<line x1="10" x2="'+(W-10)+'" y1="'+y(m[1])+'" y2="'+y(m[1])+'" stroke="#3b82d6" stroke-dasharray="5 4"/>';
+  s+='<text x="'+(W-12)+'" y="'+(y(m[2]!=null?m[2]:m[1])-3)+'" text-anchor="end" font-size="11" fill="currentColor">'+m[0]+'</text>'});
+ c.forEach(function(k,i){var x=20+i*step+step/2,col=k[3]>=k[0]?'#2f9e62':'#d6504a',w=Math.min(step*.55,26);
+  s+='<line x1="'+x+'" x2="'+x+'" y1="'+y(k[1])+'" y2="'+y(k[2])+'" stroke="'+col+'" stroke-width="2"/><rect x="'+(x-w/2)+'" y="'+y(Math.max(k[0],k[3]))+'" width="'+w+'" height="'+Math.max(2,Math.abs(y(k[0])-y(k[3])))+'" fill="'+col+'"/>'});
+ return '<figure class="psf"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+title+'">'+s+'</svg><figcaption>'+title+'</figcaption></figure>'}
+/* candles are [open, high, low, close] */
+function path(a){return a.slice(1).map(function(v,i){var o=a[i];return [o,Math.max(o,v)+1,Math.min(o,v)-1,v]})}
+var UP=path([10,16,13,21,17,26,22,31]),DOWN=path([31,25,28,20,24,15,19,10]),RNG=path([12,22,13,21,12,22,13,21]);
+var PICS={
+1:[['Bullish and bearish candle: green closes above its open, red below',[[12,22,10,20],[20,22,10,12]]],['Bid and ask: you buy at the upper line and sell at the lower line',path([10,12,11,13,12,14]),[['Ask',14.6],['Bid',13.4]]]],
+2:[['Pin bar rejecting a marked support zone',[[20,21,17,18],[18,19,15,16],[16,17.5,9,17],[17,21,16,20]],[['Support zone',9,12]]],['Bullish engulfing',[[18,19,15,16],[15,23,14,22]]],['Inside bar (range contraction)',[[12,24,10,22],[20,21,15,17]]],['Doji (open about equal to close)',[[16,22,10,16.2]]]],
+101:[['Uptrend: higher highs and higher lows',UP],['Downtrend: lower highs and lower lows',DOWN],['Range: swings held between two areas',RNG,[['Resistance',21,23],['Support',11,13]]]],
+102:[['Break of structure in an uptrend',path([10,18,14,19,16,25]),[['Previous swing high',19]]],['Change of character: first break of a higher low',path([10,18,14,23,19,21,12]),[['Last higher low',18]]]],
+103:[['Old resistance retested as support',path([10,19,13,20,18,27,20,28]),[['Zone',19,21]]]],
+104:[['Equal highs: a likely cluster of stops above',path([12,20,14,20,15,23,16,13]),[['Equal highs',21]]]],
+105:[['Fair value gap between candle 1 high and candle 3 low',[[10,13,9,12],[12,24,11,23],[23,27,18,26]],[['Gap',13,18]]]],
+106:[['Last down candle before a strong rise (order block)',[[16,17,13,14],[14,15,11,12],[12,22,12,21],[21,28,20,27]],[['Order block',11,15]]]],
+107:[['Premium and discount around the midpoint of a range',path([10,30,24,28,16,19]),[['Premium (above)',30],['Midpoint',20],['Discount (below)',10]]]],
+108:[['Candle range theory: sweep of the reference low, then close back inside',[[14,24,12,22],[21,22,8,16],[16,26,15,25]],[['Reference high',24],['Reference low',12]]]],
+109:[['Entry, invalidation and target',path([22,14,18,15,21,19,28]),[['Target',28],['Entry',19],['Stop (invalidation)',12]]]],
+110:[['An equity path: losses cluster even in a positive system',path([100,104,101,98,95,102,99,108,106,113])]],
+111:[['Review loop: plan, trade on demo, record, revise',path([10,16,13,19,16,22,19,26])]]
+};
+PICS[112]=PICS[111];
+function picsFor(i){return (PICS[i]||[]).map(function(p){return pic(p[0],p[1],p[2])}).join('')}
+/* ---- number charts and in-text pictures ---- */
+function bars(title,rows){var max=Math.max.apply(null,rows.map(function(r){return r[1]})),s='';
+ rows.forEach(function(r,k){var y=8+k*34,w=Math.max(2,r[1]/max*230);
+  s+='<text x="112" y="'+(y+16)+'" text-anchor="end" font-size="12" fill="currentColor">'+r[0]+'</text><rect x="120" y="'+y+'" width="'+w+'" height="22" rx="4" fill="#3b82d6"/><text x="'+(126+w)+'" y="'+(y+16)+'" font-size="12" fill="currentColor">'+r[1]+'%</text>'});
+ return '<figure class="psf"><svg viewBox="0 0 420 '+(rows.length*34+8)+'" role="img" aria-label="'+title+': '+rows.map(function(r){return r[0]+' '+r[1]+'%'}).join(', ')+'">'+s+'</svg><figcaption>'+title+'</figcaption></figure>'}
+function P(n,k){var p=PICS[n][k];return pic(p[0],p[1],p[2])}
+var SHARE=function(){return bars('Share of FX trades involving each currency, April 2025 (BIS). Each trade has two currencies, so shares of all currencies total 200%',[['US dollar',89],['Euro',28.9],['Japanese yen',16.8]])};
+var LEV=function(){return bars('A 1% move against you, as a share of the margin, by leverage',[['1:1',1],['10:1',10],['30:1',30],['100:1',100]])};
+function maPic(){var c=path([10,14,18,23,27,30,28,23,19,15,14,16]),n=c.length,h=pic('Price with a 4-period moving average: the average turns after price does',c),all=[];
+ c.forEach(function(k){all.push(k[1],k[2])});var lo=Math.min.apply(null,all),hi=Math.max.apply(null,all),pts=[];
+ for(var i=3;i<n;i++){var a=(c[i][3]+c[i-1][3]+c[i-2][3]+c[i-3][3])/4;pts.push((20+i*360/n+180/n)+','+(14+(hi-a)/(hi-lo)*172))}
+ return h.replace('</svg>','<polyline fill="none" stroke="#e0951b" stroke-width="3" points="'+pts.join(' ')+'"/></svg>')}
+/* level -> {heading in the notes: picture shown under that section} */
+var FIG={
+1:{'READING A PRICE CANDLE':function(){return P(1,0)},'HOW BIG IS THE MARKET?':SHARE,'LEVERAGE':LEV},
+2:{'WHAT A CANDLE RECORDS':function(){return P(1,0)},'CANDLESTICK PATTERN GUIDE':guide},
+
+110:{'DRAWDOWN MATHS':function(){return bars('Gain needed to recover from a loss',[['Lose 10%',11.1],['Lose 20%',25],['Lose 30%',42.9],['Lose 50%',100]])},
+ 'RISK PER TRADE':function(){return bars('Account left after 10 straight losses, by risk per trade',[['1% risk',90.4],['2% risk',81.7],['5% risk',59.9],['10% risk',34.9]])}},
+};
+/* ---- candlestick pattern guide: candles are [open,high,low,close] ---- */
+var G=[
+['1. Bullish pin bar (hammer)',[[24,25,20,21],[21,22,17,18],[18,19.5,9,19],[19,25,18,24]],[['Buy trigger',19.5],['Stop',8.5]],
+'Small body near the top; lower wick at least twice the body.','Sellers pushed price down, then buyers took it all back before the close.','After a pullback to support in an uptrend, or at the floor of a range.','Buy stop above the high. Stop below the wick. Target the next resistance.','In the middle of nowhere, or against a strong downtrend.'],
+['2. Bearish pin bar (shooting star)',[[10,14,9,13],[13,17,12,16],[16,25,14.5,15],[15,16,9,10]],[['Stop',25.5],['Sell trigger',14.5]],
+'Small body near the bottom; long upper wick.','Buyers drove price up and were rejected.','After a rally into resistance in a downtrend, or at the top of a range.','Sell stop below the low. Stop above the wick. Target the next support.','When price is breaking out with strong full-bodied candles.'],
+['3. Bullish engulfing',[[24,25,19,20],[20,21,15,16],[15,24,14,23],[23,28,22,27]],[['Buy trigger',24],['Stop',13.5]],
+'A green body covers the previous red body.','Demand absorbed all of the prior selling and more.','At support, a rising moving average, a trendline or a 50–61.8% pullback.','Enter above the high, or wait for a half-way retracement of the candle. Stop below the low.','A very large candle makes the stop wide; reduce size or skip.'],
+['4. Bearish engulfing',[[10,15,9,14],[14,19,13,18],[19,20,10,11],[11,12,6,7]],[['Stop',20.5],['Sell trigger',10]],
+'A red body covers the previous green body.','Supply overwhelmed the buyers in one period.','At resistance after a rally, preferably with the higher-timeframe trend down.','Sell below the low. Stop above the high. Target the last swing low.','Inside a tight choppy range.'],
+['5. Doji, dragonfly and gravestone',[[16,22,10,16.2],[19.8,20,10,20],[12.2,22,12,12]],null,
+'Open and close nearly equal. Dragonfly: long lower wick. Gravestone: long upper wick.','Neither side held control at the close.','After an extended move into a marked level.','Do not trade the doji alone. Wait for the next candle to close in one direction.','Frequent in quiet hours, where it means little.'],
+['6. Morning star',[[26,27,19,20],[18,19,15,17],[18,26,17,25]],null,
+'Long red candle, small candle, then a green candle closing above the middle of the first.','Selling stalls, then buyers take over.','At support after a decline.','Buy above the third candle. Stop below the small candle.','When the third candle is weak. Spot FX seldom gaps, so do not require a gap.'],
+['7. Evening star',[[10,17,9,16],[18,21,17,19],[18,19,10,11]],null,
+'Long green candle, small candle, then a red candle closing below the middle of the first.','The advance runs out of buyers.','At resistance after a rally.','Sell below the third candle. Stop above the small candle.','Against a strong uptrend with no level above.'],
+['8. Harami and inside bar',[[12,24,10,22],[20,21,15,17],[17,27,16,26]],[['Mother bar high',24],['Mother bar low',10]],
+'The second candle sits within the first. Classic harami compares bodies; an inside bar compares highs and lows.','A pause while orders build.','In a strong trend or right at a key level.','Trade the break of the mother bar in the trend direction. Stop beyond its other side or midpoint.','Narrow mother bars break both ways.'],
+['9. Tweezer top and bottom',[[22,23,10,13],[13,21,10,20],[20,27,19,26]],[['Matching lows',10]],
+'Two candles with almost the same low (bottom) or high (top).','The same price was defended twice.','At a level already on your chart.','Enter on a break of the second candle. Stop beyond the matching wicks.','Matching lows also attract stop orders and can be swept.'],
+['10. Inside bar false breakout',[[12,24,10,22],[20,21,15,17],[17,18,6,16],[16,26,15,25]],[['Mother bar high',24],['Mother bar low',10]],
+'Price breaks the mother bar, then closes back inside it.','Breakout traders are trapped and must exit.','At support or resistance, in line with the higher timeframe.','Enter after the close back inside. Stop beyond the false break. Target the other side, then the next level.','If price then closes beyond the same side again.']];
+function guide(){var f=['Anatomy','Psychology','Where','Trade plan','Skip when'];
+ return '<p class="note">Trigger and stop lines are practice examples. No pattern works every time: test on demo and risk a small, fixed amount.</p>'+G.map(function(g){return '<div class="psc pspat"><b>'+g[0]+'</b>'+pic(g[0],g[1],g[2])+f.map(function(n,k){return '<p><b>'+n+':</b> '+g[k+3]+'</p>'}).join('')+'</div>'}).join('')+
+ '<div class="psn" style="margin-top:18px"><b>PUTTING IT TOGETHER: TREND, LEVEL, SIGNAL</b>\n1. Trend: on the daily chart, is it trending, ranging or unclear? If unclear, stand aside.\n2. Level: mark support, resistance and trendlines before any signal appears.\n3. Signal: on the 4-hour chart, wait for a candle to close at your level.\n4. Confluence: moving average, pullback depth or round number.\n5. Money: set stop and target first. Aim for at least 2R and risk 1% or less.</div>'+
+ pic('Trend pullback: level, pin bar signal, then continuation',[[10,15,9,14],[14,21,13,20],[20,21,17,18],[18,19,15,16],[16,17.5,10,17],[17,24,16,23],[23,29,22,28]],[['Old resistance, now support',13,15]])+
+ pic('Range: sell rejection at the top, buy rejection at the bottom',RNG,[['Resistance',21,23],['Support',11,13]])}
+/* ---- topic cards: "@@Title|picture" then "Label: text" lines ---- */
+function flow(t,steps){var h=steps.length*52-12,g='';steps.forEach(function(x,k){var y=k*52;g+='<rect x="40" y="'+(y+1)+'" width="340" height="34" rx="9" fill="#3b82d6" opacity=".16" stroke="#3b82d6"/><text x="210" y="'+(y+23)+'" text-anchor="middle" font-size="13" fill="currentColor">'+esc(x)+'</text>';if(k<steps.length-1)g+='<text x="210" y="'+(y+49)+'" text-anchor="middle" font-size="13" fill="currentColor">↓</text>'});
+ return '<figure class="psf"><svg viewBox="0 0 420 '+h+'" role="img" aria-label="'+esc(t+': '+steps.join(', then '))+'">'+g+'</svg></figure>'}
+function figure(k,t){var m=/^p(\d+)\.(\d+)$/.exec(k);if(m)return P(+m[1],+m[2]);if(k.indexOf('flow:')===0)return flow(t,k.slice(5).split('>'));return k==='ma'?maPic():k==='lev'?LEV():''}
+function cardHtml(b){var ln=b.trim().split(/\r?\n/),h=ln[0].slice(2),n=h.indexOf('|'),t=h.slice(0,n);
+ return '<div class="pspat"><b>'+esc(t)+'</b>'+figure(h.slice(n+1),t)+ln.slice(1).map(function(x){var c=x.indexOf(':');return '<p><b>'+esc(x.slice(0,c+1))+'</b>'+esc(x.slice(c+1))+'</p>'}).join('')+'</div>'}
+var CARDS={"1": "@@Spread cost|p1.1\nWhat it is: The gap between bid and ask.\nWhy it matters: You start every trade slightly behind.\nWhen to use it: Check before every order.\nHow to apply: Compare spread with your stop distance: 2 pips on a 10-pip stop is 20%.\nCommon mistake: Trading tight stops during news or rollover.\n\n@@Position sizing|flow:Choose risk in money>Measure stop in pips>Divide: risk ÷ (stop × pip value)>Round the lot size down\nWhat it is: Turning a risk limit into a lot size.\nWhy it matters: It keeps one loss from doing serious damage.\nWhen to use it: Before every trade.\nHow to apply: $10 risk, 20-pip stop, EUR/USD: 10 ÷ (20 × 10) = 0.05 lots.\nCommon mistake: Choosing the lot first and fitting the stop around it.", "101": "@@Trend continuation|p101.0\nAnatomy: Higher highs and higher lows.\nPsychology: Buyers keep paying more after each pause.\nWhere: Pullbacks to the last broken high.\nTrade plan: Wait for a bullish close; stop below the swing low; target the prior high, then trail.\nSkip when: The last higher low has broken.\n\n@@Range rejection|p101.2\nAnatomy: Swings held between two areas.\nPsychology: Neither side can take control.\nWhere: Only at the edges.\nTrade plan: Sell rejection at the top or buy it at the bottom; stop outside the range.\nSkip when: Price is in the middle or closing outside."};
+var LIB={"1": "@@A currency exchange|flow:Importer needs dollars>Bank quotes a price>Currencies are exchanged>Supplier is paid\nWhat it is: Swapping one currency for another.\nWhy it matters: Trade and travel depend on it.\nWhen to use it: Any cross-border payment.\nHow to apply: Read the rate, include fees, compare providers.\nCommon mistake: Thinking a rate is a fixed value.", "2": "@@Reading a pair|flow:EUR/USD = 1.1000>Base: 1 euro>Quote: 1.10 US dollars\nWhat it is: A price of the base in the quote currency.\nWhy it matters: It tells you what you are buying and selling.\nWhen to use it: Every quote.\nHow to apply: Rising means the base is strengthening against the quote.\nCommon mistake: Reading the two currencies the wrong way round.", "3": "@@Who trades|flow:Central banks>Commercial and dealer banks>Companies and funds>Retail access providers>Individuals\nWhat it is: The main groups in FX.\nWhy it matters: Their motives differ.\nWhen to use it: When judging why price might move.\nHow to apply: Ask who needs to buy or sell, and why.\nCommon mistake: Believing one group controls everything.", "4": "@@The trading day|flow:Asia-Pacific session>London session>London and New York overlap>New York session\nWhat it is: Activity follows business hours.\nWhy it matters: Spreads and movement change.\nWhen to use it: When choosing study hours.\nHow to apply: Check local times; clock changes shift them.\nCommon mistake: Assuming busy means safe.", "5": "@@One candle|p1.0\nWhat it is: Open, high, low and close.\nWhy it matters: It summarises a period.\nWhen to use it: On any timeframe.\nHow to apply: Read body, wicks, then location.\nCommon mistake: Guessing the path inside the candle.", "6": "@@Trend or range|p101.0\nWhat it is: A description of swing order.\nWhy it matters: It decides which setups make sense.\nWhen to use it: First step of any chart.\nHow to apply: Mark swings with one consistent rule.\nCommon mistake: Changing the rule to fit your view.", "7": "@@Zones|p103.0\nWhat it is: Areas where price reacted before.\nWhy it matters: Orders may gather there.\nWhen to use it: Planning ahead.\nHow to apply: Draw from wick to nearby closes.\nCommon mistake: Treating a zone as a wall.", "8": "@@Moving average|ma\nWhat it is: An average of recent closes.\nWhy it matters: It smooths noise but lags.\nWhen to use it: Trending conditions.\nHow to apply: Use its slope for context only.\nCommon mistake: Stacking similar indicators.", "9": "@@Rate decisions|flow:Inflation and jobs data>Market forms expectations>Central bank decides>Price reacts to the surprise\nWhat it is: The policy rate and its outlook.\nWhy it matters: It affects currency demand.\nWhen to use it: Around scheduled meetings.\nHow to apply: Compare the decision with what was expected.\nCommon mistake: Assuming a rise always lifts the currency.", "10": "@@Reading a release|flow:Headline number>Forecast>Revision to previous>Details>Wider context\nWhat it is: Inflation, jobs and growth data.\nWhy it matters: They shape policy expectations.\nWhen to use it: On release days.\nHow to apply: Check the source and the revisions.\nCommon mistake: Reading only the headline.", "11": "@@Calendar routine|flow:Check the week ahead>Note time zone>Record forecast and previous>Stay aware of spreads\nWhat it is: A schedule of releases.\nWhy it matters: Volatility can jump.\nWhen to use it: Before every session.\nHow to apply: Mark high-impact events.\nCommon mistake: Treating a beat as a trade signal.", "12": "@@Connected markets|flow:Commodity price changes>Export income shifts>Currency demand may change>Other news can override it\nWhat it is: Links between markets.\nWhy it matters: They give context.\nWhen to use it: Commodity currencies and risk events.\nHow to apply: Test the relationship over several periods.\nCommon mistake: Treating correlation as cause.", "13": "@@Leverage|lev\nWhat it is: Exposure larger than your funds.\nWhy it matters: It magnifies losses.\nWhen to use it: Know it before any order.\nHow to apply: Work out the loss in money at your stop.\nCommon mistake: Using the maximum offered.", "14": "@@Spreading risk|flow:List your positions>Find shared currencies>Add the combined risk>Reduce if too high\nWhat it is: Not relying on one outcome.\nWhy it matters: Related pairs can lose together.\nWhen to use it: Before adding a trade.\nHow to apply: Count all USD exposure as one group.\nCommon mistake: Thinking three pairs means three separate risks.", "15": "@@Bias check|flow:State your view>List evidence against it>Set the invalidation>Review afterwards\nWhat it is: A pause to test your thinking.\nWhy it matters: Emotion bends judgement.\nWhen to use it: Before and after decisions.\nHow to apply: Keep a journal.\nCommon mistake: Seeking only agreeing opinions.", "16": "@@Scam check|flow:Promise of profit?>Pressure to act?>Check regulator register>Verify website and company>Refuse if in doubt\nWhat it is: Verification before trust.\nWhy it matters: Money sent to scammers is rarely recovered.\nWhen to use it: Before paying or sharing details.\nHow to apply: Contact the regulator using its official site.\nCommon mistake: Trusting screenshots and testimonials."};
+function illustrate(i,text){if(CARDS[i]&&text===NOTES[i])text+='\n\n'+CARDS[i];return text.split(/\r?\n\s*\r?\n/).map(function(b){if(b.trim().indexOf('@@')===0)return cardHtml(b);var h=b.split(/\r?\n/)[0].trim(),f=FIG[i]&&FIG[i][h];var t=esc(b);if(h&&h===h.toUpperCase()&&/[A-Z]/.test(h))t=t.replace(esc(h),'<b>'+esc(h)+'</b>');return '<div class="psn" style="margin-top:14px">'+t+'</div>'+(f?f():'')}).join('')}
+/* pictures for the Library lessons, by lesson position */
+window.tfxLibFig=function(n){return LIB[n]?cardHtml(LIB[n]):''};
 function go(i){var b=$('psLesson'),l=lvl(i);
  if(!U()){if(window.openAuth)openAuth('up');return}
  if(!l)return;
  if(!l.free&&!paid()){if(window.openPay)openPay();return}
  if(locked(l)){var p=lvl(l.prereq);b.style.display='block';b.textContent='Pass the exam for "'+(p?p.name:'the previous level')+'" first.';b.scrollIntoView({behavior:'smooth',block:'nearest'});return}
  b.style.display='block';b.textContent='Loading…';
- Promise.all([sb.from('ps_lessons').select('idx,title,body,video').eq('level',i).order('idx'),sb.rpc('ps_exam_questions',{p_level:i})]).then(function(r){
+ Promise.all([sb.from('ps_lessons').select('idx,title,body,video').eq('level',i).order('idx'),sb.rpc('ps_exam_questions',{p_level:i}),sb.from('ps_reading').select('body').eq('level',i).then(function(x){return x},function(){return {}})]).then(function(r){
   if(r[0].error||r[1].error){b.textContent=msg(r[0].error||r[1].error);return}
   var ls=r[0].data,qs=r[1].data;
-  b.innerHTML='<h3>'+esc(l.name)+'</h3>'+box(l.video,'Level overview video coming soon')+(l.task?'<div class="psc" style="margin:10px 0"><b>🧪 Practice task</b><p style="margin:6px 0 0">'+esc(l.task)+'</p></div>':'')+ls.map(function(x){var d=S.done.indexOf(i+'.'+x.idx)>=0;
-   return '<div class="psl" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+(x.idx+1)+'. '+esc(x.title)+'</b><a class="btn g sm" href="#" data-d="'+x.idx+'">'+(d?'✓ Done':'Mark done')+'</a></div><p style="margin:6px 0">'+esc(x.body)+'</p>'+box(x.video,'Video lesson coming soon')+'</div>'}).join('')+
-  '<h3 style="margin-top:14px">Level exam (pass at 70%+)</h3><div class="psq">'+qs.map(function(q,a){return '<p><b>'+(a+1)+'. '+esc(q.q)+'</b></p>'+q.o.map(function(o,c){return '<label><input type="radio" name="q'+a+'" value="'+c+'"> '+esc(o)+'</label>'}).join('')}).join('')+'</div><a class="btn p sm" href="#" id="psSub">Submit exam</a> <span class="note" id="psRes"></span>';
-  b.querySelectorAll('a[data-d]').forEach(function(a){a.onclick=function(e){e.preventDefault();sb.rpc('ps_mark_done',{p_level:i,p_idx:+a.dataset.d}).then(function(x){if(x.error){$('psRes').textContent=msg(x.error);return}a.textContent='✓ Done';refresh()})}});
+  var extra=(r[2]&&r[2].data&&r[2].data[0]&&r[2].data[0].body)||NOTES[i]||'';
+  var tab=function(k,t){return '<button type="button" role="tab" data-t="'+k+'" aria-selected="'+(k==='r')+'">'+t+'</button>'};
+  b.innerHTML='<h3>'+esc(l.name)+'</h3><div class="pstabs" role="tablist">'+tab('r','📖 Reading & Pictures')+tab('v','🎥 Videos')+tab('e','📝 Exam')+'</div>'+
+  '<div data-pane="r">'+(l.task?'<div class="psc" style="margin:10px 0"><b>🧪 Practice task</b><p style="margin:6px 0 0">'+esc(l.task)+'</p></div>':'')+ls.map(function(x){var d=S.done.indexOf(i+'.'+x.idx)>=0;
+   return '<div class="psl" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+(x.idx+1)+'. '+esc(x.title)+'</b><a class="btn g sm" href="#" data-d="'+x.idx+'">'+(d?'✓ Done':'Mark done')+'</a></div><p style="margin:6px 0">'+esc(x.body)+'</p></div>'}).join('')+
+   (extra?'<h3 style="margin-top:18px">Advanced notes</h3>'+illustrate(i,extra)+(NOTES[i]?'<p class="note">Sources: <a href="https://www.bis.org/statistics/rpfx25_fx.htm" target="_blank" rel="noopener">BIS Triennial Survey 2025</a> · <a href="https://www.esma.europa.eu/node/84933" target="_blank" rel="noopener">ESMA CFD measures</a></p>':''):picsFor(i))+'</div>'+
+  '<div data-pane="v" hidden><b>Level overview</b>'+box(l.video,'Level overview video coming soon')+ls.map(function(x){return '<b>'+(x.idx+1)+'. '+esc(x.title)+'</b>'+box(x.video,'Video lesson coming soon')}).join('')+'</div>'+
+  '<div data-pane="e" hidden><h3>Level exam (pass at 70%+)</h3><div class="psq">'+qs.map(function(q,a){return '<p><b>'+(a+1)+'. '+esc(q.q)+'</b></p>'+q.o.map(function(o,c){return '<label><input type="radio" name="q'+a+'" value="'+c+'"> '+esc(o)+'</label>'}).join('')}).join('')+'</div><a class="btn p sm" href="#" id="psSub">Submit exam</a> <span class="note" id="psRes"></span></div>';
+  b.querySelectorAll('[data-t]').forEach(function(t){t.onclick=function(){b.querySelectorAll('[data-t]').forEach(function(o){o.setAttribute('aria-selected',o===t)});b.querySelectorAll('[data-pane]').forEach(function(p){p.hidden=p.dataset.pane!==t.dataset.t})}});
+  b.querySelectorAll('a[data-d]').forEach(function(a){a.onclick=function(e){e.preventDefault();sb.rpc('ps_mark_done',{p_level:i,p_idx:+a.dataset.d}).then(function(x){if(x.error){alert(msg(x.error));return}a.textContent='✓ Done';refresh()})}});
   $('psSub').onclick=function(e){e.preventDefault();var ans=qs.map(function(_,a){var c=b.querySelector('input[name=q'+a+']:checked');return c?+c.value:-1});
    sb.rpc('ps_submit_exam',{p_level:i,p_ans:ans}).then(function(x){if(x.error){$('psRes').textContent=msg(x.error);return}
     $('psRes').textContent=x.data.passed?'Passed with '+x.data.score+'%. Next module unlocked.':'Scored '+x.data.score+'%. Review the lessons and try again.';refresh()})};
@@ -4678,6 +4842,8 @@ function renderLib(){
 
 function openLesson(l){
   $('lt').textContent=l.tag;$('ltitle').textContent=l.title;$('lbody').textContent=l.body||'Content coming soon.';
+  var lf=$('lfig');if(!lf){lf=document.createElement('div');lf.id='lfig';$('lbody').parentNode.insertBefore(lf,$('lbody').nextSibling)}
+  lf.innerHTML=window.tfxLibFig?tfxLibFig(+l.position):'';
   var b=$('lbtn');
   function label(){b.textContent=done[l.id]?'✓ Completed (click to undo)':'Mark as complete'}
   label();
@@ -12936,5 +13102,19 @@ async function check(){
 setInterval(check,700);
 })();
 </script>
+<script id="wd-pics">(function(){
+var D={"html": {"intro": "HTML file|Browser reads tags|Builds the page", "structure": "<!DOCTYPE html>|<head>: settings|<body>: what you see", "headings": "h1 page title|h2 section|p paragraph", "formatting": "Plain text|Wrap in strong or em|Text gains meaning", "links": "<a href>|Click|New page or section", "images": "<img src alt>|Browser loads file|alt shown if it fails", "lists": "ul or ol|li items|Bullets or numbers", "tables": "table|tr rows|th headings and td cells", "forms": "label and input|User types|Submit sends data", "validation": "required, type, min|Browser checks|Valid data is sent", "semantic": "header and nav|main and article|footer", "media": "audio, video or iframe|source file|controls for the user", "classid": "class: many elements|id: one element|data-*: extra values", "a11y": "Meaningful tags|Text alternatives|Usable by everyone", "m0": "<!-- note -->|Browser ignores it|Readers of the code see it", "m1": "&lt; in code|Browser decodes|< on screen", "m2": "blockquote or q|cite the source|Quote is marked up", "m3": "pre keeps spacing|code marks code|Readable sample", "m4": "br: new line|hr: change of topic", "m5": "div: block box|span: inline piece|Style either with a class", "m6": "abbr title|Hover|Full meaning", "m7": "time datetime|Readable for people|Exact for machines", "m8": "mark|Highlighted words", "m9": "sub: below the line|sup: above the line", "m10": "del: removed|ins: added", "m11": "summary|Click|Details open", "m12": "dialog closed|showModal()|Window opens", "m13": "Task starts|progress value rises|Task done", "m14": "min|value within range|max", "m15": "select|option list|One value chosen", "m16": "textarea|Several lines of text|Submitted", "m17": "fieldset|legend names the group|Related inputs", "m18": "input list|datalist suggestions|Pick or type", "m19": "type=date or range|Built-in picker|Value", "m20": "table|caption|Readers know the topic", "m21": "colspan: across|rowspan: down|Merged cells", "m22": "dl|dt term|dd description", "m23": "svg shapes|Coordinates|Sharp at any size", "m24": "canvas element|JavaScript draws|Pixels", "m25": "meta viewport|Width matches device|Readable on phones"}, "css": {"css-intro": "Inline, style tag or file|Selector matches|Rule applies", "css-selectors": "Element, .class, #id|Matches elements|Styles them", "css-colors": "Name, hex, rgb or hsl|Units px, %, rem|Painted result", "css-backgrounds": "Background colour|Image or gradient|Layer behind content", "css-box-model": "Margin (outside)|Border|Padding|Content", "css-text-fonts": "Font family|Size and weight|Line height and alignment", "css-display": "block, inline, none|Layout changes|visibility hides but keeps space", "css-position": "static|relative or absolute|fixed or sticky|z-index stacks", "css-flexbox": "display:flex|Main axis: justify-content|Cross axis: align-items", "css-grid": "display:grid|Define columns|Items fill cells", "css-responsive": "Screen width|Media query matches|Layout adapts", "css-transitions": "Start state|transition timing|Hover state", "css-animations": "@keyframes steps|animation property|Movement repeats", "css-variables": "--name: value|var(--name)|calc() combines", "css-pseudo": ":hover or :has|::before adds content|No extra HTML", "m0": "width and height|min and max limits|Final size", "m1": "Content too big|overflow setting|Visible, hidden or scroll", "m2": "border-box|Padding and border inside|Width stays as set", "m3": "border style|border-radius|Rounded box", "m4": "box-shadow|x, y, blur, colour|Depth", "m5": "opacity 1|opacity 0.5|opacity 0 invisible", "m6": "cursor property|Pointer hovers|Shape hints the action", "m7": "list-style|Marker type|Or none", "m8": "border-collapse|Cell padding|Striped rows", "m9": ":link|:visited|:hover|:active", "m10": "float left or right|Text wraps|clear ends it", "m11": "text-align for text|margin auto for blocks|flex for both ways", "m12": "space: descendant|child (a > b)|+ and ~ siblings", "m13": "[attribute]|[attribute=value]|Matching elements", "m14": ":nth-child(n)|Position counted|Every match styled", "m15": "!important|Inline|id|class|element", "m16": "root font size|rem: from root|em: from current text", "m17": "vw and vh|Share of the screen|Scales with window", "m18": "clamp(min, preferred, max)|Fluid but bounded", "m19": "Image and box differ|object-fit cover or contain|No stretching", "m20": "filter|blur, brightness, grayscale|Visual effect", "m21": "gap|Space between items|No edge margins", "m22": "aspect-ratio|Width known|Height follows", "m23": "position:sticky|top:0|Stays while scrolling", "m24": "Container width|@container matches|Component adapts"}, "js": {"intro": "Script loads|Browser runs it line by line|Output in console or page", "variables": "let or const|Name holds a value|let can change", "datatypes": "String, number, boolean|undefined and null|Object", "operators": "Values|+ - * / === &&|Result", "strings": "Text|Template `${value}`|Combined string", "functions": "Inputs|Function body|return value", "conditionals": "Test|true: if block|false: else block", "loops": "Start|Check condition|Run body|Repeat", "arrays": "Ordered list|Index starts at 0|Read or change items", "arraymethods": "Array|filter: keep some|map: change each|reduce: one value", "objects": "key: value pairs|object.key|Destructure into variables", "dom": "HTML page|Tree of nodes|querySelector|Change it", "events": "User clicks|Event fires|Listener runs", "forms": "Submit|preventDefault|Check values|Show result", "classes": "class blueprint|new|Object with methods", "async": "Start task|Promise pending|await|Result or error", "json": "Object|JSON.stringify|Send with fetch|JSON.parse", "storage": "setItem|Saved in browser|getItem in try/catch", "m0": "Number text|Number()|Maths and rounding", "m1": "Input|Math.round, max, random|Number", "m2": "new Date()|Read parts|Format for people", "m3": "Value|Matching case|break|default if none", "m4": "condition|? value if true|: value if false", "m5": "Array|for of takes each value|Run body", "m6": "[...a, ...b]|Copies items|New array", "m7": "Array|find tests each|First match", "m8": "Array|compare function|Sorted (original changes)", "m9": "List or text|includes(x)|true or false", "m10": "\"a,b,c\"|split|[\"a\",\"b\",\"c\"]|join", "m11": "Map|set key and value|get by key", "m12": "Values with repeats|new Set|Unique values", "m13": "Global|Function|Block: inner sees outer", "m14": "Outer function|Inner function returned|Remembers variables", "m15": "object.method()|this is that object", "m16": "setTimeout|Wait|Run once", "m17": "setInterval|Run repeatedly|clearInterval stops", "m18": "throw|try|catch handles|finally", "m19": "Pattern|test or match|Found or not", "m20": "a?.b|a missing?|undefined, no crash", "m21": "Array|reduce with running total|One sum"}, "sql": {"intro": "Table of rows|Your query|Result table", "select": "All columns|SELECT names|Only those shown", "distinct": "Repeated values|DISTINCT|Each once", "where": "All rows|WHERE test|Matching rows", "andor": "AND: both true|OR: either true|Use brackets to group", "like": "LIKE pattern|% any text|Matching rows", "order": "Rows|ORDER BY column|ASC or DESC", "limit": "Sorted rows|LIMIT n|Top n", "agg": "Many rows|COUNT, SUM, AVG|One value", "group": "Rows|GROUP BY|One total per group", "insert": "INSERT INTO|VALUES|New row", "update": "UPDATE table|SET value|WHERE chooses rows", "delete": "Check with SELECT|DELETE ... WHERE|Rows removed"}, "python": {"intro": "Write .py file|Interpreter runs it|Output", "vars": "Name = value|Type is inferred|Reuse it", "math": "+ - * /|// whole and % remainder|** power", "fstr": "f\"text {value}\"|Value inserted|Formatted string", "if": "if test|elif next test|else", "lists": "[items]|Index from 0|append or remove", "for": "Sequence|Take each item|Run block", "while": "Condition true?|Run block|Update|Check again", "def": "def name(inputs)|Body|return", "dict": "key: value|Look up by key|Update"}, "git": {"intro": "Working folder|Staging area|Repository", "status": "git status|Changed, staged, untracked", "add": "Edit file|git add|Staged", "commit": "Staged changes|git commit -m|Saved snapshot", "log": "git log|Commits newest first", "branch": "main|git branch feature|Separate line of work", "switch": "main|git switch feature|Files change to match", "merge": "feature commits|git merge|Joined into main"}, "a11y": {"intro": "Different users and tools|Accessible page|Everyone can use it", "lang": "<html lang=\"en\">|Screen reader picks voice", "headings": "h1|h2|h3, without skipping", "alt": "Image|alt describes purpose|Read aloud", "labels": "label for|input id|Field is announced", "buttons": "button: does an action|a: goes somewhere", "focus": "Press Tab|Visible outline|Know where you are", "contrast": "Text colour|Background|Ratio at least 4.5:1", "aria": "Content changes|aria-live region|Announced"}, "react": {"react0": "Function|Returns UI|Reuse it", "react1": "Parent|props|Child shows them", "react2": "Array of data|map|List of elements", "react3": "State|Render|Click changes state|Render again"}, "node": {"node0": "JavaScript file|Node runs it|No browser needed", "node1": "export from file A|import into file B", "node2": "Client request|Server handles|Response"}, "api": {"api0": "Your app|Request to API|Data back", "api1": "Object|JSON.stringify|POST body|Server", "api2": "Send request|await|Check status|Use data", "api3": "GET read|POST create|PUT or PATCH change|DELETE remove"}, "projects": {"pip": "Inputs: pair and lots|Calculate|Show pip value", "landing": "Plan sections|Build HTML|Style|Make responsive", "todo": "Add task|Update list|Save|Reload restores it", "clock": "Every second|Read time|Update page"}};
+function e(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
+function flow(a){var g='';a.forEach(function(x,k){var y=k*50;g+='<rect x="20" y="'+(y+1)+'" width="380" height="32" rx="9" fill="#3b82d6" opacity=".16" stroke="#3b82d6"/><text x="210" y="'+(y+22)+'" text-anchor="middle" font-size="13" fill="currentColor">'+e(x)+'</text>';if(k<a.length-1)g+='<text x="210" y="'+(y+47)+'" text-anchor="middle" fill="currentColor">↓</text>'});
+ return '<svg viewBox="0 0 420 '+(a.length*50-14)+'" style="width:100%;max-width:460px;height:auto;display:block" role="img" aria-label="'+e(a.join(', then '))+'">'+g+'</svg>'}
+function draw(){var m=document.getElementById('wdMain');if(!m||m.querySelector('.wd-pic'))return;
+ var c=m.querySelector('.wd-crumb'),body=m.querySelector('.wd-body');if(!c||!body)return;
+ var b=c.querySelector('b'),n=/Lesson (\d+)/.exec(c.textContent),t=(window.WD_DATA||[]).filter(function(x){return b&&x.name===b.textContent})[0],l=t&&n&&t.lessons[n[1]-1];
+ var st=l&&D[t.id]&&D[t.id][l.slug];if(!st)return;
+  var a=st.split('|'),h='<b>Picture: how it works</b>'+flow(a);
+ if((t.id==='html'||t.id==='css')&&typeof l.code==='string')h+='<b>Picture: what the example looks like</b><iframe sandbox="" title="Example result" loading="lazy" style="width:100%;height:220px;border:1px solid var(--line);border-radius:12px;background:#fff" srcdoc="'+e(l.code)+'"></iframe>';
+ var f=document.createElement('div');f.className='wd-pic';f.style.cssText='margin:14px 0;display:grid;gap:8px';f.innerHTML=h;body.appendChild(f)}
+var m=document.getElementById('wdMain');if(m){new MutationObserver(draw).observe(m,{childList:true,subtree:true});draw()}
+})();</script>
 </body>
 </html>
