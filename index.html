@@ -3813,18 +3813,21 @@ function passed(n){return S.passed.indexOf(n)>=0}
 function locked(l){return l.prereq!=null&&!passed(l.prereq)}
 function intro(){var e=$('paVid');if(e)e.innerHTML=box(PA_INTRO,'Programme intro video coming soon')}
 function load(){var u=U();ready=false;err='';
+ if(!u&&window.sb){S={done:[],passed:[],days:[],xp:0};$('psLesson').style.display='none';lb();
+  sb.from('ps_levels').select('level,name,free,track,prereq,video,task').order('level').then(function(r){
+   if(r.error)err='TAMI SCHOOL is not available right now. Please try again later.';else{LV=r.data||[];ready=true}render()},function(){err='Could not load TAMI SCHOOL.';render()});return}
  if(!u||!window.sb){LV=[];S={done:[],passed:[],days:[],xp:0};render();lb();return}
  Promise.all([sb.from('ps_levels').select('level,name,free,track,prereq,video,task').order('level'),sb.rpc('ps_state')]).then(function(r){
   if(r[0].error||r[1].error){err=(window.cur&&cur.role==='admin')?'TAMI SCHOOL is not set up yet. Run pipschool.sql in Supabase.':'TAMI SCHOOL is not available right now. Please try again later.'}
   else{LV=r[0].data||[];S=r[1].data||S;ready=true}
   render();lb();if(ready&&pending!=null){var n=pending;pending=null;go(n)}}).catch(function(){err='Could not load TAMI SCHOOL.';render()})}
-function card(l){var i=l.level,lk=!l.free&&!paid(),sq=locked(l),p=passed(i);
- return '<div class="psc'+(lk?' lk':'')+'"><b>'+esc(l.name)+'</b> '+(l.free?'':'<span class="pp">PREMIUM</span>')+'<div class="note" style="margin:8px 0">'+(p?'Exam passed ✓':lk?'Included with Mastery':sq?'Pass the previous exam first':'Ready')+'</div><a class="btn '+(lk?'p':'g')+' sm" href="#" data-i="'+i+'">'+(lk?'Unlock with Mastery':p?'Review':'Open')+'</a></div>'}
+function card(l){var i=l.level,lk=!l.free&&!paid(),sq=U()&&locked(l),p=passed(i);
+ return '<div class="psc'+(lk?' lk':'')+'"><b>'+esc(l.name)+'</b> '+(l.free?'':'<span class="pp">PREMIUM</span>')+'<div class="note" style="margin:8px 0">'+(p?'Exam passed ✓':lk?'Included with Mastery':sq?'Pass the previous exam first':U()?'Ready':'Free preview, no sign-up needed')+'</div><a class="btn '+(lk?'p':'g')+' sm" href="#" data-i="'+i+'">'+(lk?'Unlock with Mastery':p?'Review':'Open')+'</a></div>'}
 function render(){var lv=$('psLevels'),pa=LV.filter(function(l){return l.track==='pa'}),np=pa.filter(function(l){return passed(l.level)}).length;
  $('psStats').innerHTML=U()?'<span>⭐ '+S.xp+' XP</span><span>🎖 '+rank(S.xp)+'</span><span>🔥 '+streak()+'-day streak</span><span>✅ '+S.passed.length+' levels passed</span>':'<span>Log in to start and earn XP</span>';
  $('psRanks').innerHTML=R.map(function(r){return (S.xp>=r[0]?'✅ ':'⬜ ')+r[1]+' · '+r[0]+' XP'}).join('<br>');
  var pp=$('paProg');if(pp)pp.textContent=U()&&ready?'Your progress: '+np+' of '+(pa.length||12)+' modules passed':'Log in to track your progress';
- if(err||!U()||!ready){lv.innerHTML='<div class="psc">'+(err?esc(err):'<a class="btn p sm" href="#" id="psLog">Log in or sign up free</a>')+'</div>';
+ if(err||!ready){lv.innerHTML='<div class="psc">'+(err?esc(err):'<a class="btn p sm" href="#" id="psLog">Log in or sign up free</a>')+'</div>';
   var b=$('psLog');if(b)b.onclick=function(e){e.preventDefault();if(window.openAuth)openAuth('up')};return}
  lv.innerHTML='<h3 style="grid-column:1/-1;margin:4px 0 0">Core path</h3>'+LV.filter(function(l){return l.track!=='pa'}).map(card).join('')+
   '<h3 style="grid-column:1/-1;margin:14px 0 0">Price Action Mastery <span class="pp">ADVANCED</span></h3><p class="note" style="grid-column:1/-1;margin:0">12 modules: structure, liquidity, SMC, Candle Range Theory and a written trading plan. Starts after Core Level 2. Module 1 is a free preview.</p>'+pa.map(card).join('');
@@ -3979,13 +3982,12 @@ var LIB={"1": "@@A currency exchange|flow:Importer needs dollars>Bank quotes a p
 function illustrate(i,text){if(CARDS[i]&&text===NOTES[i])text+='\n\n'+CARDS[i];return text.split(/\r?\n\s*\r?\n/).map(function(b){if(b.trim().indexOf('@@')===0)return cardHtml(b);var h=b.split(/\r?\n/)[0].trim(),f=FIG[i]&&FIG[i][h];var t=esc(b);if(h&&h===h.toUpperCase()&&/[A-Z]/.test(h))t=t.replace(esc(h),'<b>'+esc(h)+'</b>');return '<div class="psn" style="margin-top:14px">'+t+'</div>'+(f?f():'')}).join('')}
 /* pictures for the Library lessons, by lesson position */
 window.tfxLibFig=function(n){return LIB[n]?cardHtml(LIB[n]):''};
-function go(i){var b=$('psLesson'),l=lvl(i);
- if(!U()){if(window.openAuth)openAuth('up');return}
+function go(i){var b=$('psLesson'),l=lvl(i),guest=!U();
  if(!l)return;
- if(!l.free&&!paid()){if(window.openPay)openPay();return}
- if(locked(l)){var p=lvl(l.prereq);b.style.display='block';b.textContent='Pass the exam for "'+(p?p.name:'the previous level')+'" first.';b.scrollIntoView({behavior:'smooth',block:'nearest'});return}
+ if(!l.free&&!paid()){if(guest)tfxJoin('This level is part of Mastery. Create a free account first.','pipschool');else if(window.openPay)openPay();return}
+ if(!guest&&locked(l)){var p=lvl(l.prereq);b.style.display='block';b.textContent='Pass the exam for "'+(p?p.name:'the previous level')+'" first.';b.scrollIntoView({behavior:'smooth',block:'nearest'});return}
  b.style.display='block';b.textContent='Loading…';
- Promise.all([sb.from('ps_lessons').select('idx,title,body,video').eq('level',i).order('idx'),sb.rpc('ps_exam_questions',{p_level:i}),sb.from('ps_reading').select('body').eq('level',i).then(function(x){return x},function(){return {}})]).then(function(r){
+ Promise.all([sb.from('ps_lessons').select('idx,title,body,video').eq('level',i).order('idx'),guest?Promise.resolve({data:[]}):sb.rpc('ps_exam_questions',{p_level:i}),sb.from('ps_reading').select('body').eq('level',i).then(function(x){return x},function(){return {}})]).then(function(r){
   if(r[0].error||r[1].error){b.textContent=msg(r[0].error||r[1].error);return}
   var ls=r[0].data,qs=r[1].data;
   var extra=(r[2]&&r[2].data&&r[2].data[0]&&r[2].data[0].body)||NOTES[i]||'';
@@ -3997,8 +3999,9 @@ function go(i){var b=$('psLesson'),l=lvl(i);
   '<div data-pane="v" hidden><b>Level overview</b>'+box(l.video,'Level overview video coming soon')+ls.map(function(x){return '<b>'+(x.idx+1)+'. '+esc(x.title)+'</b>'+box(x.video,'Video lesson coming soon')}).join('')+'</div>'+
   '<div data-pane="e" hidden><h3>Level exam (pass at 70%+)</h3><div class="psq">'+qs.map(function(q,a){return '<p><b>'+(a+1)+'. '+esc(q.q)+'</b></p>'+q.o.map(function(o,c){return '<label><input type="radio" name="q'+a+'" value="'+c+'"> '+esc(o)+'</label>'}).join('')}).join('')+'</div><a class="btn p sm" href="#" id="psSub">Submit exam</a> <span class="note" id="psRes"></span></div>';
   b.querySelectorAll('[data-t]').forEach(function(t){t.onclick=function(){b.querySelectorAll('[data-t]').forEach(function(o){o.setAttribute('aria-selected',o===t)});b.querySelectorAll('[data-pane]').forEach(function(p){p.hidden=p.dataset.pane!==t.dataset.t})}});
-  b.querySelectorAll('a[data-d]').forEach(function(a){a.onclick=function(e){e.preventDefault();sb.rpc('ps_mark_done',{p_level:i,p_idx:+a.dataset.d}).then(function(x){if(x.error){alert(msg(x.error));return}a.textContent='✓ Done';refresh()})}});
-  $('psSub').onclick=function(e){e.preventDefault();var ans=qs.map(function(_,a){var c=b.querySelector('input[name=q'+a+']:checked');return c?+c.value:-1});
+  if(guest)b.querySelector('[data-pane=e]').innerHTML='<h3>Level exam</h3><p>Sign up free to take the exam and earn XP.</p><a class="btn p sm" href="#" id="psSub">Sign up to take the exam</a>';
+  b.querySelectorAll('a[data-d]').forEach(function(a){a.onclick=function(e){e.preventDefault();if(guest){tfxJoin('Sign up free to save your progress.','pipschool');return}sb.rpc('ps_mark_done',{p_level:i,p_idx:+a.dataset.d}).then(function(x){if(x.error){alert(msg(x.error));return}a.textContent='✓ Done';refresh()})}});
+  $('psSub').onclick=function(e){e.preventDefault();if(guest){tfxJoin('Sign up free to take the exam and earn XP.','pipschool');return}var ans=qs.map(function(_,a){var c=b.querySelector('input[name=q'+a+']:checked');return c?+c.value:-1});
    sb.rpc('ps_submit_exam',{p_level:i,p_ans:ans}).then(function(x){if(x.error){$('psRes').textContent=msg(x.error);return}
     $('psRes').textContent=x.data.passed?'Passed with '+x.data.score+'%. Next module unlocked.':'Scored '+x.data.score+'%. Review the lessons and try again.';refresh()})};
   b.scrollIntoView({behavior:'smooth',block:'start'})}).catch(function(){b.textContent='Could not load this level.'})}
@@ -4006,9 +4009,9 @@ function refresh(){sb.rpc('ps_state').then(function(r){if(!r.error){S=r.data;ren
 function lb(){var el=$('psLb');if(!U()||!window.sb){el.textContent='Log in to see the ranking.';return}
  sb.rpc('ps_leaderboard').then(function(r){if(r.error){el.textContent='Ranking appears once TAMI SCHOOL is set up.';return}
   var rows=r.data||[];el.innerHTML=rows.length?'<table><tr><th>#</th><th>Trader</th><th>XP</th></tr>'+rows.map(function(x,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(x.name)+'</td><td>'+x.xp+'</td></tr>'}).join('')+'</table>':'Be the first on the board. Finish a lesson to earn XP.'})}
-window.tfxPS={open:function(n){var s=$('pipschool');if(!U()){if(window.openAuth)openAuth('up');return false}
+window.tfxPS={open:function(n){var s=$('pipschool');
  if(s)s.scrollIntoView({behavior:'smooth'});if(ready)go(n);else pending=n;return false}};
-var last='';function tick(){var u=U(),k=(u?u.id:'g')+(u?u.plan:'');if(k!==last){last=k;load()}}
+var last='';function tick(){var u=U(),k=(u?u.id:'g')+(u?u.plan:'')+(window.sb?1:0);if(k!==last){last=k;load()}}
 intro();tick();setInterval(tick,1500);
 })();</script>
 
@@ -4694,7 +4697,7 @@ function tmo(p,ms){return Promise.race([Promise.resolve(p),new Promise(function(
 var setSeq=0;
 async function setUser(u){
   var seq=++setSeq;
-  if(!u){cur=null;done={};lessons=[];renderAll();return}
+  if(!u){cur=null;done={};lessons=[];renderAll();loadLessons();return}
   cur={id:u.id,email:u.email,name:(u.user_metadata&&u.user_metadata.name)||u.email.split('@')[0],plan:'free',role:'user'};
   renderAll();  /* logged-in view appears at once; data loads after */
   if(sb){try{var r=await tmo(sb.from('profiles').select('full_name,plan,role').eq('id',u.id).maybeSingle(),8000);
@@ -4792,8 +4795,10 @@ $('rf').addEventListener('submit',async function(e){
 
 /* ---------- lessons / progress ---------- */
 async function loadLessons(){
-  if(!cur){lessons=[];done={};return}
   lessons=[];done={};
+  if(!cur){
+    if(sb){try{var g=await sb.from('lessons').select('*').eq('is_free',true).eq('published',true).order('position');if(!g.error)lessons=g.data||[]}catch(e){}}
+    renderLib();return}
   if(sb){
     try{var l=await sb.from('lessons').select('*').order('position');if(!l.error)lessons=l.data||[]}catch(e){}
   }
@@ -4819,9 +4824,9 @@ function renderLib(){
     var h=document.createElement('h3');h.textContent=item.title;
     var p=document.createElement('p');p.textContent=item.summary||'';
     d.appendChild(k);d.appendChild(h);d.appendChild(p);
-    if(!cur){
-      d.classList.add('lk');d.setAttribute('data-lock','🔒 Log in to unlock');
-      d.addEventListener('click',function(){openAuth('in')});
+    if(!cur&&!(real&&real.is_free)){
+      d.classList.add('lk');d.setAttribute('data-lock','🔒 Sign up to unlock');
+      d.addEventListener('click',function(){tfxJoin('Sign up free to unlock more lessons.','lessons')});
     }else if(!real){
       d.classList.add('lk');d.setAttribute('data-lock','🔒 '+c.min_plan.charAt(0).toUpperCase()+c.min_plan.slice(1)+' plan');
       d.addEventListener('click',function(){openWL()});
@@ -4845,9 +4850,10 @@ function openLesson(l){
   var lf=$('lfig');if(!lf){lf=document.createElement('div');lf.id='lfig';$('lbody').parentNode.insertBefore(lf,$('lbody').nextSibling)}
   lf.innerHTML=window.tfxLibFig?tfxLibFig(+l.position):'';
   var b=$('lbtn');
-  function label(){b.textContent=done[l.id]?'✓ Completed (click to undo)':'Mark as complete'}
+  function label(){b.textContent=!cur?'Sign up to save progress':done[l.id]?'✓ Completed (click to undo)':'Mark as complete'}
   label();
   b.onclick=async function(){
+    if(!cur){closeM('lm');tfxJoin('Sign up free to save your progress.','lessons');return}
     b.disabled=true;
     try{
       if(done[l.id]){
@@ -13115,6 +13121,43 @@ function draw(){var m=document.getElementById('wdMain');if(!m||m.querySelector('
  if((t.id==='html'||t.id==='css')&&typeof l.code==='string')h+='<b>Picture: what the example looks like</b><iframe sandbox="" title="Example result" loading="lazy" style="width:100%;height:220px;border:1px solid var(--line);border-radius:12px;background:#fff" srcdoc="'+e(l.code)+'"></iframe>';
  var f=document.createElement('div');f.className='wd-pic';f.style.cssText='margin:14px 0;display:grid;gap:8px';f.innerHTML=h;body.appendChild(f)}
 var m=document.getElementById('wdMain');if(m){new MutationObserver(draw).observe(m,{childList:true,subtree:true});draw()}
+})();</script>
+<script id="tfx-guest">(function(){
+var KEY='tfx_return',DRAFT='tfx_practice';
+function get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function put(k,v){try{v?localStorage.setItem(k,JSON.stringify(v)):localStorage.removeItem(k)}catch(e){}}
+var m=document.createElement('div');
+m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
+m.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(5,15,30,.6);display:none;align-items:center;justify-content:center;padding:16px';
+m.innerHTML='<div class="card" style="max-width:380px;width:100%;text-align:center"><h3>Join TAMINADO FX</h3><p id="tjMsg" style="margin:10px 0 16px"></p><p><button type="button" class="btn p" data-j="up">Create free account</button></p><p style="margin-top:8px"><button type="button" class="btn g" data-j="in">Log in</button></p><p style="margin-top:8px"><button type="button" class="btn g sm" data-j="x">Keep browsing</button></p></div>';
+document.body.appendChild(m);
+var target='';
+window.tfxJoin=function(msg,id){target=id;document.getElementById('tjMsg').textContent=msg;m.style.display='flex';m.querySelector('[data-j=up]').focus()};
+m.addEventListener('click',function(e){var b=e.target.closest('[data-j]');if(!b&&e.target!==m)return;m.style.display='none';
+ var a=b&&b.dataset.j;if(a==='up'||a==='in'){put(KEY,{id:target,t:Date.now()});openAuth(a)}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')m.style.display='none'});
+
+var out=document.getElementById('jOut');
+if(out){
+ var f=document.createElement('form');f.style.cssText='margin-top:18px;display:grid;gap:8px';
+ f.innerHTML='<b>Try a practice trade</b><input name="pair" placeholder="Pair, e.g. EUR/USD" maxlength="12" required><select name="side"><option>Buy</option><option>Sell</option></select><input name="r" type="number" step="0.01" min="-100" max="100" placeholder="Result in R, e.g. 2 or -1" required><input name="notes" placeholder="Why did you take it?" maxlength="300"><button class="btn p sm" type="submit">Save trade</button>';
+ out.appendChild(f);
+ f.addEventListener('submit',function(e){e.preventDefault();
+  put(DRAFT,{pair:f.pair.value.trim(),side:f.side.value,result_r:parseFloat(f.r.value),notes:f.notes.value,traded_at:new Date().toISOString(),t:Date.now()});
+  tfxJoin('Sign up free to keep this trade in your private journal.','journal')});
+}
+var busy=false;
+setInterval(function(){
+ var u=window.cur;if(!u||busy)return;
+ var d=get(DRAFT),r=get(KEY),day=864e5;
+ if(r){put(KEY,null);if(Date.now()-r.t<day){var el=document.getElementById(r.id);if(el)setTimeout(function(){el.scrollIntoView({behavior:'smooth'})},600)}}
+ if(d&&window.sb){
+  if(Date.now()-d.t>day){put(DRAFT,null);return}
+  busy=true;delete d.t;d.user_id=u.id;
+  sb.from('journal').insert(d).then(function(x){busy=false;put(DRAFT,null);
+   if(x.error){if(window.toast)toast('Your practice trade could not be saved. Please add it again.');return}
+   if(window.toast)toast('Your practice trade is saved in your journal.','ok');var b=document.getElementById('jRefresh');if(b)b.click()})}
+},1000);
 })();</script>
 </body>
 </html>
